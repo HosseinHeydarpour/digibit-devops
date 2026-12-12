@@ -58,6 +58,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api | `421332f-20261212` | `/srv/digibit/api/releases/` |
 | پنل | `71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
 
+حساب ادمین (۱۲ دسامبر ۲۰۲۶):
+
+| مورد | مقدار |
+|---|---|
+| ایمیل | `digibitshop.ir@gmail.com` (نقش SuperAdmin، `["*"]`) |
+| رمز | در `access.env` با کلید `PROD_ADMIN_PASSWORD` — در چت یا ریپو نیست |
+| حساب seed | `admin@digibit.local` غیرفعال شد (بازگشت اضطراری: PATCH status با حساب جدید) |
+
 ## وضعیت امنیتی
 
 - [x] آپدیت کامل سیستم (388 پکیج، ری‌استارت انجام شد)
