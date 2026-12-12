@@ -57,17 +57,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۰:۱۷):
+نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۱:۲۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `va153292-20261212` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `v551b751-20261212` | همان |
-| worker | `va153292-20261212` | همان |
-| staging | `a153292-20261212` | `/srv/digibit/staging/releases/` |
-| پنل | `vc9ebe7d-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| api (blue، فعال) | `vdd31b12-20261212` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `va153292-20261212` | همان |
+| worker | `vdd31b12-20261212` | همان |
+| staging | `dd31b12-20261212` | `/srv/digibit/staging/releases/` |
+| پنل | `ve504e93-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `e504e93-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> این جدول snapshot ساعت ۲۰:۱۷ است؛ ران‌های CI در صف می‌توانند staging را موقتاً
+> این جدول snapshot ساعت ۲۱:۲۷ است؛ ران‌های CI در صف می‌توانند staging را موقتاً
 > جابه‌جا کنند (بخش «کارهای باقی‌مانده»).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -153,6 +154,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۲ دسامبر ۲۰۲۶، ۲۱:۲۴–۲۱:۲۷ — اصلاح اینماد: لینک به‌جای آپلود لوگو.**
+  ستون دیتابیس عمداً تغییر نام نداد (`EnamadUrl` به `EnamadLogoUrl` map شد) تا
+  اسلات قدیمی در حین سوییچ نشکند؛ پس این انتشار **مایگریشن ندارد**. staging با
+  `dd31b12-20261212` و پنل `e504e93-20261212` رفت و اسموک کامل (ذخیره لینک،
+  دیدن `href` و `logo.aspx` در فوتر، بازگردانی) سبز بود. production API به
+  اسلات blue (`vdd31b12-20261212`) و پنل `ve504e93-20261212` رفت؛ `live`,
+  `ready`, `/`, محصولات و پنل همه ۲۰۰ و هیچ warning تازه‌ای نبود.
+  - لینک نمونهٔ کاربر (`id=9234670`) روی خود eNamad خطا داد: صفحهٔ لینک ۵۰۰ و
+    `logo.aspx` ۴۰۳ (هم از سرور ایران و هم با Referer). بنابراین تنظیمات
+    production به خالی برگشت و تصویر پیش‌فرض فوتر حفظ شد تا نشان شکسته نیاید.
+    لینک معتبر باید از پنل اینماد دوباره کپی شود؛ فیلد و پیش‌نمایش آن آماده است.
+  - rollback API: `digibit-switch-api.sh green` → `va153292-20261212`.
+  - rollback پنل: `vc9ebe7d-20261212`.
+  - بکاپ ۲۰:۵۴ (۴۱٬۶۸۰ بایت) و تست بازیابی ۴۳ جدول / ۴ کاربر / ۲ ثانیه؛ کپی
+    محلی `DevOps/backups/db/2026-12-12-pre-enamad-link.sql.gz`.
+  - تست‌ها: بک‌اند ۵۸۳ سبز (۱۸m19s)، پنل ۱۵۹۷ سبز، و تست‌های اینماد بعد از
+    rebase روی دو کامیت SEO دوباره سبز (۱۳).
+  - **تداخل تست:** ران موازی SEO همان `digibit_test_template` را پاک می‌کرد؛
+    `DIGIBIT_TEST_TEMPLATE` اضافه شد تا هر ران template خودش را داشته باشد.
+
 - **۱۲ دسامبر ۲۰۲۶، ۲۰:۰۴–۲۰:۱۷ — انتشار لوگوی اینماد (API + پنل).**
   بکاپ تازه `2026-12-12.sql.gz` (۴۱٬۱۵۵ بایت) گرفته و تست بازیابی شد (۴۳ جدول،
   ۴ کاربر، ۱ ثانیه). نسخهٔ `a153292` (شامل `a106621` و سخت‌سازی build) اول روی
@@ -212,7 +233,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
 | `scripts/deploy-staging.sh` | انتشار روی staging |
 | `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
-| `scripts/smoke-enamad.py` | اسموک end-to-end لوگوی اینماد: خواندن تنظیمات و فوتر، و با `--apply` آپلود، ذخیره، بررسی فوتر، بازگردانی و حذف فایل تست |
+| `scripts/smoke-enamad.py` | اسموک end-to-end لینک اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیره لینک، بررسی `href` و `logo.aspx`، و بازگردانی؛ `--keep` لینک را نگه می‌دارد |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |
