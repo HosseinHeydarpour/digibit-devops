@@ -67,6 +67,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | staging | `a153292-20261212` | `/srv/digibit/staging/releases/` |
 | پنل | `vc9ebe7d-20261212` | `/srv/digibit/www/releases/backoffice/` |
 
+> این جدول snapshot ساعت ۲۰:۱۷ است؛ ران‌های CI در صف می‌توانند staging را موقتاً
+> جابه‌جا کنند (بخش «کارهای باقی‌مانده»).
+
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
 
