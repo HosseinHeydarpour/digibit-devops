@@ -102,8 +102,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 تکرار می‌کند، پس مانیتورها سالم‌اند. مانیتور دوم با
 `python DevOps\scripts\provision-uptime-monitor.py --url https://digibitshop.ir/health/ready` ساخته شد.
 
-تأیید ۱۲ دسامبر ۲۰۲۶، ۱۴:۲۱ — دو پروب UptimeRobot در `digibit-store.access.log`:
-`HEAD` ۴۰۴ از `178.156.185.127` و بعد `GET` ۲۰۰ از `216.144.248.27`. مانیتور اول UP است.
+تأیید ۱۲ دسامبر ۲۰۲۶ — پروب‌های UptimeRobot در `digibit-store.access.log`:
+`HEAD` ۴۰۴ از `178.156.185.127` و بعد `GET` ۲۰۰ از `216.144.248.27` (۱۴:۲۱، `live`)؛
+`HEAD` ۴۰۴ از `52.15.147.27` و بعد `GET` ۲۰۰ از `5.161.73.160` (۱۴:۲۵، `ready`).
+مانیتور دوم بدون تأیید تازه فعال شد، چون حساب از قبل بود. هر دو UP.
 
 ## رخدادها
 
@@ -118,6 +120,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت
 - کپی ناشناس production به staging
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
+- تست واقعی مسیر ایمیل: مانیتور موقت روی یک آدرس ۴۰۴، انتظار ایمیل «Down»، بعد حذف مانیتور
 - پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
 
 ## ابزارها
