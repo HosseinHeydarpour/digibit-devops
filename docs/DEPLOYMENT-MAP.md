@@ -143,17 +143,21 @@ UFW: `22, 80, 443`. بقیه بسته.
 
 ## 8) انتشار
 
-### از GitHub (مسیر اصلی)
+### خط لوله GitHub
 
-تگ `v*` روی هر ریپو، workflow `deploy.yml` را اجرا می‌کند:
+| رویداد | چه می‌شود |
+|---|---|
+| push روی `main` (بک‌اند) | تست‌ها → بیلد → انتشار روی staging → اسموک روی ۸۰۸۱ |
+| تگ `v*` روی بک‌اند | تست‌ها → بیلد → انتشار روی production (اسلات بیکار) → اسموک روی دامنه |
+| تگ `v*` روی پنل | بیلد production → انتشار → اسموک روی `admin` |
 
-1. تست‌ها (بک‌اند با PostgreSQL سرویس).
-2. publish/build.
-3. `scp` آرتیفکت به `/tmp` با کاربر `deploy`.
-4. `sudo -n /usr/local/sbin/digibit-deploy-*.sh <tag>`.
+قرارداد تگ: `v<sha کوتاه>-<تاریخ>` مثل `v421332f-20261212`. نام تگ همان نام پوشه
+ریلیز روی سرور است.
 
-تنها سکرت لازم: `DEPLOY_SSH_KEY` در Settings → Secrets → Actions هر دو ریپو؛ محتوای
-`DevOps/keys/deploy_ed25519`.
+- سکرت لازم: `DEPLOY_SSH_KEY` (در هر دو ریپو ثبت شد).
+- کاربر `deploy` فقط سه اسکریپت انتشار را با sudo اجرا می‌کند.
+- اگر اسموک تست شکست بخورد، اجرا قرمز می‌شود؛ سایت اما روی نسخه قبلی است و
+  با `switch-api.sh` برگشت فوری ممکن است.
 
 ### دستی (fallback)
 
@@ -242,10 +246,7 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 
 ## 14) کارهای باقی‌مانده
 
-1. افزودن `DEPLOY_SSH_KEY` به هر دو ریپو (تنها قدم CI).
-2. UptimeRobot روی `https://digibitshop.ir/health/live`.
-3. `www`: انتشار کش و گسترش گواهی (خودکار ۱۲:۴۰).
-4. سرویس‌های Render حذف شدند (۱۲:۲۸)؛ فقط کش `www` مانده.
-5. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
-6. کپی ناشناس production به staging.
-7. بدهی: کش مستقل هر اسلات، متریک بدون هشدار بیرونی.
+1. UptimeRobot روی `https://digibitshop.ir/health/live`.
+2. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
+3. کپی ناشناس production به staging.
+4. هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`).

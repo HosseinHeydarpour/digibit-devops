@@ -93,10 +93,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- افزودن سکرت `DEPLOY_SSH_KEY` به هر دو ریپو GitHub (محتوای `keys/deploy_ed25519`)
 - UptimeRobot روی `https://digibitshop.ir/health/live`
-- `www`: انتشار کش DNS و گسترش گواهی (کار خودکار ۱۲:۴۰)
-- سرویس‌های Render حذف شدند (۱۲:۲۸)؛ فقط کش DNS برای `www` مانده
 - محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت
 - کپی ناشناس production به staging
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
