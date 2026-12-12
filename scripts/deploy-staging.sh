@@ -4,18 +4,29 @@ set -euo pipefail
 
 tag=${1:?usage: deploy-staging.sh <tag>}
 archive="/tmp/digibit-staging-${tag}.tar.gz"
+incoming="/srv/digibit/incoming/staging-${tag}"
 root=/srv/digibit/staging
 release="$root/releases/$tag"
 
-[ -f "$archive" ] || { echo "missing $archive"; exit 1; }
 case "$release" in "$root"/releases/*) ;; *) echo "bad release path"; exit 1 ;; esac
 
 prev=$(readlink -f "$root/current" 2>/dev/null || true)
 [ "$prev" = "$release" ] && prev=""
 
-rm -rf "$release"
-install -d -o digibit -g digibit -m 0750 "$release"
-tar -xzf "$archive" -C "$release"
+if [ -d "$incoming" ]; then
+  rm -rf "$release"
+  install -d -o digibit -g digibit -m 0750 "$release"
+  cp -a "$incoming/." "$release/"
+  rm -rf "$incoming"
+elif [ -f "$archive" ]; then
+  rm -rf "$release"
+  install -d -o digibit -g digibit -m 0750 "$release"
+  tar -xzf "$archive" -C "$release"
+  rm -f "$archive"
+else
+  echo "no artifact: neither $incoming nor $archive exists"
+  exit 1
+fi
 chown -R digibit:digibit "$release"
 find "$release" -type d -exec chmod 0750 {} +
 find "$release" -type f -exec chmod 0640 {} +

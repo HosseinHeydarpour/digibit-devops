@@ -5,11 +5,11 @@ set -euo pipefail
 
 tag=${1:?usage: deploy-api.sh <tag>}
 archive="/tmp/digibit-api-${tag}.tar.gz"
+incoming="/srv/digibit/incoming/api-${tag}"
 root=/srv/digibit/api
 release="$root/releases/$tag"
 upstream=/etc/nginx/conf.d/digibit-upstream.conf
 
-[ -f "$archive" ] || { echo "missing $archive"; exit 1; }
 case "$release" in "$root"/releases/*) ;; *) echo "bad release path"; exit 1 ;; esac
 
 active_port=$(grep -oE '127\.0\.0\.1:[0-9]+' "$upstream" | head -1 | cut -d: -f2)
@@ -19,15 +19,26 @@ case "$active_port" in
   *) echo "unknown active port: $active_port"; exit 1 ;;
 esac
 
-if [ -d "$release" ]; then
-  echo "release already present, reusing it"
-else
+if [ -d "$incoming" ]; then
+  rm -rf "$release"
+  install -d -o digibit -g digibit -m 0750 "$release"
+  cp -a "$incoming/." "$release/"
+  rm -rf "$incoming"
+elif [ -f "$archive" ]; then
+  rm -rf "$release"
   install -d -o digibit -g digibit -m 0750 "$release"
   tar -xzf "$archive" -C "$release"
   chown -R digibit:digibit "$release"
   find "$release" -type d -exec chmod 0750 {} +
   find "$release" -type f -exec chmod 0640 {} +
+  rm -f "$archive"
+else
+  echo "no artifact: neither $incoming nor $archive exists"
+  exit 1
 fi
+chown -R digibit:digibit "$release"
+find "$release" -type d -exec chmod 0750 {} +
+find "$release" -type f -exec chmod 0640 {} +
 
 prev=$(readlink -f "$root/current-$idle" 2>/dev/null || true)
 ln -sfn "$release" "$root/current-$idle"
