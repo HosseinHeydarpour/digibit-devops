@@ -245,7 +245,7 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 1. افزودن `DEPLOY_SSH_KEY` به هر دو ریپو (تنها قدم CI).
 2. UptimeRobot روی `https://digibitshop.ir/health/live`.
 3. `www`: انتشار کش و گسترش گواهی (خودکار ۱۲:۴۰).
-4. حذف سرویس‌های Render.
+4. سرویس‌های Render حذف شدند (۱۲:۲۸)؛ فقط کش `www` مانده.
 5. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
 6. کپی ناشناس production به staging.
 7. بدهی: کش مستقل هر اسلات، متریک بدون هشدار بیرونی.
