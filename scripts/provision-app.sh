@@ -6,7 +6,8 @@ set -euo pipefail
 ENVFILE=/srv/digibit/api/.env
 UNIT=/etc/systemd/system/digibit-api.service
 
-install -d -o root -g root -m 0700 /srv/digibit/api
+install -d -o root -g root -m 0755 /srv/digibit/api
+install -d -o digibit -g digibit -m 0750 /srv/digibit/data
 
 if [ ! -f "$ENVFILE" ]; then
   umask 077
@@ -65,7 +66,7 @@ Wants=network-online.target
 Type=simple
 User=digibit
 Group=digibit
-Environment=HOME=/srv/digibit
+Environment=HOME=/srv/digibit/data
 WorkingDirectory=/srv/digibit/api/current
 EnvironmentFile=/srv/digibit/api/.env
 ExecStart=/usr/bin/dotnet /srv/digibit/api/current/Digibit.Api.dll

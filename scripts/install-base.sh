@@ -56,6 +56,7 @@ install -d -o root -g root -m 0755 /srv/digibit
 install -d -o root -g root -m 0755 /srv/digibit/api
 install -d -o digibit -g digibit -m 0750 /srv/digibit/api/releases
 install -d -o digibit -g digibit -m 0700 /srv/digibit/secrets
+install -d -o digibit -g digibit -m 0750 /srv/digibit/data
 install -d -o digibit -g digibit -m 0750 /srv/digibit/data/media
 install -d -o digibit -g digibit -m 0750 /srv/digibit/data/logs
 install -d -o root -g root -m 0755 /srv/digibit/backups/db

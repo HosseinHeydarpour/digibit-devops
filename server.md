@@ -51,6 +51,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `nginx` | فعال | `digibitshop.ir` (HTTPS)؛ `www` و `admin.digibitshop.ir` (HTTP تا expand گواهی) |
 | `digibit-backup` (کران) | ۰۳:۳۰ روزانه | `/srv/digibit/backups/db` |
 
+نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶):
+
+| جزء | تگ | مسیر |
+|---|---|---|
+| api | `421332f-20261212` | `/srv/digibit/api/releases/` |
+| پنل | `71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
+
 ## وضعیت امنیتی
 
 - [x] آپدیت کامل سیستم (388 پکیج، ری‌استارت انجام شد)
@@ -63,6 +70,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - [x] cloud-init غیرفعال است و کانفیگ SSH را بازنویسی نمی‌کند
 
 هشدار: همین دقایق اول، fail2ban یک IP مهاجم (77.239.124.67) را بلاک کرد. سرور زیر حمله brute-force است؛ به همین دلیل ورود با رمز بسته شد.
+
+## رخدادها
+
+- **۱۲ دسامبر ۲۰۲۶، ۱۱:۳۷–۱۱:۳۹ — قطعی کامل (S1) در حین اولین دیپلوی.**
+  اجرای دوباره `provision-app.sh` مجوز `/srv/digibit/api` را به `0700` برگرداند و
+  systemd نتوانست وارد working directory شود (`status=200/CHDIR`). اصلاح: مجوز در
+  اسکریپت به `0755` تغییر کرد و مالکیت `/srv/digibit/data` به کاربر سرویس داده شد.
+  درس: هر اسکریپت idempotent باید همان مجوزی را بدهد که نصب اولیه می‌دهد.
 
 ## کارهای باقی‌مانده
 
