@@ -57,19 +57,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۱:۵۷):
+نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۳:۲۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `v29f5be5-20261212` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `vdd31b12-20261212` | همان |
-| worker | `v29f5be5-20261212` | همان |
-| staging | `29f5be5-20261212` | `/srv/digibit/staging/releases/` |
-| پنل | `v3a191f8-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| api (blue، فعال) | `v9f220b2-20261212` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `v29f5be5-20261212` | همان |
+| worker | `v9f220b2-20261212` | همان |
+| staging | `a246323-20261212` | `/srv/digibit/staging/releases/` |
+| پنل | `v889e1b0-20261212` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `3a191f8-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> این جدول snapshot ساعت ۲۱:۲۷ است؛ ران‌های CI در صف می‌توانند staging را موقتاً
-> جابه‌جا کنند (بخش «کارهای باقی‌مانده»).
+> staging از صف CI عقب است؛ تگ فقط production را می‌برد (بخش «کارهای باقی‌مانده»).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -154,6 +153,27 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۲ دسامبر ۲۰۲۶، ۲۲:۲۳–۲۳:۲۵ — فاز ۰ سئو: انتشار API و پنل.**
+  بکاپ تازه `2026-12-12.sql.gz` (۴۲٬۹۲۰ بایت) گرفته و با gzip تأیید شد؛ کپی
+  محلی `DevOps/backups/db/2026-12-12-pre-seo-deploy.sql.gz`.
+  `Site__Url` به `.env` تولید و `Site__Url` + `Seo__AllowIndexing=false` به
+  `staging/api.env` اضافه شد؛ staging ری‌استارت و `robots.txt` آن `Disallow: /`
+  شد. هدر `X-Robots-Tag` در `digibit-admin.conf` و `digibit-admin-staging.conf`
+  با `nginx -t` و reload اعمال شد و فایل staging با TLS واقعی سرور همگام شد.
+  پنل `v889e1b0-20261212` منتشر شد؛ `noindex` و `lang="fa-IR"` در HTML و
+  `link-targets` در باندل زنده دیده شد. API با تگ `v9f220b2-20261212` روی اسلات
+  blue (8080) بالا آمد، مایگریشن `20261212175218_RemoveDuplicateSeoPages` اعمال
+  شد و upstream از 8082 به 8080 رفت؛ worker هم همان نسخه است.
+  - rollback API: `digibit-switch-api.sh green` → `v29f5be5-20261212`.
+  - rollback پنل: `v3a191f8-20261212`.
+  - اسموک: `live`/`ready` ۲۰۰؛ sitemap ۸۵ URL با `lastmod` و `/`،
+    `/sitemap-1.xml` ۲۰۰، ETag و ۳۰۴؛ `/page/faq` ۳۰۱؛ `/api/v1/pages/faq` ۴۰۴
+    (حذف رکورد seed)؛ لینک `/category/laptop` از خانه حذف شد؛ `X-Robots-Tag`
+    روی API و admin.
+  - تست‌ها: job تست بک‌اند در CI کامل سبز شد (ران محلی به‌خاطر اجرای موازی
+    نیمه‌کاره ماند)؛ CI پنل بعد از اصلاح ترتیب import در `9800a17` سبز شد.
+  - staging API و پنل staging در صف CI عقب‌اند (بخش «کارهای باقی‌مانده»).
+
 - **۱۲ دسامبر ۲۰۲۶، ۲۱:۵۰–۲۱:۵۷ — اینماد: ذخیره و رندر عین snippet.**
   فیلد «کد اینماد» حالا هر رشته‌ای را **بدون تغییر** می‌گیرد: نه trim، نه
   اعتبارسنجی، نه مشتق‌گیری. همان رشته در ستون `EnamadLogoUrl` ذخیره می‌شود و
@@ -236,13 +256,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - CI staging روی هر push یک ران کامل می‌سازد و با rsync کند صف می‌شود؛ ران‌های
   قدیمی می‌توانند استیجینگ را موقتاً به عقب برگردانند. `cancel-in-progress` یا
   شرط «فقط آخرین SHA» لازم است.
-- فاز ۰ سئو: `Site__Url` و `Seo__AllowIndexing=false` به envهای موجود production و
-  staging اضافه نشده‌اند (اسکریپت‌ها فقط فایل تازه می‌سازند). به‌همین دلیل API
-  هنوز با fallback هدر Host کار می‌کند. پس از انتشار، دو خط را به
-  `/srv/digibit/api/.env` و `/srv/digibit/staging/api.env` اضافه و سرویس را
-  ری‌استارت کن. هدر `X-Robots-Tag` پنل هم در `nginx/digibit-admin.conf` و
-  `nginx/digibit-admin-staging.conf` آماده است ولی چون اسکریپت نصب vhost ندارد،
-  باید با تأیید مالک روی سرور اعمال و `nginx -t && systemctl reload nginx` شود.
+- staging از صف CI عقب است: API روی `a246323-20261212` و پنل staging روی
+  `3a191f8-20261212` مانده‌اند (production با تگ جلو رفته). با ران بعدی
+  `main` یا `deploy-staging.sh` همگام شود.
 
 ## ابزارها
 
