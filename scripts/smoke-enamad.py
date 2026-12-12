@@ -1,18 +1,17 @@
-"""End-to-end check for the eNamad seal setting.
+"""End-to-end check for the eNamad trust-seal link.
 
-Read-only by default: logs in, reads /settings and the footer. With --apply it
-uploads a 1x1 PNG, points the store at it, confirms the footer renders that URL,
-then restores the previous settings and deletes the test asset.
+Read-only by default: logs in, reads /settings and checks the footer. With
+--apply it saves the official link, confirms the footer renders the clickable
+seal and its derived logo.aspx image, then restores the previous link.
 
 Usage:
   python scripts/smoke-enamad.py --env staging --apply
   python scripts/smoke-enamad.py --env prod
+  python scripts/smoke-enamad.py --env staging --base-url http://127.0.0.1:18081 --apply
 
 Credentials come from access.env and are never printed.
 """
 import argparse
-import base64
-import io
 import os
 import sys
 
@@ -24,11 +23,9 @@ BASE_URLS = {
     "prod": "https://digibitshop.ir",
 }
 EMAIL = "digibitshop.ir@gmail.com"
-
-# 1x1 transparent PNG.
-PNG = base64.b64decode(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk"
-    "YAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+SEAL_URL = (
+    "https://trustseal.enamad.ir/?id=9234670"
+    "&Code=uxRDGtOjUY6yiB4ZDcPH8ru09iA3NGeN"
 )
 
 
@@ -63,7 +60,7 @@ def settings_payload(settings, enamad_url):
             "instagram": store.get("instagram", ""),
             "telegram": store.get("telegram", ""),
             "whatsapp": store.get("whatsapp", ""),
-            "enamadLogoUrl": enamad_url,
+            "enamadUrl": enamad_url,
         },
         "location": {
             "latitude": location.get("latitude"),
@@ -89,10 +86,22 @@ def settings_payload(settings, enamad_url):
     }
 
 
+def footer_has(session, base, needle):
+    footer = session.get(f"{base}/", timeout=30)
+    if footer.status_code != 200:
+        print(f"FAIL storefront: HTTP {footer.status_code}")
+        return False
+    if needle not in footer.text:
+        print(f"FAIL storefront: missing {needle}")
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", choices=["staging", "prod"], default="staging")
     parser.add_argument("--base-url", default=None, help="override the site base URL")
+    parser.add_argument("--link", default=SEAL_URL, help="trust-seal link to apply")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
 
@@ -121,44 +130,28 @@ def main():
         print(f"FAIL settings read: HTTP {current.status_code} {current.text[:300]}")
         return 1
     settings = current.json()
-    if "enamadLogoUrl" not in settings.get("store", {}):
-        print("FAIL settings: store.enamadLogoUrl is missing")
+
+    if "enamadUrl" not in settings.get("store", {}):
+        print("FAIL settings: store.enamadUrl is missing")
         return 1
-    print(f"settings field present (current value: {settings['store']['enamadLogoUrl']!r})")
+    print(f"settings field present (current value: {settings['store']['enamadUrl']!r})")
 
     if not args.apply:
-        footer = session.get(f"{base}/", timeout=30)
-        if footer.status_code != 200:
-            print(f"FAIL storefront: HTTP {footer.status_code}")
-            return 1
-        if 'alt="اینماد"' not in footer.text:
-            print("FAIL storefront: eNamad seal markup is missing")
+        # Either the configured link or the bundled fallback must be in the footer.
+        configured = settings["store"]["enamadUrl"]
+        needle = configured or "assets/images/namad/enamad.png"
+        if not footer_has(session, base, needle):
             return 1
         print("PASS read-only")
         return 0
 
-    original = settings_payload(settings, settings["store"]["enamadLogoUrl"])
-    asset_id = None
+    original = settings_payload(settings, settings["store"]["enamadUrl"])
     applied = False
     outcome = 1
     try:
-        upload = session.post(
-            f"{base}/api/v1/media",
-            files={"file": ("enamad-smoke.png", PNG, "image/png")},
-            data={"context": "store-logo"},
-            timeout=60,
-        )
-        if upload.status_code != 201:
-            print(f"FAIL upload: HTTP {upload.status_code} {upload.text[:300]}")
-            return 1
-        asset = upload.json()
-        asset_id = asset["id"]
-        url = asset["url"]
-        print(f"uploaded test seal: {url}")
-
         saved = session.put(
             f"{base}/api/v1/settings",
-            json=settings_payload(settings, url),
+            json=settings_payload(settings, args.link),
             timeout=60,
         )
         if saved.status_code not in (200, 204):
@@ -166,14 +159,11 @@ def main():
             return 1
         applied = True
 
-        footer = session.get(f"{base}/", timeout=30)
-        if footer.status_code != 200:
-            print(f"FAIL storefront: HTTP {footer.status_code}")
+        if not footer_has(session, base, args.link.replace("&", "&amp;")):
             return 1
-        if f'src="{url}"' not in footer.text:
-            print("FAIL storefront: the stored seal URL is not in the footer")
+        if not footer_has(session, base, "trustseal.enamad.ir/logo.aspx"):
             return 1
-        print("PASS applied: footer renders the stored seal")
+        print("PASS applied: footer renders the clickable seal and its image")
         outcome = 0
     finally:
         if applied:
@@ -184,13 +174,7 @@ def main():
             )
             print(f"restore settings: HTTP {restored.status_code}")
             if restored.status_code not in (200, 204):
-                print("FAIL restore: production/staging settings were not restored")
-                outcome = 1
-        if asset_id:
-            deleted = session.delete(f"{base}/api/v1/media/{asset_id}", timeout=30)
-            print(f"delete test asset: HTTP {deleted.status_code}")
-            if deleted.status_code != 204:
-                print("FAIL cleanup: test asset was not deleted")
+                print("FAIL restore: settings were not restored")
                 outcome = 1
     return outcome
 
