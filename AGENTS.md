@@ -2,6 +2,8 @@
 
 Instructions for AI agents and humans running infrastructure for DigiBit Market.
 
+Repository: `https://github.com/HosseinHeydarpour/digibit-devops` (private).
+
 ## Scope
 
 - This folder, `D:\digibit-market\website\DevOps`, is the only place for infrastructure,
@@ -122,6 +124,7 @@ Rollback budget: 5 minutes. A release that cannot be rolled back does not ship.
 ## Change, review, documentation
 
 - Every change lands with a commit message that explains *why*.
+- Work follows the same branch-per-task flow as the app repositories.
 - An infrastructure change to production needs a second pair of eyes. While the team is
   one person, staging plus a recorded result is the review.
 - Runbooks in `docs/runbooks/`: how to start, how to read logs, how to roll back.
@@ -181,8 +184,6 @@ DevOps/
 
 Known and accepted for now, to be closed before the first production deploy:
 
-- The folder is not a git repository yet. Infrastructure versioning starts before the
-  first deploy; secrets stay ignored.
 - No staging server. Rehearse on a throwaway target until one exists.
 - Backups are not automated and none has been restore-tested yet.
 - A single admin SSH key; a second key per person is added when the team grows.
