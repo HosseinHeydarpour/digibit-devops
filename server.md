@@ -52,9 +52,11 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده (وقت دیپلوی)
 
+- نصب Docker، nginx و certbot (اندازه‌گیری ۱۲ دسامبر: هیچ‌کدام نصب نیست)
 - باز کردن 80/443 وقتی سرویس وب بالا آمد
+- swap: فقط ۱۲۸MB است؛ ۲GB لازم است
 - کاربر غیر-root با sudo (اختیاری)
-- swap (در صورت نیاز)
+- ساخت `/srv/digibit` و اسکریپت‌های `deploy.sh` / `backup.sh` طبق `docs/DEPLOYMENT-MAP.md`
 
 ## ابزارها
 
@@ -65,3 +67,5 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/initial-hardening.sh` | فایروال + fail2ban + آپدیت خودکار + SSH |
 | `scripts/disable-password-login.sh` | بستن ورود با رمز |
 | `scripts/rotate-root-password.sh` | تغییر رمز root |
+| `docs/DEPLOYMENT-MAP.md` | نقشه دیپلوی: چه چیزی، کجا، کدام پورت، چطور برگردد |
+| `docs/adr/0001-deployment-topology.md` | تصمیم توپولوژی و گزینه‌های ردشده |
