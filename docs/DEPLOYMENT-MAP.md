@@ -201,18 +201,16 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-admin.sh <tag>
 - رکوردهای DNS در پنل CDN پارس‌پک عوض شدند: `@ A → 5.160.246.41`،
   `www CNAME → digibitshop.ir`، `admin CNAME → digibitshop.ir`.
 - `certbot --nginx -d digibitshop.ir` گواهی گرفت و HTTP را به HTTPS ریدایرکت کرد.
+  سپس با `-d digibitshop.ir -d admin.digibitshop.ir` گسترش یافت (هر دو روی HTTPS).
   انقضا: ۱۲ مارس ۲۰۲۷؛ `certbot.timer` تمدید خودکار را انجام می‌دهد.
 - `ufw allow 443/tcp`.
 
 باقی‌مانده:
 
-1. وقتی کش `www` و `admin` منقضی شد:
-   `scripts/enable-tls.sh digibitshop.ir@gmail.com` → `--expand` گواهی را برای هر سه نام می‌گیرد.
+1. وقتی کش `www` منقضی شد: `scripts/enable-tls.sh digibitshop.ir@gmail.com`
+   (بدون آرگومان، هر سه نام را می‌گیرد).
 2. کانفیگ‌های تغییر‌یافته توسط certbot را در `nginx/` به‌روز کن و commit بزن.
 3. Render را ۲۴–۴۸ ساعت خاموش نکن (rollback زنده)، بعد سرویس‌ها حذف شوند.
-
-هشدار موقت: تا قبل از مرحله ۱، ورود به پنل روی `admin` با HTTP انجام می‌شود؛
-تا آن زمان در پنل لاگین نکن.
 
 ---
 

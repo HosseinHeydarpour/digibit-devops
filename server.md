@@ -48,7 +48,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 |---|---|---|
 | `digibit-api` | فعال و enabled | `/srv/digibit/api/current` → `127.0.0.1:8080` |
 | `postgresql` | فعال | دیتابیس `digibit`، نقش `digibit` |
-| `nginx` | فعال | `digibitshop.ir` (HTTPS)؛ `www` و `admin.digibitshop.ir` (HTTP تا expand گواهی) |
+| `nginx` | فعال | `digibitshop.ir` و `admin.digibitshop.ir` روی HTTPS؛ `www` در حال انتشار کش |
 | `digibit-backup` (کران) | ۰۳:۳۰ روزانه | `/srv/digibit/backups/db` |
 
 نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶):
