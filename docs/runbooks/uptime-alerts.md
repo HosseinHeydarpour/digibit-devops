@@ -30,7 +30,7 @@ python DevOps\scripts\remote.py "grep -oE '127\.0\.0\.1:[0-9]+' /etc/nginx/conf.
 |---|---|---|
 | `nginx` یا هر دو اسلات `failed` | همان قطعی S1 | `systemctl restart nginx` · `systemctl restart digibit-web@<slot>` |
 | یک اسلات `failed`، دیگری فعال | ترافیک روی اسلات خراب | `python DevOps\scripts\remote.py @DevOps\scripts\switch-api.sh green` (یا `blue`) — بدون دیپلوی |
-| `disk 100%` | دیسک پر، app نمی‌نویسد | §4 در `docs/DEPLOYMENT-MAP.md`؛ پاک‌سازی `data/logs` و بکاپ‌های قدیمی بعد از تأیید |
+| `disk 100%` | دیسک پر، app نمی‌نویسد | `docs/DEPLOYMENT-MAP.md` بخش ۱۱؛ بعد از تأیید، بکاپ و لاگ قدیمی را پاک کن |
 | `memory …MB` کم / OOM در journal | کمبود RAM | `systemctl restart digibit-worker`؛ بررسی لیک |
 | گواهی منقضی | TLS | `python DevOps\scripts\remote.py "certbot renew --dry-run"` |
 
@@ -43,7 +43,9 @@ python DevOps\scripts\remote.py "grep -oE '127\.0\.0\.1:[0-9]+' /etc/nginx/conf.
 
 حالت‌های شناخته‌شده:
 
-- **HEAD به `/health/live` مقدار ۴۰۴ می‌دهد.** UptimeRobot اول HEAD می‌فرستد و بعد از شکست، خودش با GET دوباره امتحان می‌کند؛ برای همین مقدارها درست است. اگر مانیتور روی PRO تنظیم شده یا چک دستی می‌کنی، GET بزن.
+- **HEAD به `/health/live` مقدار ۴۰۴ می‌دهد.** UptimeRobot اول HEAD می‌فرستد و بعد از شکست،
+  خودش با GET دوباره امتحان می‌کند؛ برای همین مانیتور سالم است. تغییر HTTP method فقط در پلن
+  PRO است؛ اگر چک دستی می‌کنی، GET بزن.
 - **DNS یا دسترسی از بیرون ایران بسته شده** → با نود بیرونی تست کن، نه با مرورگر خودت.
 - **پاسخ ۲۰۰ ولی به‌کندی** → timeout مانیتور؛ `docs/DEPLOYMENT-MAP.md` بخش ۱۲ را ببین.
 
