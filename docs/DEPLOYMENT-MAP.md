@@ -224,7 +224,10 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 - watchdog هر ۵ دقیقه: سلامت اسلات فعال، دیسک > ۸۵٪، حافظه < ۳۰۰MB، بکاپ > ۳۶ ساعت،
   سرویس‌های خاموش. خروجی در journal و `data/watchdog.log`؛ با گذاشتن `ALERT_URL` در
   `/srv/digibit/monitor.env` به وبهوک هم می‌رود.
-- هشدار بیرونی (UptimeRobot) هنوز ساخته نشده؛ نیاز به حساب کاربر دارد.
+- هشدار بیرونی: UptimeRobot (پلن رایگان) روی `https://digibitshop.ir/health/live` هر
+  ۵ دقیقه، ایمیل به `digibitshop.ir@gmail.com`. رانبوک: `docs/runbooks/uptime-alerts.md`.
+  `/health/live` به HEAD مقدار ۴۰۴ می‌دهد؛ UptimeRobot با GET جبرانش می‌کند.
+- هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`) هنوز ساخته نشده.
 
 ---
 
@@ -243,12 +246,13 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 | `provision-staging.sh` / `provision-staging-nginx.sh` | ساخت staging |
 | `provision-deploy-user.sh` | کاربر و sudo محدود CI |
 | `pull-backups.py` / `upload.py` / `remote.py` | ابزارهای محلی |
+| `provision-uptime-monitor.py` | ساخت مانیتور بیرونی UptimeRobot |
 
 ---
 
 ## 14) کارهای باقی‌مانده
 
-1. UptimeRobot روی `https://digibitshop.ir/health/live`.
-2. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
-3. کپی ناشناس production به staging.
-4. هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`).
+1. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
+2. کپی ناشناس production به staging.
+3. هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`).
+4. پاسخ HEAD روی `/health/live` (با دیپلوی بعدی).

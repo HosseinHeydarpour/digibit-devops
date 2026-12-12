@@ -86,6 +86,21 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 هشدار: همین دقایق اول، fail2ban یک IP مهاجم (77.239.124.67) را بلاک کرد. سرور زیر حمله brute-force است؛ به همین دلیل ورود با رمز بسته شد.
 
+## مانیتورینگ بیرونی
+
+| مورد | مقدار |
+|---|---|
+| سرویس | UptimeRobot، پلن رایگان (۵۰ مانیتور، هر ۵ دقیقه) |
+| مانیتور | HTTP(s) روی `https://digibitshop.ir/health/live` |
+| هشدار | ایمیل به `digibitshop.ir@gmail.com` (ایمیل «Down» و «Up») |
+| بازسازی | `python DevOps\scripts\provision-uptime-monitor.py` (بدون ثبت‌نام؛ تأیید از ایمیل) |
+| رانبوک | `docs/runbooks/uptime-alerts.md` |
+| تصمیم | `docs/adr/0004-external-uptime-monitoring.md` |
+
+نکته: `/health/live` به HEAD مقدار ۴۰۴ می‌دهد؛ UptimeRobot روی شکست HEAD خودش با GET
+تکرار می‌کند، پس مانیتور سالم است. اگر مانیتور روی `/health/ready` هم لازم شد، همان اسکریپت
+با `--url` دوباره اجرا می‌شود.
+
 ## رخدادها
 
 - **۱۲ دسامبر ۲۰۲۶، ۱۱:۳۷–۱۱:۳۹ — قطعی کامل (S1) در حین اولین دیپلوی.**
@@ -96,10 +111,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- UptimeRobot روی `https://digibitshop.ir/health/live`
 - محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت
 - کپی ناشناس production به staging
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
+- پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
 
 ## ابزارها
 
@@ -125,6 +140,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/initial-hardening.sh` | فایروال + fail2ban + آپدیت خودکار + SSH |
 | `scripts/disable-password-login.sh` | بستن ورود با رمز |
 | `scripts/rotate-root-password.sh` | تغییر رمز root |
+| `scripts/provision-uptime-monitor.py` | ساخت مانیتور UptimeRobot برای `/health/live` |
+| `docs/runbooks/uptime-alerts.md` | رانبوک هشدار آپتایم |
 | `docs/DEPLOYMENT-MAP.md` | نقشه دیپلوی: چه چیزی، کجا، کدام پورت، چطور برگردد |
 | `docs/adr/0001-deployment-topology.md` | تصمیم توپولوژی و گزینه‌های ردشده |
 | `docs/adr/0002-native-runtime.md` | چرا Docker کنار گذاشته شد |
+| `docs/adr/0003-blue-green.md` | دو اسلات وب + worker جدا |
+| `docs/adr/0004-external-uptime-monitoring.md` | چرا مانیتورینگ بیرونی با UptimeRobot |
