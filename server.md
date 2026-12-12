@@ -57,15 +57,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶):
+نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۰:۱۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `v551b751-20261212` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `v8065b36-20261212` | همان |
-| worker | `ve07b9b8-20261212` | همان |
-| staging | `c8ecfd0-20261212` | `/srv/digibit/staging/releases/` |
-| پنل | `v71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| api (green، فعال) | `va153292-20261212` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `v551b751-20261212` | همان |
+| worker | `va153292-20261212` | همان |
+| staging | `a153292-20261212` | `/srv/digibit/staging/releases/` |
+| پنل | `vc9ebe7d-20261212` | `/srv/digibit/www/releases/backoffice/` |
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -98,8 +98,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | کاربران / سفارش‌ها | ۲ / ۰ — بدون تغییر |
 
 - فیلتر QA: ۱۵ محصول تست، ۱۲ دسته تست، ۷ مقاله تست و ۲۴ رسانه بی‌ارجاع حذف شدند.
-- بکاپ قبل از تغییر: `/srv/digibit/backups/db/2026-12-12.sql.gz` — تست بازیابی شد
-  (۴۳ جدول، ۲ کاربر، ۲ ثانیه). کپی محلی: `DevOps/backups/db/2026-12-12.sql.gz`.
+- بکاپ قبل از تغییر: `/srv/digibit/backups/db/2026-12-12.sql.gz` — دامپ ۲۰:۰۴
+  (۴۱٬۱۵۵ بایت) قبل از مایگریشن اینماد گرفته و تست بازیابی شد
+  (۴۳ جدول، ۴ کاربر، ۱ ثانیه). کپی محلی:
+  `DevOps/backups/db/2026-12-12-pre-enamad-deploy.sql.gz`.
 - تأیید: `live`، `ready`، `/api/v1/products`، `/api/v1/home`، `/api/v1/categories`،
   تصویر `/media/...` و پنل `admin` همه ۲۰۰؛ هیچ warning تازه‌ای در اسلات‌ها نیست.
 
@@ -113,6 +115,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - [x] آپدیت خودکار امنیتی (unattended-upgrades)
 - [x] رمز root عوض شد (رمز اولیه ارائه‌دهنده باطل است)
 - [x] cloud-init غیرفعال است و کانفیگ SSH را بازنویسی نمی‌کند
+- [x] کلیدهای JWT توسعه از آرتیفکت publish و ریلیزهای قدیمی حذف شدند
+  (`a153292`)؛ production فقط `/srv/digibit/secrets/jwt-keys.json` را می‌خواند
 
 هشدار: همین دقایق اول، fail2ban یک IP مهاجم (77.239.124.67) را بلاک کرد. سرور زیر حمله brute-force است؛ به همین دلیل ورود با رمز بسته شد.
 
@@ -146,6 +150,28 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۲ دسامبر ۲۰۲۶، ۲۰:۰۴–۲۰:۱۷ — انتشار لوگوی اینماد (API + پنل).**
+  بکاپ تازه `2026-12-12.sql.gz` (۴۱٬۱۵۵ بایت) گرفته و تست بازیابی شد (۴۳ جدول،
+  ۴ کاربر، ۱ ثانیه). نسخهٔ `a153292` (شامل `a106621` و سخت‌سازی build) اول روی
+  staging (`a153292-20261212`) رفت؛ مایگریشن `20261212160310_AddEnamadLogo`
+  آنجا اعمال شد و اسموک کامل سبز بود: آپلود PNG، `PUT /settings`، دیدن همان URL
+  در فوتر، بازگرداندن تنظیمات و حذف فایل تست (۲۰۴). سپس همان آرتیفکت
+  (sha256 `55f0c8f6…`) روی production اسلات green (`va153292-20261212`) بالا
+  آمد، `/health/ready` سبز شد و upstream از 8080 به 8082 رفت؛ worker هم به همان
+  نسخه رفت. مایگریشن روی `digibit` اعمال شد. پنل `vc9ebe7d-20261212` منتشر شد.
+  اسموک عمومی: `live`, `ready`, `/`, `/api/v1/products`, `/api/v1/home`,
+  `admin` و تصویر اینماد همه ۲۰۰؛ خواندن تنظیمات production فیلد
+  `enamadLogoUrl` را دارد و فوتر مارک‌آپ اینماد را رندر می‌کند.
+  - rollback API: `digibit-switch-api.sh blue` → `v551b751-20261212`.
+  - rollback پنل: `v71f95ac-20261212`.
+  - تست‌ها: بک‌اند ۵۷۳ سبز (۱۷m51s)، پنل ۱۵۹۵ سبز.
+  - **یافتهٔ امنیتی:** هر publish فایل `jwt-keys.json` توسعه را همراه می‌برد؛
+    از ریلیزهای قدیمی `v551b751` و `v8065b36` حذف شد و در `a153292` با
+    `Content Remove` از آرتیفکت بیرون رفت. کلید واقعی فقط در
+    `/srv/digibit/secrets/jwt-keys.json` می‌ماند.
+  - اسکریپت `deploy-admin-staging.sh` برای پنل استیجینگ ۳۰۱ را شکست می‌خواند؛
+    حالا با HTTPS و `--resolve` چک می‌کند و ۲۰۰/۴۰۱ را می‌پذیرد.
+
 - **۱۲ دسامبر ۲۰۲۶ — تایید مالکیت اینماد.** نسخه `v8065b36` فایل خالی
   `/27636536.txt` و `<meta name="enamad" content="27636536">` را منتشر کرد؛ بعد از
   تایید، ریورس در `v551b751` رفت (فایل ۴۰۴، متا به `11918102` برگشت). اسلات green
@@ -164,6 +190,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی پروداکشن قابل رمزگشایی نیست)
 - کپی ناشناس production به staging (محتوا در ۱۲ دسامبر منتقل شد؛ داده واقعی کاربران هنوز نیست)
 - پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
+- ران‌های CI staging برای سه push آخر (`551b751`, `a106621`, `a153292`) به‌خاطر
+  rsync کند در صف ماندند و نتیجه‌شان مشاهده نشد؛ استیجینگ دستی با `a153292`
+  تست شد و ران آخر CI همان کد را می‌نشاند.
 
 ## ابزارها
 
@@ -178,6 +207,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
 | `scripts/deploy-staging.sh` | انتشار روی staging |
 | `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
+| `scripts/smoke-enamad.py` | اسموک end-to-end لوگوی اینماد: خواندن تنظیمات و فوتر، و با `--apply` آپلود، ذخیره، بررسی فوتر، بازگردانی و حذف فایل تست |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |

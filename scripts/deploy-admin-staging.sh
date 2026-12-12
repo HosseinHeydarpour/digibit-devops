@@ -22,7 +22,9 @@ ln -sfn "$release" "$root/current"
 nginx -t
 systemctl reload nginx
 
-code=$(curl -s -o /dev/null -w '%{http_code}' -m 5 -H 'Host: admin-staging.digibitshop.ir' http://127.0.0.1/ || true)
+code=$(curl -sk -o /dev/null -w '%{http_code}' -m 5 \
+  --resolve admin-staging.digibitshop.ir:443:127.0.0.1 \
+  https://admin-staging.digibitshop.ir/ || true)
 if [ "$code" = "200" ] || [ "$code" = "401" ]; then
   echo "staging panel deployed: $tag"
   rm -f "$archive"
