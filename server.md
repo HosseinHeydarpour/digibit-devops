@@ -9,7 +9,8 @@
 | کاربر | `root` |
 | کلید SSH | `keys/digibit_ed25519` (رمز SSH حالا غیرفعال است) |
 | رمز root | فقط برای کنسول/ریکاوری در `access.env` |
-| دامنه | DNS هنوز روی Render است؛ مقصد جدید `5.160.246.41` |
+| دامنه | `digibitshop.ir` روی همین سرور (HTTPS)؛ `www` و `admin` در حال انتشار کش DNS |
+| گواهی TLS | `/etc/letsencrypt/live/digibitshop.ir/` · انقضا ۱۲ مارس ۲۰۲۷ |
 
 اتصال از ویندوز:
 
@@ -47,7 +48,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 |---|---|---|
 | `digibit-api` | فعال و enabled | `/srv/digibit/api/current` → `127.0.0.1:8080` |
 | `postgresql` | فعال | دیتابیس `digibit`، نقش `digibit` |
-| `nginx` | فعال | `digibitshop.ir`, `www`, `admin.digibitshop.ir` (HTTP) |
+| `nginx` | فعال | `digibitshop.ir` (HTTPS)؛ `www` و `admin.digibitshop.ir` (HTTP تا expand گواهی) |
 | `digibit-backup` (کران) | ۰۳:۳۰ روزانه | `/srv/digibit/backups/db` |
 
 ## وضعیت امنیتی
@@ -55,7 +56,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - [x] آپدیت کامل سیستم (388 پکیج، ری‌استارت انجام شد)
 - [x] ورود فقط با کلید SSH — `PasswordAuthentication no`
 - [x] ورود root فقط با کلید — `PermitRootLogin prohibit-password`
-- [x] فایروال UFW: ورودی‌ها بسته، خروجی باز، پورت‌های 22 و 80
+- [x] فایروال UFW: ورودی‌ها بسته، خروجی باز، پورت‌های 22، 80 و 443
 - [x] fail2ban: ۵ تلاش ناموفق در ۱۰ دقیقه ← ۱ ساعت بلاک
 - [x] آپدیت خودکار امنیتی (unattended-upgrades)
 - [x] رمز root عوض شد (رمز اولیه ارائه‌دهنده باطل است)
@@ -65,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- **DNS:** سه رکورد به `5.160.246.41` سوییچ شود، بعد certbot و باز کردن 443
+- **TLS:** گواهی را برای `www` و `admin` گسترش بده وقتی کش DNS پاک شد (`scripts/enable-tls.sh`)
 - تصمیم درباره داده Render (نصب فعلی تازه است و محصول/سفارش ندارد)
 - تغییر رمز ادمین seed (`admin@digibit.local`) بعد از اولین ورود
 - Task Scheduler ویندوز برای `scripts/pull-backups.py`

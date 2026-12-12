@@ -51,11 +51,11 @@
 
 | دامنه | مقصد | وضعیت |
 |---|---|---|
-| `digibitshop.ir` | Render `216.24.57.1` | **هنوز سوییچ نشده** |
-| `www.digibitshop.ir` | Render `216.24.57.16/18` | هنوز سوییچ نشده |
-| `admin.digibitshop.ir` | CNAME `digibit-admin.onrender.com` | هنوز سوییچ نشده |
+| `digibitshop.ir` | `5.160.246.41` | **سوییچ شد** · HTTPS فعال (Let's Encrypt) |
+| `www.digibitshop.ir` | CNAME → `digibitshop.ir` | رکورد عوض شد؛ کش عمومی تا ~۱ ساعت |
+| `admin.digibitshop.ir` | CNAME → `digibitshop.ir` | رکورد عوض شد؛ کش عمومی تا ~۱ ساعت |
 
-مقصد جدید همه: `A → 5.160.246.41` (برای `admin` هم می‌توان CNAME به `digibitshop.ir` گذاشت).
+هر سه در پنل CDN پارس‌پک (منطقه DNS دامنه) تنظیم شدند. MX و mail دست‌نخورده ماندند.
 
 ---
 
@@ -196,14 +196,23 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-admin.sh <tag>
 
 ## 12) TLS و cutover از Render
 
-DNS هنوز به Render اشاره می‌کند. ترتیب:
+انجام‌شده (۱۲ دسامبر ۲۰۲۶):
 
-1. رکوردها به `5.160.246.41` تغییر کنند (TTL را قبلاً به ۳۰۰ کاهش بده).
-2. `certbot --nginx -d digibitshop.ir -d www.digibitshop.ir -d admin.digibitshop.ir`
-3. certbot خودش 443 و ریدایرکت را اضافه می‌کند و `certbot.timer` تمدید را انجام می‌دهد.
-4. `ufw allow 443/tcp` (بعد از اینکه سرویس TLS بالا آمد).
-5. اسموک تست بخش ۱۳ روی دامنه واقعی.
-6. Render را ۲۴–۴۸ ساعت خاموش نکن (rollback زنده)، بعد سرویس‌ها حذف شوند.
+- رکوردهای DNS در پنل CDN پارس‌پک عوض شدند: `@ A → 5.160.246.41`،
+  `www CNAME → digibitshop.ir`، `admin CNAME → digibitshop.ir`.
+- `certbot --nginx -d digibitshop.ir` گواهی گرفت و HTTP را به HTTPS ریدایرکت کرد.
+  انقضا: ۱۲ مارس ۲۰۲۷؛ `certbot.timer` تمدید خودکار را انجام می‌دهد.
+- `ufw allow 443/tcp`.
+
+باقی‌مانده:
+
+1. وقتی کش `www` و `admin` منقضی شد:
+   `scripts/enable-tls.sh digibitshop.ir@gmail.com` → `--expand` گواهی را برای هر سه نام می‌گیرد.
+2. کانفیگ‌های تغییر‌یافته توسط certbot را در `nginx/` به‌روز کن و commit بزن.
+3. Render را ۲۴–۴۸ ساعت خاموش نکن (rollback زنده)، بعد سرویس‌ها حذف شوند.
+
+هشدار موقت: تا قبل از مرحله ۱، ورود به پنل روی `admin` با HTTP انجام می‌شود؛
+تا آن زمان در پنل لاگین نکن.
 
 ---
 
