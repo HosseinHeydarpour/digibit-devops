@@ -219,6 +219,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - CI staging روی هر push یک ران کامل می‌سازد و با rsync کند صف می‌شود؛ ران‌های
   قدیمی می‌توانند استیجینگ را موقتاً به عقب برگردانند. `cancel-in-progress` یا
   شرط «فقط آخرین SHA» لازم است.
+- فاز ۰ سئو: `Site__Url` و `Seo__AllowIndexing=false` به envهای موجود production و
+  staging اضافه نشده‌اند (اسکریپت‌ها فقط فایل تازه می‌سازند). به‌همین دلیل API
+  هنوز با fallback هدر Host کار می‌کند. پس از انتشار، دو خط را به
+  `/srv/digibit/api/.env` و `/srv/digibit/staging/api.env` اضافه و سرویس را
+  ری‌استارت کن. هدر `X-Robots-Tag` پنل هم در `nginx/digibit-admin.conf` و
+  `nginx/digibit-admin-staging.conf` آماده است ولی چون اسکریپت نصب vhost ندارد،
+  باید با تأیید مالک روی سرور اعمال و `nginx -t && systemctl reload nginx` شود.
 
 ## ابزارها
 

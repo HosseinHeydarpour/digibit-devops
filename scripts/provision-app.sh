@@ -23,6 +23,7 @@ Auth__OtpSecret=${OTP_SECRET}
 Auth__ExposeOtp=false
 Jwt__KeyFile=/srv/digibit/secrets/jwt-keys.json
 Storefront__ApiBaseUrl=http://127.0.0.1:8080
+Site__Url=https://digibitshop.ir
 Cors__AllowedOrigins__0=https://admin.digibitshop.ir
 BackofficeOrigin=https://admin.digibitshop.ir
 Proxy__TrustForwardedHeaders=true
