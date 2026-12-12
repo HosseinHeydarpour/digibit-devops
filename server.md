@@ -61,8 +61,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `ve07b9b8-20261212` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `421332f-20261212` | همان |
+| api (blue، فعال) | `v551b751-20261212` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `v8065b36-20261212` | همان |
 | worker | `ve07b9b8-20261212` | همان |
 | staging | `c8ecfd0-20261212` | `/srv/digibit/staging/releases/` |
 | پنل | `v71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
@@ -145,6 +145,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۲ دسامبر ۲۰۲۶ — تایید مالکیت اینماد.** نسخه `v8065b36` فایل خالی
+  `/27636536.txt` و `<meta name="enamad" content="27636536">` را منتشر کرد؛ بعد از
+  تایید، ریورس در `v551b751` رفت (فایل ۴۰۴، متا به `11918102` برگشت). اسلات green
+  همان `v8065b36` است، پس rollback به آن فایل و متای موقت را برمی‌گرداند — بی‌خطر،
+  ولی قبل از rollback بعدی حواست باشد.
 
 - **۱۲ دسامبر ۲۰۲۶، ۱۱:۳۷–۱۱:۳۹ — قطعی کامل (S1) در حین اولین دیپلوی.**
   اجرای دوباره `provision-app.sh` مجوز `/srv/digibit/api` را به `0700` برگرداند و
