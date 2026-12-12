@@ -9,7 +9,7 @@
 | کاربر | `root` |
 | کلید SSH | `keys/digibit_ed25519` (رمز SSH حالا غیرفعال است) |
 | رمز root | فقط برای کنسول/ریکاوری در `access.env` |
-| دامنه | هنوز تنظیم نشده |
+| دامنه | DNS هنوز روی Render است؛ مقصد جدید `5.160.246.41` |
 
 اتصال از ویندوز:
 
@@ -36,13 +36,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 |---|---|
 | توزیع | Ubuntu 24.04 LTS (Noble) |
 | کرنل | 6.8.0-155-generic (بعد از آپدیت، ری‌استارت شده) |
+| swap | 2GB روی `/swapfile` |
+| .NET | ASP.NET Core 10.0.16 (بسته `aspnetcore-runtime-10.0`) |
+| PostgreSQL | 18.7، cluster `18/main`، فقط `127.0.0.1:5432` |
+| nginx | 1.24.0 + certbot 2.9 |
+
+## سرویس‌های اجرا
+
+| سرویس | وضعیت | مسیر |
+|---|---|---|
+| `digibit-api` | فعال و enabled | `/srv/digibit/api/current` → `127.0.0.1:8080` |
+| `postgresql` | فعال | دیتابیس `digibit`، نقش `digibit` |
+| `nginx` | فعال | `digibitshop.ir`, `www`, `admin.digibitshop.ir` (HTTP) |
+| `digibit-backup` (کران) | ۰۳:۳۰ روزانه | `/srv/digibit/backups/db` |
 
 ## وضعیت امنیتی
 
 - [x] آپدیت کامل سیستم (388 پکیج، ری‌استارت انجام شد)
 - [x] ورود فقط با کلید SSH — `PasswordAuthentication no`
 - [x] ورود root فقط با کلید — `PermitRootLogin prohibit-password`
-- [x] فایروال UFW: ورودی‌ها بسته، خروجی باز، فقط پورت 22
+- [x] فایروال UFW: ورودی‌ها بسته، خروجی باز، پورت‌های 22 و 80
 - [x] fail2ban: ۵ تلاش ناموفق در ۱۰ دقیقه ← ۱ ساعت بلاک
 - [x] آپدیت خودکار امنیتی (unattended-upgrades)
 - [x] رمز root عوض شد (رمز اولیه ارائه‌دهنده باطل است)
@@ -50,22 +63,31 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 هشدار: همین دقایق اول، fail2ban یک IP مهاجم (77.239.124.67) را بلاک کرد. سرور زیر حمله brute-force است؛ به همین دلیل ورود با رمز بسته شد.
 
-## کارهای باقی‌مانده (وقت دیپلوی)
+## کارهای باقی‌مانده
 
-- نصب Docker، nginx و certbot (اندازه‌گیری ۱۲ دسامبر: هیچ‌کدام نصب نیست)
-- باز کردن 80/443 وقتی سرویس وب بالا آمد
-- swap: فقط ۱۲۸MB است؛ ۲GB لازم است
+- **DNS:** سه رکورد به `5.160.246.41` سوییچ شود، بعد certbot و باز کردن 443
+- تصمیم درباره داده Render (نصب فعلی تازه است و محصول/سفارش ندارد)
+- تغییر رمز ادمین seed (`admin@digibit.local`) بعد از اولین ورود
+- Task Scheduler ویندوز برای `scripts/pull-backups.py`
 - کاربر غیر-root با sudo (اختیاری)
-- ساخت `/srv/digibit` و اسکریپت‌های `deploy.sh` / `backup.sh` طبق `docs/DEPLOYMENT-MAP.md`
+- حذف سرویس‌های Render بعد از ۲۴–۴۸ ساعت پایداری
 
 ## ابزارها
 
 | فایل | کار |
 |---|---|
 | `scripts/remote.py` | اجرای دستور روی سرور: `python DevOps\scripts\remote.py "uname -a"` |
-| `scripts/remote.py @file.sh` | اجرای اسکریپت محلی روی سرور |
+| `scripts/remote.py @file.sh` | اجرای اسکریپت محلی روی سرور؛ آرگومان‌ها بعد از مسیر می‌آیند |
+| `scripts/upload.py` | انتقال فایل با SFTP: `python upload.py <local> <remote>` |
+| `scripts/install-base.sh` | نصب پایه: swap، nginx، certbot، .NET 10، PostgreSQL 18، کاربر و دایرکتوری |
+| `scripts/provision-app.sh` | `.env`، نقش/دیتابیس، unit systemd (idempotent) |
+| `scripts/deploy-api.sh` | انتشار api + health + rollback |
+| `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
+| `scripts/backup-db.sh` | دامپ روزانه (روی سرور: `/usr/local/sbin/digibit-backup.sh`) |
+| `scripts/pull-backups.py` | کپی دامپ‌ها به `DevOps/backups/db` |
 | `scripts/initial-hardening.sh` | فایروال + fail2ban + آپدیت خودکار + SSH |
 | `scripts/disable-password-login.sh` | بستن ورود با رمز |
 | `scripts/rotate-root-password.sh` | تغییر رمز root |
 | `docs/DEPLOYMENT-MAP.md` | نقشه دیپلوی: چه چیزی، کجا، کدام پورت، چطور برگردد |
 | `docs/adr/0001-deployment-topology.md` | تصمیم توپولوژی و گزینه‌های ردشده |
+| `docs/adr/0002-native-runtime.md` | چرا Docker کنار گذاشته شد |

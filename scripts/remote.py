@@ -5,6 +5,7 @@ Usage: python remote.py "<command>"
        python remote.py @path/to/script.sh    (pipes the file into bash)
 """
 import os
+import shlex
 import sys
 
 import paramiko
@@ -23,16 +24,7 @@ def load_access():
     return values
 
 
-def main():
-    access = load_access()
-    command = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read()
-
-    script = None
-    if command.startswith("@"):
-        with open(command[1:], "rb") as fh:
-            script = fh.read()
-        command = "bash -s"
-
+def connect(access):
     client = paramiko.SSHClient()
     client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
     client.connect(
@@ -45,6 +37,21 @@ def main():
         banner_timeout=20,
         auth_timeout=20,
     )
+    return client
+
+
+def main():
+    access = load_access()
+    command = sys.argv[1] if len(sys.argv) > 1 else sys.stdin.read()
+
+    script = None
+    if command.startswith("@"):
+        with open(command[1:], "rb") as fh:
+            script = fh.read()
+        extra = "".join(f" {shlex.quote(arg)}" for arg in sys.argv[2:])
+        command = f"bash -s{extra}"
+
+    client = connect(access)
     stdin, stdout, stderr = client.exec_command(command, timeout=900)
     if script is not None:
         stdin.write(script)

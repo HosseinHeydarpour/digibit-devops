@@ -1,5 +1,8 @@
 access.env
 keys/
 logs/
+backups/
 *.log
 *.zip
+__pycache__/
+*.pyc
