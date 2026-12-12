@@ -46,16 +46,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | سرویس | وضعیت | مسیر |
 |---|---|---|
-| `digibit-api` | فعال و enabled | `/srv/digibit/api/current` → `127.0.0.1:8080` |
-| `postgresql` | فعال | دیتابیس `digibit`، نقش `digibit` |
-| `nginx` | فعال | `digibitshop.ir` و `admin.digibitshop.ir` روی HTTPS؛ `www` در حال انتشار کش |
-| `digibit-backup` (کران) | ۰۳:۳۰ روزانه | `/srv/digibit/backups/db` |
+| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (فعال) |
+| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · آماده rollback |
+| `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
+| `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
+| `postgresql` | فعال | `digibit` و `digibit_staging` |
+| `nginx` | فعال | `digibitshop.ir`, `admin`, `staging` |
+| `netdata` | فعال | `127.0.0.1:19999` |
+| کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
 نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api | `421332f-20261212` | `/srv/digibit/api/releases/` |
+| api | `421332f-20261212` | هر دو اسلات + worker |
 | پنل | `71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
 
 حساب ادمین (۱۲ دسامبر ۲۰۲۶):
@@ -89,12 +93,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- **TLS:** گواهی را برای `www` و `admin` گسترش بده وقتی کش DNS پاک شد (`scripts/enable-tls.sh`)
-- تصمیم درباره داده Render (نصب فعلی تازه است و محصول/سفارش ندارد)
-- تغییر رمز ادمین seed (`admin@digibit.local`) بعد از اولین ورود
-- Task Scheduler ویندوز برای `scripts/pull-backups.py`
-- کاربر غیر-root با sudo (اختیاری)
-- حذف سرویس‌های Render بعد از ۲۴–۴۸ ساعت پایداری
+- افزودن سکرت `DEPLOY_SSH_KEY` به هر دو ریپو GitHub (محتوای `keys/deploy_ed25519`)
+- UptimeRobot روی `https://digibitshop.ir/health/live`
+- `www`: انتشار کش DNS و گسترش گواهی (کار خودکار ۱۲:۴۰)
+- حذف سرویس‌های Render
+- محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت
+- کپی ناشناس production به staging
+- هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
 
 ## ابزارها
 
@@ -105,8 +110,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/upload.py` | انتقال فایل با SFTP: `python upload.py <local> <remote>` |
 | `scripts/install-base.sh` | نصب پایه: swap، nginx، certbot، .NET 10، PostgreSQL 18، کاربر و دایرکتوری |
 | `scripts/provision-app.sh` | `.env`، نقش/دیتابیس، unit systemd (idempotent) |
-| `scripts/deploy-api.sh` | انتشار api + health + rollback |
+| `scripts/deploy-api.sh` | انتشار api: اسلات بیکار + health + سوییچ + هرس |
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
+| `scripts/deploy-staging.sh` | انتشار روی staging |
+| `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
+| `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
+| `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |
+| `scripts/provision-staging-nginx.sh` | vhost + Basic Auth |
+| `scripts/provision-deploy-user.sh` | کاربر `deploy` + sudo محدود |
+| `scripts/restore-test.sh` | تست بازیابی ماهانه |
+| `scripts/watchdog.sh` | چک سلامت/دیسک/بکاپ هر ۵ دقیقه |
 | `scripts/backup-db.sh` | دامپ روزانه (روی سرور: `/usr/local/sbin/digibit-backup.sh`) |
 | `scripts/pull-backups.py` | کپی دامپ‌ها به `DevOps/backups/db` |
 | `scripts/initial-hardening.sh` | فایروال + fail2ban + آپدیت خودکار + SSH |

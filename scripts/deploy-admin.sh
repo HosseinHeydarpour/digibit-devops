@@ -27,6 +27,12 @@ systemctl reload nginx
 if curl -fsS -m 5 -H 'Host: admin.digibitshop.ir' http://127.0.0.1/ -o /dev/null; then
   echo "admin deployed: $tag"
   rm -f "$archive"
+  current=$(readlink -f "$root/backoffice/current" || true)
+  find "$root/releases/backoffice" -mindepth 1 -maxdepth 1 -type d -printf '%T@ %p\n' \
+    | sort -rn | tail -n +4 | cut -d' ' -f2- | while read -r old; do
+        [ "$old" = "$current" ] && continue
+        rm -rf "$old"
+      done
   exit 0
 fi
 

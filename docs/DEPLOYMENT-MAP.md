@@ -1,7 +1,7 @@
 # نقشه دیپلوی دیجی‌بیت
 
-> مرجع وضعیت سرور: `server.md` · تصمیم‌ها: `adr/0001-deployment-topology.md` و `adr/0002-native-runtime.md`
-> آخرین به‌روزرسانی: ۱۲ دسامبر ۲۰۲۶ — اولین دیپلوی انجام شد.
+> مرجع وضعیت سرور: `server.md` · تصمیم‌ها: `adr/0001`, `adr/0002`, `adr/0003`
+> آخرین به‌روزرسانی: ۱۲ دسامبر ۲۰۲۶
 
 این سند می‌گوید **چه چیزی، کجا، روی کدام پورت و از کدام آرتیفکت** اجرا می‌شود.
 
@@ -11,51 +11,55 @@
 
 | جزء | چیست | اجرا | پورت | دامنه |
 |---|---|---|---|---|
-| `digibit-api` | ASP.NET Core 10: API + فروشگاه Razor | سرویس systemd با کاربر `digibit` | `127.0.0.1:8080` | `digibitshop.ir`, `www` |
-| `digibit-db` | PostgreSQL 18.7 (cluster `18/main`) | سرویس systemd `postgresql` | `127.0.0.1:5432` | — |
-| پنل | Angular 21، فایل استاتیک | nginx از `/srv/digibit/www/backoffice/current` | — | `admin.digibitshop.ir` |
-| nginx | reverse proxy + TLS | سرویس systemd `nginx` | `80` (و `443` پس از گواهی) | همه |
+| `digibit-web@blue` | اسلات وب A | systemd (کاربر `digibit`) | `127.0.0.1:8080` | `digibitshop.ir` وقتی فعال است |
+| `digibit-web@green` | اسلات وب B | systemd | `127.0.0.1:8082` | همان |
+| `digibit-worker` | فقط workerها (outbox، انقضای سفارش، آشتی پرداخت) | systemd | `127.0.0.1:8083` | — |
+| `digibit-api-staging` | نسخه تمرینی | systemd | `127.0.0.1:8081` | `staging.digibitshop.ir` + Basic Auth |
+| PostgreSQL 18.7 | دیتابیس `digibit` و `digibit_staging` | systemd | `127.0.0.1:5432` | — |
+| nginx | TLS + روتر + استاتیک پنل | systemd | `80`, `443` | همه |
+| netdata | متریک زنده (فقط loopback) | systemd | `127.0.0.1:19999` | — |
 
-لندینگ «به‌زودی» بازنشسته شد؛ `frontend/` بخشی از پروژه نیست.
+فقط یکی از دو اسلات، ترافیک می‌گیرد. اسلات دیگر همیشه با نسخه قبلی بالا می‌ماند و
+**rollback برابر است با یک reload در nginx**.
+
+`/etc/nginx/conf.d/digibit-upstream.conf` تعیین می‌کند کدام اسلات فعال است.
 
 ---
 
 ## 2) مسیر ترافیک
 
 ```text
-                       اینترنت
-                          │  80 (443 بعد از گواهی)
-                 ┌────────▼──────────┐
-                 │       nginx       │  host
-                 └──┬─────────────┬──┘
-       admin.* ─────┘             └───── digibitshop.ir / www
-       static SPA + /api/                 proxy کامل
-                    │                        │
-                    └──────────┬─────────────┘
-                               ▼
-                    ┌────────────────────┐
-                    │ digibit-api        │  systemd · 127.0.0.1:8080
-                    └─────────┬──────────┘
-                              ▼
-                    ┌────────────────────┐
-                    │ PostgreSQL 18      │  127.0.0.1:5432
-                    └────────────────────┘
+                    اینترنت  (80 → 301 → 443)
+                              │
+                    ┌─────────▼─────────┐
+                    │       nginx       │
+                    └──┬─────────────┬──┘
+      admin.* ─────────┘             └───────── digibitshop.ir / www
+      static + /api/                             proxy کامل
+                          │                        │
+                          └───────────┬────────────┘
+                                      ▼
+                          upstream digibit_api
+                          ├─ 127.0.0.1:8080  (blue، فعال)
+                          └─ 127.0.0.1:8082  (green، آماده)
+                                      │
+                          ┌───────────┴────────────┐
+                          ▼                        ▼
+                 PostgreSQL 18            /srv/digibit/data
 ```
-
-پنل از `/api/v1` نسبی می‌خواند و nginx همان مسیر را پروکسی می‌کند؛ هیچ تغییری در
-`environment.prod.ts` یا `baseHref` لازم نیست.
 
 ---
 
-## 3) دامنه‌ها و وضعیت DNS
+## 3) دامنه‌ها
 
 | دامنه | مقصد | وضعیت |
 |---|---|---|
-| `digibitshop.ir` | `5.160.246.41` | **سوییچ شد** · HTTPS فعال (Let's Encrypt) |
-| `www.digibitshop.ir` | CNAME → `digibitshop.ir` | رکورد عوض شد؛ کش عمومی تا ~۱ ساعت |
-| `admin.digibitshop.ir` | CNAME → `digibitshop.ir` | رکورد عوض شد؛ کش عمومی تا ~۱ ساعت |
+| `digibitshop.ir` | همین سرور | HTTPS |
+| `www.digibitshop.ir` | CNAME → دامنه اصلی | در حال انتشار کش DNS |
+| `admin.digibitshop.ir` | CNAME → دامنه اصلی | HTTPS |
+| `staging.digibitshop.ir` | A → همین سرور | HTTPS + Basic Auth |
 
-هر سه در پنل CDN پارس‌پک (منطقه DNS دامنه) تنظیم شدند. MX و mail دست‌نخورده ماندند.
+Basic Auth استیجینگ: `digibit` و رمز در `access.env` (`STAGING_BASIC_PASSWORD`).
 
 ---
 
@@ -63,11 +67,14 @@
 
 | پورت | سرویس | در دسترس از |
 |---|---|---|
-| `22` | SSH | همه (fail2ban فعال) |
-| `80` | nginx | همه |
-| `443` | nginx | همه — **بعد از گرفتن گواهی باز می‌شود** |
-| `8080` | api | فقط loopback |
-| `5432` | postgres | فقط `127.0.0.1` (`listen_addresses = localhost`) |
+| `22` | SSH | همه (fail2ban) |
+| `80` | nginx + ACME | همه |
+| `443` | nginx | همه |
+| `8080`, `8082`, `8083`, `8081` | اسلات‌ها / worker / staging | فقط loopback |
+| `5432` | postgres | فقط `127.0.0.1` |
+| `19999` | netdata | فقط loopback |
+
+UFW: `22, 80, 443`. بقیه بسته.
 
 ---
 
@@ -76,181 +83,169 @@
 ```text
 /srv/digibit/
 ├── api/
-│   ├── .env                     # 0600 root · همه کانفیگ و سکرت‌های api
-│   ├── current -> releases/<tag>
-│   ├── last-known-good          # تگ آخرین نسخه سالم (برای rollback)
-│   └── releases/<tag>/          # خروجی dotnet publish
-├── secrets/
-│   └── jwt-keys.json            # 0600 digibit · کلید ES256، خودکار ساخته شد
-├── data/
-│   ├── media/                   # تصاویر آپلودی (Media__Root)
-│   └── logs/                    # Serilog (Logging__File__Path)
-├── www/
-│   ├── backoffice/current       # سیملینک به releases
-│   └── releases/backoffice/<tag>/
-└── backups/db/YYYY-MM-DD.sql.gz
+│   ├── .env                     # کانفیگ و سکرت‌های production (0600 root)
+│   ├── web-blue.env             # پورت 8080 + workerها خاموش
+│   ├── web-green.env            # پورت 8082 + workerها خاموش
+│   ├── worker.env               # پورت 8083 + workerها روشن
+│   ├── current-blue  ─┐
+│   ├── current-green ─┼─→ releases/<tag>/
+│   ├── current-worker┘
+│   ├── last-known-good
+│   └── releases/<tag>/
+├── staging/
+│   ├── api.env                  # ExposeOtp=true، workerها خاموش، DB جدا
+│   ├── current -> releases/<tag>/
+│   └── data/{media,logs}
+├── secrets/jwt-keys.json
+├── data/{media,logs,.aspnet}
+├── www/{backoffice/current, releases/backoffice/<tag>}
+└── backups/{db/*.sql.gz, restore-test.md}
 ```
 
 ---
 
-## 6) کاربران و مالکیت
+## 6) کاربران و دسترسی
 
 | مورد | مقدار |
 |---|---|
-| کاربر سرویس | `digibit` (system، بدون shell، home=`/srv/digibit`) |
-| سرویس systemd | `digibit-api.service` با `User=digibit`, `NoNewPrivileges`, `ProtectSystem=strict` |
-| دیتابیس | نقش `digibit` مالک دیتابیس `digibit`؛ `postgres` فقط ادمین |
-| `.env` و `deploy` | `root`، ۰۶۰۰ |
-| `data/`, `secrets/`, `releases/` | `digibit` |
-| `www/` و کانفیگ nginx | `root`، خواندن برای nginx |
+| `digibit` | کاربر سرویس؛ سرویس‌ها با همین اجرا می‌شوند |
+| `deploy` | فقط برای CI؛ sudo محدود به سه اسکریپت deploy |
+| `root` | ادمین؛ کلید SSH |
+| nginx | `www-data` برای Basic Auth |
+| netdata | کاربر `netdata` |
+
+کلید CI: `keys/deploy_ed25519` (خصوصی، gitignored) · عمومی در `authorized_keys` کاربر `deploy`.
 
 ---
 
 ## 7) کانفیگ Production
 
-فایل `/srv/digibit/api/.env` (ساخته‌شده توسط `scripts/provision-app.sh`، مقادیر سکرت
-تولید تصادفی، هرگز در ریپو یا چت):
+`/srv/digibit/api/.env` (ساخته `provision-app.sh`):
 
 | کلید | مقدار |
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
-| `ASPNETCORE_URLS` | `http://127.0.0.1:8080` |
-| `ConnectionStrings__Default` | `Host=127.0.0.1;Port=5432;Database=digibit;Username=digibit;Password=…` |
+| `ConnectionStrings__Default` | دیتابیس `digibit` |
 | `Secrets__Key` | ۳۲ بایت Base64 |
 | `Auth__OtpSecret` | hex تصادفی |
 | `Auth__ExposeOtp` | `false` |
 | `Jwt__KeyFile` | `/srv/digibit/secrets/jwt-keys.json` |
 | `Storefront__ApiBaseUrl` | `http://127.0.0.1:8080` |
 | `Cors__AllowedOrigins__0` | `https://admin.digibitshop.ir` |
-| `BackofficeOrigin` | `https://admin.digibitshop.ir` |
 | `Proxy__TrustForwardedHeaders` | `true` |
 | `Proxy__KnownProxies__0` | `127.0.0.1` |
-| `Storage__Provider` | `local` |
 | `Media__Root` | `/srv/digibit/data/media` |
 | `Logging__File__Path` | `/srv/digibit/data/logs/digibit-.log` |
 
+پورت و کلیدهای worker **در فایل‌های `web-*.env` و `worker.env`** override می‌شوند.
+
 ---
 
-## 8) آرتیفکت و انتشار
+## 8) انتشار
 
-بیلد روی ماشین توسعه انجام می‌شود؛ سرور هرگز بیلد نمی‌کند.
+### از GitHub (مسیر اصلی)
 
-| آرتیفکت | دستور ساخت | تگ |
-|---|---|---|
-| api | `dotnet publish src/Digibit.Api -c Release -r linux-x64 --self-contained false` | `<sha>-<yyyymmdd>` |
-| پنل | `npm ci && npm run build` در `backoffice/` | `<sha>-<yyyymmdd>` |
+تگ `v*` روی هر ریپو، workflow `deploy.yml` را اجرا می‌کند:
 
-چرخه:
+1. تست‌ها (بک‌اند با PostgreSQL سرویس).
+2. publish/build.
+3. `scp` آرتیفکت به `/tmp` با کاربر `deploy`.
+4. `sudo -n /usr/local/sbin/digibit-deploy-*.sh <tag>`.
+
+تنها سکرت لازم: `DEPLOY_SSH_KEY` در Settings → Secrets → Actions هر دو ریپو؛ محتوای
+`DevOps/keys/deploy_ed25519`.
+
+### دستی (fallback)
 
 ```powershell
-# api
-tar -czf digibit-api-<tag>.tar.gz -C <publish-dir> .
+dotnet publish backend\src\Digibit.Api -c Release -r linux-x64 --self-contained false -o api-out
+tar -czf digibit-api-<tag>.tar.gz -C api-out .
 python DevOps\scripts\upload.py digibit-api-<tag>.tar.gz /tmp/digibit-api-<tag>.tar.gz
 python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
-
-# پنل
-tar -czf digibit-admin-<tag>.tar.gz -C backoffice\dist\backoffice\browser .
-python DevOps\scripts\upload.py digibit-admin-<tag>.tar.gz /tmp/digibit-admin-<tag>.tar.gz
-python DevOps\scripts\remote.py @DevOps\scripts\deploy-admin.sh <tag>
 ```
 
-- `deploy-api.sh` نسخه را باز می‌کند، سیملینک را عوض می‌کند، سرویس را ری‌استارت و
-  `/health/ready` را تا ۱۲۰ ثانیه چک می‌کند؛ اگر سالم نشد خودش برمی‌گردد.
-- `deploy-admin.sh` نسخه را باز می‌کند، `nginx -t` و `reload` می‌زند و با Host header
-  تست می‌کند.
+`deploy-api.sh`:
+
+1. ریلیز را در اسلات بیکار باز می‌کند و همان اسلات را restart می‌کند.
+2. `/health/ready` همان پورت را تا ۹۰ ثانیه چک می‌کند.
+3. اگر سالم بود، upstream را عوض و nginx را reload می‌کند.
+4. worker را به نسخه جدید می‌برد (چند ثانیه توقف worker، بدون اثر روی کاربر).
+5. نسخه‌های قدیمی را هرس می‌کند (۲ تازه + هر چیزی که سیملینک زنده به آن اشاره دارد).
+
+نسخه جدید + نسخه قبلی هم‌زمان بالا هستند؛ کش درون‌حافظه هر اسلات مستقلاً تا ۶۰ ثانیه
+ممکن است قدیمی بماند (یک بدهی شناخته‌شده، برای فروشگاه کوچک بی‌اثر).
 
 ---
 
-## 9) بازگشت (Rollback)
+## 9) بازگشت
 
 | لایه | کار | زمان |
 |---|---|---|
-| api | `digibit-deploy-api.sh <tag قبلی>` (تگ در `last-known-good`) | ~۳۰ ثانیه |
-| پنل | `ln -sfn <tag قبلی> /srv/digibit/www/backoffice/current && nginx -s reload` | < ۵ ثانیه |
-| دیتابیس | مایگریشن forward-only؛ بازگشت = restore دامپ قبل از انتشار | ۱۰–۳۰ دقیقه |
+| api | `digibit-switch-api.sh blue\|green` | ~۱ ثانیه |
+| پنل | `ln -sfn <tag قبلی> .../backoffice/current && nginx -s reload` | < ۵ ثانیه |
+| دیتابیس | مایگریشن forward-only؛ restore دامپ قبل از انتشار | ۱۰–۳۰ دقیقه |
+
+تست‌شده: سوییچ رفت و برگشت در حین ۴۱ درخواست پیاپی، صفر خطا.
 
 ---
 
-## 10) بکاپ
+## 10) Staging
 
-- کران سرور `/etc/cron.d/digibit-backup`، روزانه ۰۳:۳۰ تهران:
-  `pg_dump` → `/srv/digibit/backups/db/<date>.sql.gz`، نگهداری ۷ روز.
-- کپی به ماشین جدا: `python DevOps\scripts\pull-backups.py` → `DevOps/backups/db/`
-  (gitignored). با Task Scheduler روزانه اجرا شود.
-- تست بازیابی ماهانه در دیتابیس موقت، نتیجه در `DevOps/backups/restore-test.md`.
-- RPO فعلی: ۲۴ ساعت. RTO هدف: ۴ ساعت.
-
----
-
-## 11) لاگ، سلامت، هشدار
-
-- api: `journalctl -u digibit-api` + فایل `/srv/digibit/data/logs/`.
-- nginx: `/var/log/nginx/digibit-*.log` (logrotate پکیج فعال است) و journald.
-- سقف journald: ۵۰۰MB.
-- سلامت: `GET /health/live` و `GET /health/ready` روی هر دو دامنه.
-- هشدار: یک مانیتور بیرونی (UptimeRobot) روی `https://digibitshop.ir/health/live`
-  هر ۵ دقیقه. متریک و داشبورد نداریم؛ بدهی.
-- SLO: ۹۹.۵٪ ماهانه، p95 زیر ۳۰۰ms — بعد از داده واقعی سنجیده می‌شود.
+- همان آرتیفکت production، دیتابیس `digibit_staging`، رسانه و لاگ جدا.
+- `Auth__ExposeOtp=true` تا تست ورود بدون پیامک ممکن باشد.
+- workerها خاموش؛ rehearsal هیچ پیامک/ایمیلی نمی‌فرستد.
+- پشت HTTPS و Basic Auth؛ برای دیدنش رمز `access.env` را بده.
+- داده staging از صفر ساخته می‌شود؛ کپی ناشناس از production هنوز نداریم (بدهی).
 
 ---
 
-## 12) TLS و cutover از Render
+## 11) بکاپ و بازیابی
 
-انجام‌شده (۱۲ دسامبر ۲۰۲۶):
-
-- رکوردهای DNS در پنل CDN پارس‌پک عوض شدند: `@ A → 5.160.246.41`،
-  `www CNAME → digibitshop.ir`، `admin CNAME → digibitshop.ir`.
-- `certbot --nginx -d digibitshop.ir` گواهی گرفت و HTTP را به HTTPS ریدایرکت کرد.
-  سپس با `-d digibitshop.ir -d admin.digibitshop.ir` گسترش یافت (هر دو روی HTTPS).
-  انقضا: ۱۲ مارس ۲۰۲۷؛ `certbot.timer` تمدید خودکار را انجام می‌دهد.
-- `ufw allow 443/tcp`.
-
-باقی‌مانده:
-
-1. وقتی کش `www` منقضی شد: `scripts/enable-tls.sh digibitshop.ir@gmail.com`
-   (بدون آرگومان، هر سه نام را می‌گیرد).
-2. کانفیگ‌های تغییر‌یافته توسط certbot را در `nginx/` به‌روز کن و commit بزن.
-3. Render را ۲۴–۴۸ ساعت خاموش نکن (rollback زنده)، بعد سرویس‌ها حذف شوند.
+- روزانه ۰۳:۳۰: `pg_dump` → `/srv/digibit/backups/db/<date>.sql.gz`، نگهداری ۷ روز.
+- کپی به ماشین جدا: Task Scheduler ویندوز، روزانه ۰۴:۰۰، `scripts/pull-backups.py`
+  → `DevOps/backups/db/`.
+- **تست بازیابی ماهانه** (اول هر ماه، ۰۴:۳۰): دامپ در دیتابیس موقت restore و شمارش
+  جدول/کاربر، نتیجه در `backups/restore-test.md`. اجرای اول: ۲ ثانیه، ۴۳ جدول.
 
 ---
 
-## 13) اسموک تست
+## 12) لاگ، متریک، هشدار
 
-```
-GET  https://digibitshop.ir/health/live    → 200
-GET  https://digibitshop.ir/health/ready   → 200 {"status":"ready"}
-GET  https://digibitshop.ir/               → 200 · صفحه خانه فروشگاه
-GET  https://digibitshop.ir/sitemap.xml    → 200
-GET  https://admin.digibitshop.ir/         → 200 · ورود ادمین
-POST https://admin.digibitshop.ir/api/v1/auth/admin/login → 200 + توکن
-GET  https://admin.digibitshop.ir/products → 200 (SPA fallback)
-```
+- `journalctl -u digibit-web@blue|green|worker|digibit-api-staging`.
+- Serilog روزانه در `data/logs`؛ nginx در `/var/log/nginx/digibit-*.log`.
+- متریک: netdata روی `127.0.0.1:19999`؛ دسترسی با تونل SSH:
+  `ssh -L 19999:127.0.0.1:19999 root@5.160.246.41` → `http://localhost:19999`.
+- watchdog هر ۵ دقیقه: سلامت اسلات فعال، دیسک > ۸۵٪، حافظه < ۳۰۰MB، بکاپ > ۳۶ ساعت،
+  سرویس‌های خاموش. خروجی در journal و `data/watchdog.log`؛ با گذاشتن `ALERT_URL` در
+  `/srv/digibit/monitor.env` به وبهوک هم می‌رود.
+- هشدار بیرونی (UptimeRobot) هنوز ساخته نشده؛ نیاز به حساب کاربر دارد.
+
+---
+
+## 13) اسکریپت‌ها
+
+| فایل | کار |
+|---|---|
+| `install-base.sh` | نصب پایه سرور (یک‌بار) |
+| `provision-app.sh` | env، دیتابیس، unitهای اولیه |
+| `setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
+| `deploy-api.sh` / `deploy-admin.sh` / `deploy-staging.sh` | انتشار |
+| `switch-api.sh` | جابه‌جایی ترافیک بین اسلات‌ها |
+| `restore-test.sh` | تست بازیابی ماهانه |
+| `watchdog.sh` | چک سلامت/دیسک/بکاپ |
+| `backup-db.sh` | دامپ روزانه |
+| `provision-staging.sh` / `provision-staging-nginx.sh` | ساخت staging |
+| `provision-deploy-user.sh` | کاربر و sudo محدود CI |
+| `pull-backups.py` / `upload.py` / `remote.py` | ابزارهای محلی |
 
 ---
 
 ## 14) کارهای باقی‌مانده
 
-1. **DNS** و سپس گواهی TLS (بخش ۱۲).
-2. تصمیم درباره داده Render: نصب فعلی تازه است و محصول/سفارش ندارد.
-3. تغییر رمز ادمین seed (`admin@digibit.local` / `Admin@12345`) بعد از اولین ورود.
-4. Task Scheduler برای `pull-backups.py`.
-5. حساب SMS.ir و کلید درگاه پرداخت در تنظیمات فروشگاه (بک‌اند).
-6. `render.yaml` و سرویس‌های Render بعد از cutover حذف شوند.
-7. CI برای ساخت آرتیفکت روی تگ (امروز دستی ساخته می‌شود).
-8. جایگزینی ری‌استارت تک‌نمونه‌ای با دو پورت ۸۰۸۰/۸۰۸۱ و سوییچ nginx (وقتی کاربر واقعی آمد).
-9. مانیتورینگ متریک (فعلاً فقط uptime).
-
----
-
-## 15) اسکریپت‌ها
-
-| فایل | کار |
-|---|---|
-| `scripts/install-base.sh` | swap، nginx، certbot، .NET 10 runtime، PostgreSQL 18، کاربر و دایرکتوری‌ها |
-| `scripts/provision-app.sh` | ساخت `.env`، نقش/دیتابیس، unit systemd |
-| `scripts/deploy-api.sh` | انتشار api + health + rollback |
-| `scripts/deploy-admin.sh` | انتشار پنل + reload + تست |
-| `scripts/backup-db.sh` | دامپ روزانه + نگهداری ۷ روز (روی سرور) |
-| `scripts/pull-backups.py` | کپی دامپ‌ها به ماشین محلی |
-| `scripts/remote.py` | اجرای دستور/اسکریپت روی سرور (با آرگومان) |
-| `scripts/upload.py` | انتقال فایل با SFTP |
+1. افزودن `DEPLOY_SSH_KEY` به هر دو ریپو (تنها قدم CI).
+2. UptimeRobot روی `https://digibitshop.ir/health/live`.
+3. `www`: انتشار کش و گسترش گواهی (خودکار ۱۲:۴۰).
+4. حذف سرویس‌های Render.
+5. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
+6. کپی ناشناس production به staging.
+7. بدهی: کش مستقل هر اسلات، متریک بدون هشدار بیرونی.
