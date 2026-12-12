@@ -224,9 +224,10 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 - watchdog هر ۵ دقیقه: سلامت اسلات فعال، دیسک > ۸۵٪، حافظه < ۳۰۰MB، بکاپ > ۳۶ ساعت،
   سرویس‌های خاموش. خروجی در journal و `data/watchdog.log`؛ با گذاشتن `ALERT_URL` در
   `/srv/digibit/monitor.env` به وبهوک هم می‌رود.
-- هشدار بیرونی: UptimeRobot (پلن رایگان) روی `https://digibitshop.ir/health/live` هر
-  ۵ دقیقه، ایمیل به `digibitshop.ir@gmail.com`. رانبوک: `docs/runbooks/uptime-alerts.md`.
-  `/health/live` به HEAD مقدار ۴۰۴ می‌دهد؛ UptimeRobot با GET جبرانش می‌کند.
+- هشدار بیرونی: UptimeRobot (پلن رایگان) هر ۵ دقیقه، ایمیل به `digibitshop.ir@gmail.com`.
+  دو مانیتور: `/health/live` (nginx + اسلات فعال API) و `/health/ready` (دیتابیس هم).
+  رانبوک: `docs/runbooks/uptime-alerts.md`. هر دو مسیر به HEAD مقدار ۴۰۴ می‌دهند؛
+  UptimeRobot با GET جبرانش می‌کند.
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`) هنوز ساخته نشده.
 
 ---

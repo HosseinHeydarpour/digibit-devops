@@ -91,18 +91,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | مورد | مقدار |
 |---|---|
 | سرویس | UptimeRobot، پلن رایگان (۵۰ مانیتور، هر ۵ دقیقه) |
-| مانیتور | HTTP(s) روی `https://digibitshop.ir/health/live` |
+| مانیتور ۱ | `https://digibitshop.ir/health/live` — nginx + اسلات فعال API |
+| مانیتور ۲ | `https://digibitshop.ir/health/ready` — همان + دیتابیس |
 | هشدار | ایمیل به `digibitshop.ir@gmail.com` (ایمیل «Down» و «Up») |
 | بازسازی | `python DevOps\scripts\provision-uptime-monitor.py` (بدون ثبت‌نام؛ تأیید از ایمیل) |
 | رانبوک | `docs/runbooks/uptime-alerts.md` |
 | تصمیم | `docs/adr/0004-external-uptime-monitoring.md` |
 
-نکته: `/health/live` به HEAD مقدار ۴۰۴ می‌دهد؛ UptimeRobot روی شکست HEAD خودش با GET
-تکرار می‌کند، پس مانیتور سالم است. اگر مانیتور روی `/health/ready` هم لازم شد، همان اسکریپت
-با `--url` دوباره اجرا می‌شود.
+نکته: هر دو مسیر به HEAD مقدار ۴۰۴ می‌دهند؛ UptimeRobot روی شکست HEAD خودش با GET
+تکرار می‌کند، پس مانیتورها سالم‌اند. مانیتور دوم با
+`python DevOps\scripts\provision-uptime-monitor.py --url https://digibitshop.ir/health/ready` ساخته شد.
 
 تأیید ۱۲ دسامبر ۲۰۲۶، ۱۴:۲۱ — دو پروب UptimeRobot در `digibit-store.access.log`:
-`HEAD` ۴۰۴ از `178.156.185.127` و بعد `GET` ۲۰۰ از `216.144.248.27`. مانیتور UP است.
+`HEAD` ۴۰۴ از `178.156.185.127` و بعد `GET` ۲۰۰ از `216.144.248.27`. مانیتور اول UP است.
 
 ## رخدادها
 

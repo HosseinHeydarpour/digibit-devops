@@ -1,22 +1,28 @@
 # رانبوک هشدار آپتایم — UptimeRobot
 
-این رانبوک فقط به یک هشدار وصل است: ایمیل UptimeRobot روی `https://digibitshop.ir/health/live`.
+این رانبوک به دو هشدار وصل است: ایمیل UptimeRobot برای `https://digibitshop.ir/health/live` و
+`https://digibitshop.ir/health/ready`.
 
 | مورد | مقدار |
 |---|---|
 | گیرنده | `digibitshop.ir@gmail.com` |
 | بازه چک | هر ۵ دقیقه، از چند لوکیشن بیرون ایران |
-| یعنی «سالم» | پاسخ ۲۰۰ روی `/health/live` (nginx + اسلات فعال API) |
+| `live` یعنی «سالم» | پاسخ ۲۰۰ (nginx + اسلات فعال API) |
+| `ready` یعنی «سالم» | پاسخ ۲۰۰ (همان بالا + دیتابیس PostgreSQL) |
 | هشدار | ایمیل «Down» بعد از چند چک ناموفق پیاپی؛ ایمیل «Up» یعنی برگشت |
+
+فرقشان مهم است: اگر **فقط `ready`** قرمز شد، وب‌سایت صفحه را نشان می‌دهد ولی سفارش و
+ثبت‌نام می‌شکند. سراغ دیتابیس برو. اگر **`live`** هم قرمز شد، قطعیِ کامل است.
 
 ## 1) اول از دید کاربر تأیید کن
 
 ```bash
-python DevOps\scripts\remote.py "curl -sS -o /dev/null -w '%{http_code}\n' https://digibitshop.ir/health/live"
+python DevOps\scripts\remote.py "curl -sS -o /dev/null -w 'live %{http_code}\n' https://digibitshop.ir/health/live; curl -sS -o /dev/null -w 'ready %{http_code}\n' https://digibitshop.ir/health/ready"
 ```
 
-- **غیر ۲۰۰** → سایت واقعاً قطع است. **S1**: دیپلوی را متوقف کن، به کاربر بگو، سراغ بخش ۲ برو.
-- **۲۰۰** → احتمالاً فقط مسیر مانیتور مشکل دارد؛ بخش ۴. تا وقتی دلیل معلوم نشود، هشدار را خاموش نکن.
+- **`live` غیر ۲۰۰** → سایت واقعاً قطع است. **S1**: دیپلوی را متوقف کن، به کاربر بگو، سراغ بخش ۲ برو.
+- **`live` ۲۰۰ و `ready` غیر ۲۰۰** → دیتابیس؛ بخش ۲، سطر `postgresql`.
+- **هر دو ۲۰۰** → احتمالاً فقط مسیر مانیتور مشکل دارد؛ بخش ۴. تا وقتی دلیل معلوم نشود، هشدار را خاموش نکن.
 
 ## 2) سرور کجاست
 
@@ -32,6 +38,7 @@ python DevOps\scripts\remote.py "grep -oE '127\.0\.0\.1:[0-9]+' /etc/nginx/conf.
 | یک اسلات `failed`، دیگری فعال | ترافیک روی اسلات خراب | `python DevOps\scripts\remote.py @DevOps\scripts\switch-api.sh green` (یا `blue`) — بدون دیپلوی |
 | `disk 100%` | دیسک پر، app نمی‌نویسد | `docs/DEPLOYMENT-MAP.md` بخش ۱۱؛ بعد از تأیید، بکاپ و لاگ قدیمی را پاک کن |
 | `memory …MB` کم / OOM در journal | کمبود RAM | `systemctl restart digibit-worker`؛ بررسی لیک |
+| `postgresql` خاموش یا `ready` ۵۰۳ | دیتابیس | `systemctl status postgresql` · `journalctl -u postgresql -n 50` · بعد از بررسی: `systemctl restart postgresql` |
 | گواهی منقضی | TLS | `python DevOps\scripts\remote.py "certbot renew --dry-run"` |
 
 ## 3) برگشت
