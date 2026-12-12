@@ -39,6 +39,14 @@ python DevOps\scripts\remote.py "grep -oE '127\.0\.0\.1:[0-9]+' /etc/nginx/conf.
 بعد از هر اقدام، همان چک بخش ۱ باید ۲۰۰ بدهد و ایمیل «Up» بیاید (تا ۵ دقیقه). برای برگشت نسخه:
 `docs/DEPLOYMENT-MAP.md` بخش ۹. اگر چک محلی ۲۰۰ است ولی بیرون ۲۰۰ نیست، مشکل شبکه/فیلترینگ است، نه سرور.
 
+پروب واقعی UptimeRobot در سرور:
+
+```bash
+python DevOps\scripts\remote.py "grep 'UptimeRobot' /var/log/nginx/digibit-store.access.log | tail -4"
+```
+
+اگر جفت `HEAD` ۴۰۴ و `GET` ۲۰۰ دیدی، مانیتور سالم است و هشدارت مربوط به چیز دیگری است.
+
 ## 4) مانیتور «DOWN» است ولی سایت بالاست
 
 حالت‌های شناخته‌شده:
