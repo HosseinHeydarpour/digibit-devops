@@ -73,6 +73,28 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | رمز | در `access.env` با کلید `PROD_ADMIN_PASSWORD` — در چت یا ریپو نیست |
 | حساب seed | `admin@digibit.local` غیرفعال شد (بازگشت اضطراری: PATCH status با حساب جدید) |
 
+## محتوا (۱۲ دسامبر ۲۰۲۶)
+
+محتوا از دیتابیس لوکال با اسکریپت `scripts/apply-content.sh` (رانبوک:
+`docs/runbooks/content-push.md`) در یک تراکنش منتقل شد؛ اول `digibit_staging`، بعد `digibit`.
+کاربران، تنظیمات فروشگاه، سفارش‌ها و لاگ‌ها دست نخوردند.
+
+| مورد | پروداکشن |
+|---|---|
+| محصولات / واریانت‌ها | ۶۷ / ۶۷ |
+| دسته‌ها / برندها | ۹ / ۱۵ |
+| تصاویر محصول / رسانه | ۶۲ / ۶۸ |
+| بنرها / مقاله / سکشن صفحه اصلی | ۵ / ۱ / ۱۱ |
+| روش‌های ارسال | ۲ |
+| فایل رسانه | ۷۱ فایل، ۲.۲MB در `/srv/digibit/data/media` (کپی در staging) |
+| کاربران / سفارش‌ها | ۲ / ۰ — بدون تغییر |
+
+- فیلتر QA: ۱۵ محصول تست، ۱۲ دسته تست، ۷ مقاله تست و ۲۴ رسانه بی‌ارجاع حذف شدند.
+- بکاپ قبل از تغییر: `/srv/digibit/backups/db/2026-12-12.sql.gz` — تست بازیابی شد
+  (۴۳ جدول، ۲ کاربر، ۲ ثانیه). کپی محلی: `DevOps/backups/db/2026-12-12.sql.gz`.
+- تأیید: `live`، `ready`، `/api/v1/products`، `/api/v1/home`، `/api/v1/categories`،
+  تصویر `/media/...` و پنل `admin` همه ۲۰۰؛ هیچ warning تازه‌ای در اسلات‌ها نیست.
+
 ## وضعیت امنیتی
 
 - [x] آپدیت کامل سیستم (388 پکیج، ری‌استارت انجام شد)
@@ -121,8 +143,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت
-- کپی ناشناس production به staging
+- SMS.ir، درگاه پرداخت و تنظیمات فروشگاه (تنظیمات پروداکشن عمداً از لوکال منتقل نشد؛
+  `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی پروداکشن قابل رمزگشایی نیست)
+- کپی ناشناس production به staging (محتوا در ۱۲ دسامبر منتقل شد؛ داده واقعی کاربران هنوز نیست)
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
 - حذف مانیتور موقت `nonexistent-test` (تست مسیر هشدار، انجام شد)
 - پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
@@ -152,6 +175,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/disable-password-login.sh` | بستن ورود با رمز |
 | `scripts/rotate-root-password.sh` | تغییر رمز root |
 | `scripts/provision-uptime-monitor.py` | ساخت مانیتور UptimeRobot برای `/health/live` |
+| `scripts/apply-content.sh` | seed محتوای لوکال روی دیتابیس؛ idempotent، بعد از اولین سفارش متوقف می‌شود |
+| `docs/runbooks/content-push.md` | رانبوک انتقال محتوا: دامپ، استیجینگ، بکاپ، اجرا، rollback |
 | `docs/runbooks/uptime-alerts.md` | رانبوک هشدار آپتایم |
 | `docs/DEPLOYMENT-MAP.md` | نقشه دیپلوی: چه چیزی، کجا، کدام پورت، چطور برگردد |
 | `docs/adr/0001-deployment-topology.md` | تصمیم توپولوژی و گزینه‌های ردشده |
