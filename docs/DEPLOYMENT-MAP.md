@@ -265,4 +265,3 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 1. SMS.ir و درگاه پرداخت.
 2. کپی ناشناس production به staging (به‌صورت فرایند تکرارشدنی).
 3. پاسخ HEAD روی `/health/live` (با دیپلوی بعدی).
-4. بدهی: Playwright پنل (در حال رفع).
