@@ -37,5 +37,5 @@ if [ -f /srv/digibit/monitor.env ]; then
   . /srv/digibit/monitor.env
 fi
 if [ -n "${ALERT_URL:-}" ]; then
-  curl -fsS -m 10 --data "$msg" "$ALERT_URL" >/dev/null 2>&1 || true
+  curl -fsS -m 10 -H "Title: DigiBit watchdog" --data "$msg" "$ALERT_URL" >/dev/null 2>&1 || true
 fi

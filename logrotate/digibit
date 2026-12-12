@@ -1,0 +1,22 @@
+# Application logs: one file per day, seven days kept, then deleted.
+/srv/digibit/data/logs/*.log /srv/digibit/staging/data/logs/*.log {
+    daily
+    rotate 7
+    maxsize 50M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su digibit digibit
+}
+
+# The watchdog journal, which would otherwise grow forever.
+/srv/digibit/data/watchdog.log {
+    weekly
+    rotate 4
+    missingok
+    notifempty
+    compress
+    copytruncate
+}

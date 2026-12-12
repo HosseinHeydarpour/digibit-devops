@@ -224,16 +224,19 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 
 - `journalctl -u digibit-web@blue|green|worker|digibit-api-staging`.
 - Serilog روزانه در `data/logs`؛ nginx در `/var/log/nginx/digibit-*.log`.
+- چرخه حذف لاگ: `/etc/logrotate.d/digibit` — فایل‌های برنامه ۷ روز،
+  `watchdog.log` ۴ هفته؛ `copytruncate` تا Serilog فایل باز را از دست ندهد.
 - متریک: netdata روی `127.0.0.1:19999`؛ دسترسی با تونل SSH:
   `ssh -L 19999:127.0.0.1:19999 root@5.160.246.41` → `http://localhost:19999`.
 - watchdog هر ۵ دقیقه: سلامت اسلات فعال، دیسک > ۸۵٪، حافظه < ۳۰۰MB، بکاپ > ۳۶ ساعت،
-  سرویس‌های خاموش. خروجی در journal و `data/watchdog.log`؛ با گذاشتن `ALERT_URL` در
-  `/srv/digibit/monitor.env` به وبهوک هم می‌رود.
+  سرویس‌های خاموش. خروجی در journal و `data/watchdog.log`.
+- کانال هشدار watchdog: `ALERT_URL` در `/srv/digibit/monitor.env` (ntfy.sh، موضوع در
+  `access.env` با کلید `WATCHDOG_ALERT_URL`)؛ ارسال آزمایشی ۲۰۰ گرفت. برای دریافت،
+  همان URL را در اپ ntfy یا مرورگر باز کن.
 - هشدار بیرونی: UptimeRobot (پلن رایگان) هر ۵ دقیقه، ایمیل به `digibitshop.ir@gmail.com`.
   دو مانیتور: `/health/live` (nginx + اسلات فعال API) و `/health/ready` (دیتابیس هم).
   رانبوک: `docs/runbooks/uptime-alerts.md`. هر دو مسیر به HEAD مقدار ۴۰۴ می‌دهند؛
   UptimeRobot با GET جبرانش می‌کند.
-- هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`) هنوز ساخته نشده.
 
 ---
 
@@ -261,6 +264,5 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 
 1. SMS.ir و درگاه پرداخت.
 2. کپی ناشناس production به staging (به‌صورت فرایند تکرارشدنی).
-3. هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`).
-4. پاسخ HEAD روی `/health/live` (با دیپلوی بعدی).
-5. بدهی: Playwright پنل قرمز؛ چرخه حذف لاگ‌های فایل.
+3. پاسخ HEAD روی `/health/live` (با دیپلوی بعدی).
+4. بدهی: Playwright پنل (در حال رفع).
