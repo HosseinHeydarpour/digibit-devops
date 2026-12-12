@@ -50,8 +50,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `digibit-web@green` | فعال | اسلات ۸۰۸۲ · آماده rollback |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
+| پنل staging | فعال | `admin-staging.digibitshop.ir` + Basic Auth |
+| `redis-server` | فعال | `127.0.0.1:6379` · کش و rate limit مشترک |
 | `postgresql` | فعال | `digibit` و `digibit_staging` |
-| `nginx` | فعال | `digibitshop.ir`, `admin`, `staging` |
+| `nginx` | فعال | `digibitshop.ir`, `admin`, `staging`, `admin-staging` |
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
@@ -75,6 +77,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | ایمیل | `digibitshop.ir@gmail.com` (نقش SuperAdmin، `["*"]`) |
 | رمز | در `access.env` با کلید `PROD_ADMIN_PASSWORD` — در چت یا ریپو نیست |
 | حساب seed | `admin@digibit.local` غیرفعال شد (بازگشت اضطراری: PATCH status با حساب جدید) |
+
+ادمین staging (دیتابیس جدا): `digibitshop.ir@gmail.com` با رمز
+`STAGING_ADMIN_PASSWORD` در `access.env`؛ پشت Basic Auth سایت staging.
 
 ## محتوا (۱۲ دسامبر ۲۰۲۶)
 
@@ -167,6 +172,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-api.sh` | انتشار api: اسلات بیکار + health + سوییچ + هرس |
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
 | `scripts/deploy-staging.sh` | انتشار روی staging |
+| `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |

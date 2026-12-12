@@ -15,6 +15,8 @@
 | `digibit-web@green` | اسلات وب B | systemd | `127.0.0.1:8082` | همان |
 | `digibit-worker` | فقط workerها (outbox، انقضای سفارش، آشتی پرداخت) | systemd | `127.0.0.1:8083` | — |
 | `digibit-api-staging` | نسخه تمرینی | systemd | `127.0.0.1:8081` | `staging.digibitshop.ir` + Basic Auth |
+| پنل استیجینگ | همان بیلد پنل، داده جدا | nginx استاتیک | — | `admin-staging.digibitshop.ir` + Basic Auth |
+| Redis 7 | کش و rate limit مشترک | systemd | `127.0.0.1:6379` | — |
 | PostgreSQL 18.7 | دیتابیس `digibit` و `digibit_staging` | systemd | `127.0.0.1:5432` | — |
 | nginx | TLS + روتر + استاتیک پنل | systemd | `80`, `443` | همه |
 | netdata | متریک زنده (فقط loopback) | systemd | `127.0.0.1:19999` | — |
@@ -58,6 +60,7 @@
 | `www.digibitshop.ir` | CNAME → دامنه اصلی | در حال انتشار کش DNS |
 | `admin.digibitshop.ir` | CNAME → دامنه اصلی | HTTPS |
 | `staging.digibitshop.ir` | A → همین سرور | HTTPS + Basic Auth |
+| `admin-staging.digibitshop.ir` | A → همین سرور | HTTPS + Basic Auth (`digibit` از `access.env`) |
 
 Basic Auth استیجینگ: `digibit` و رمز در `access.env` (`STAGING_BASIC_PASSWORD`).
 
@@ -178,8 +181,8 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 4. worker را به نسخه جدید می‌برد (چند ثانیه توقف worker، بدون اثر روی کاربر).
 5. نسخه‌های قدیمی را هرس می‌کند (۲ تازه + هر چیزی که سیملینک زنده به آن اشاره دارد).
 
-نسخه جدید + نسخه قبلی هم‌زمان بالا هستند؛ کش درون‌حافظه هر اسلات مستقلاً تا ۶۰ ثانیه
-ممکن است قدیمی بماند (یک بدهی شناخته‌شده، برای فروشگاه کوچک بی‌اثر).
+- نسخه جدید + نسخه قبلی هم‌زمان بالا هستند. کش و rate limit از Redis مشترک
+  (`127.0.0.1:6379`) می‌آید، پس سوییچ اسلات داده کهنه نشان نمی‌دهد.
 
 ---
 
@@ -197,11 +200,13 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 
 ## 10) Staging
 
-- همان آرتیفکت production، دیتابیس `digibit_staging`، رسانه و لاگ جدا.
+- API: `https://staging.digibitshop.ir`، پنل: `https://admin-staging.digibitshop.ir`؛
+  هر دو پشت Basic Auth (`digibit` و رمز `access.env`).
+- دیتابیس `digibit_staging`، رسانه و لاگ جدا؛ ۶۷ محصول نمونه داخلش هست.
+- ادمین staging: `digibitshop.ir@gmail.com` با رمز `STAGING_ADMIN_PASSWORD` در `access.env`.
 - `Auth__ExposeOtp=true` تا تست ورود بدون پیامک ممکن باشد.
 - workerها خاموش؛ rehearsal هیچ پیامک/ایمیلی نمی‌فرستد.
-- پشت HTTPS و Basic Auth؛ برای دیدنش رمز `access.env` را بده.
-- داده staging از صفر ساخته می‌شود؛ کپی ناشناس از production هنوز نداریم (بدهی).
+- تغییرات staging هیچ اثری روی production ندارد (دیتابیس و فایل جدا).
 
 ---
 
@@ -239,7 +244,8 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 | `install-base.sh` | نصب پایه سرور (یک‌بار) |
 | `provision-app.sh` | env، دیتابیس، unitهای اولیه |
 | `setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
-| `deploy-api.sh` / `deploy-admin.sh` / `deploy-staging.sh` | انتشار |
+| `deploy-api.sh` / `deploy-staging.sh` | انتشار API (production / staging) |
+| `deploy-admin.sh` / `deploy-admin-staging.sh` | انتشار پنل (production / staging) |
 | `switch-api.sh` | جابه‌جایی ترافیک بین اسلات‌ها |
 | `restore-test.sh` | تست بازیابی ماهانه |
 | `watchdog.sh` | چک سلامت/دیسک/بکاپ |
@@ -253,7 +259,8 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 
 ## 14) کارهای باقی‌مانده
 
-1. محتوا (دیتابیس تازه)، SMS.ir، درگاه پرداخت.
-2. کپی ناشناس production به staging.
+1. SMS.ir و درگاه پرداخت.
+2. کپی ناشناس production به staging (به‌صورت فرایند تکرارشدنی).
 3. هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`).
 4. پاسخ HEAD روی `/health/live` (با دیپلوی بعدی).
+5. بدهی: Playwright پنل قرمز؛ چرخه حذف لاگ‌های فایل.
