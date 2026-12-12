@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۱:۲۷):
+نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۱:۵۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `vdd31b12-20261212` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `va153292-20261212` | همان |
-| worker | `vdd31b12-20261212` | همان |
-| staging | `dd31b12-20261212` | `/srv/digibit/staging/releases/` |
-| پنل | `ve504e93-20261212` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `e504e93-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
+| api (green، فعال) | `v29f5be5-20261212` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `vdd31b12-20261212` | همان |
+| worker | `v29f5be5-20261212` | همان |
+| staging | `29f5be5-20261212` | `/srv/digibit/staging/releases/` |
+| پنل | `v3a191f8-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `3a191f8-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > این جدول snapshot ساعت ۲۱:۲۷ است؛ ران‌های CI در صف می‌توانند staging را موقتاً
 > جابه‌جا کنند (بخش «کارهای باقی‌مانده»).
@@ -154,6 +154,23 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۲ دسامبر ۲۰۲۶، ۲۱:۵۰–۲۱:۵۷ — اینماد: ذخیره و رندر عین snippet.**
+  فیلد «کد اینماد» حالا هر رشته‌ای را **بدون تغییر** می‌گیرد: نه trim، نه
+  اعتبارسنجی، نه مشتق‌گیری. همان رشته در ستون `EnamadLogoUrl` ذخیره می‌شود و
+  فوتر با `Html.Raw` عیناً چاپش می‌کند. هیچ مایگریشنی نیست.
+  - staging با `29f5be5-20261212` و پنل `3a191f8-20261212` رفت؛ اسموک exact
+    snippet را ذخیره کرد، همان رشته را در فوتر دید و تنظیمات را برگرداند.
+  - production API روی اسلات green (`v29f5be5-20261212`) و پنل
+    `v3a191f8-20261212`؛ snippet واقعی کاربر با `--keep` ذخیره شد و در HTML
+    عمومی دقیقاً یک بار دیده می‌شود. `live`, `ready`, `/`, محصولات و پنل ۲۰۰.
+  - rollback API: `digibit-switch-api.sh blue` → `vdd31b12-20261212`؛ آن نسخه
+    فیلد را لینک می‌فهمد، پس قبل از rollback مقدار را خالی کن.
+  - rollback پنل: `ve504e93-20261212` (همان هشدار).
+  - تست‌ها: تست‌های اینماد ۲ سبز و build بک‌اند سبز؛ پنل ۳۰ تست تنظیمات و
+    build سبز. فول‌سوییت ۵۸۳تایی روی نسخهٔ قبل از این تغییر سبز بود.
+  - **ریسک:** HTML خام فقط با مجوز `settings.write` نوشته می‌شود و همان‌طور
+    رندر می‌شود؛ اگر روزی این مجوز به نقش گسترده‌تری داده شود، باید sanitize شود.
+
 - **۱۲ دسامبر ۲۰۲۶، ۲۱:۲۴–۲۱:۲۷ — اصلاح اینماد: لینک به‌جای آپلود لوگو.**
   ستون دیتابیس عمداً تغییر نام نداد (`EnamadUrl` به `EnamadLogoUrl` map شد) تا
   اسلات قدیمی در حین سوییچ نشکند؛ پس این انتشار **مایگریشن ندارد**. staging با
@@ -240,7 +257,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
 | `scripts/deploy-staging.sh` | انتشار روی staging |
 | `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
-| `scripts/smoke-enamad.py` | اسموک end-to-end لینک اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیره لینک، بررسی `href` و `logo.aspx`، و بازگردانی؛ `--keep` لینک را نگه می‌دارد |
+| `scripts/smoke-enamad.py` | اسموک end-to-end کد اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیرهٔ عین snippet، بررسی همان رشته در فوتر، و بازگردانی؛ `--keep` آن را نگه می‌دارد |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |
