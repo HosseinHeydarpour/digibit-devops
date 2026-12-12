@@ -1,13 +1,14 @@
-"""End-to-end check for the eNamad trust-seal link.
+"""End-to-end check for the eNamad snippet setting.
 
 Read-only by default: logs in, reads /settings and checks the footer. With
---apply it saves the official link, confirms the footer renders the clickable
-seal and its derived logo.aspx image, then restores the previous link.
+--apply it saves the exact HTML snippet, confirms the footer contains that
+string byte-for-byte, then restores the previous value (or keeps it with
+--keep).
 
 Usage:
   python scripts/smoke-enamad.py --env staging --apply
   python scripts/smoke-enamad.py --env prod
-  python scripts/smoke-enamad.py --env staging --base-url http://127.0.0.1:18081 --apply
+  python scripts/smoke-enamad.py --env prod --apply --keep --snippet "<a ...></a>"
 
 Credentials come from access.env and are never printed.
 """
@@ -23,9 +24,12 @@ BASE_URLS = {
     "prod": "https://digibitshop.ir",
 }
 EMAIL = "digibitshop.ir@gmail.com"
-SEAL_URL = (
-    "https://trustseal.enamad.ir/?id=9234670"
-    "&Code=uxRDGtOjUY6yiB4ZDcPH8ru09iA3NGeN"
+SEAL_SNIPPET = (
+    "<a referrerpolicy='origin' target='_blank' "
+    "href='https://trustseal.enamad.ir/?id=9234670&Code=uxRDGtOjUY6yiB4ZDcPH8ru09iA3NGeN'>"
+    "<img referrerpolicy='origin' "
+    "src='https://trustseal.enamad.ir/logo.aspx?id=9234670&Code=uxRDGtOjUY6yiB4ZDcPH8ru09iA3NGeN' "
+    "alt='' style='cursor:pointer' code='uxRDGtOjUY6yiB4ZDcPH8ru09iA3NGeN'></a>"
 )
 
 
@@ -40,7 +44,7 @@ def load_access():
     return values
 
 
-def settings_payload(settings, enamad_url):
+def settings_payload(settings, enamad_snippet):
     store = settings["store"]
     payment = settings["payment"]
     sms = settings["sms"]
@@ -60,7 +64,7 @@ def settings_payload(settings, enamad_url):
             "instagram": store.get("instagram", ""),
             "telegram": store.get("telegram", ""),
             "whatsapp": store.get("whatsapp", ""),
-            "enamadUrl": enamad_url,
+            "enamadUrl": enamad_snippet,
         },
         "location": {
             "latitude": location.get("latitude"),
@@ -92,7 +96,7 @@ def footer_has(session, base, needle):
         print(f"FAIL storefront: HTTP {footer.status_code}")
         return False
     if needle not in footer.text:
-        print(f"FAIL storefront: missing {needle}")
+        print("FAIL storefront: the saved eNamad string is not in the footer")
         return False
     return True
 
@@ -101,11 +105,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--env", choices=["staging", "prod"], default="staging")
     parser.add_argument("--base-url", default=None, help="override the site base URL")
-    parser.add_argument("--link", default=SEAL_URL, help="trust-seal link to apply")
+    parser.add_argument("--snippet", default=SEAL_SNIPPET, help="exact HTML snippet to apply")
     parser.add_argument(
         "--keep",
         action="store_true",
-        help="leave the applied link in place instead of restoring the previous value",
+        help="leave the applied snippet in place instead of restoring",
     )
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
@@ -139,10 +143,9 @@ def main():
     if "enamadUrl" not in settings.get("store", {}):
         print("FAIL settings: store.enamadUrl is missing")
         return 1
-    print(f"settings field present (current value: {settings['store']['enamadUrl']!r})")
+    print(f"settings field present (current length: {len(settings['store']['enamadUrl'])})")
 
     if not args.apply:
-        # Either the configured link or the bundled fallback must be in the footer.
         configured = settings["store"]["enamadUrl"]
         needle = configured or "assets/images/namad/enamad.png"
         if not footer_has(session, base, needle):
@@ -156,7 +159,7 @@ def main():
     try:
         saved = session.put(
             f"{base}/api/v1/settings",
-            json=settings_payload(settings, args.link),
+            json=settings_payload(settings, args.snippet),
             timeout=60,
         )
         if saved.status_code not in (200, 204):
@@ -164,11 +167,9 @@ def main():
             return 1
         applied = True
 
-        if not footer_has(session, base, args.link.replace("&", "&amp;")):
+        if not footer_has(session, base, args.snippet):
             return 1
-        if not footer_has(session, base, "trustseal.enamad.ir/logo.aspx"):
-            return 1
-        print("PASS applied: footer renders the clickable seal and its image")
+        print("PASS applied: the exact snippet is in the footer")
         outcome = 0
     finally:
         if applied and not args.keep:
@@ -182,7 +183,7 @@ def main():
                 print("FAIL restore: settings were not restored")
                 outcome = 1
         elif applied:
-            print("kept the applied link")
+            print("kept the applied snippet")
     return outcome
 
 
