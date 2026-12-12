@@ -125,6 +125,8 @@ Rollback budget: 5 minutes. A release that cannot be rolled back does not ship.
 
 - Every change lands with a commit message that explains *why*.
 - Work follows the same branch-per-task flow as the app repositories.
+- `main` accepts direct pushes. Force pushes and branch deletion are blocked; a pull
+  request is optional.
 - An infrastructure change to production needs a second pair of eyes. While the team is
   one person, staging plus a recorded result is the review.
 - Runbooks in `docs/runbooks/`: how to start, how to read logs, how to roll back.
