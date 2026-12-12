@@ -102,6 +102,11 @@ def main():
     parser.add_argument("--env", choices=["staging", "prod"], default="staging")
     parser.add_argument("--base-url", default=None, help="override the site base URL")
     parser.add_argument("--link", default=SEAL_URL, help="trust-seal link to apply")
+    parser.add_argument(
+        "--keep",
+        action="store_true",
+        help="leave the applied link in place instead of restoring the previous value",
+    )
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
 
@@ -166,7 +171,7 @@ def main():
         print("PASS applied: footer renders the clickable seal and its image")
         outcome = 0
     finally:
-        if applied:
+        if applied and not args.keep:
             restored = session.put(
                 f"{base}/api/v1/settings",
                 json=original,
@@ -176,6 +181,8 @@ def main():
             if restored.status_code not in (200, 204):
                 print("FAIL restore: settings were not restored")
                 outcome = 1
+        elif applied:
+            print("kept the applied link")
     return outcome
 
 
