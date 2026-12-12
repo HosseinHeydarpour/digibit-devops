@@ -5,6 +5,8 @@
 
 | مورد | مقدار |
 |---|---|
+| نام مانیتورها در داشبورد | `DigiBit live (API)` و `DigiBit ready (DB)` |
+| ورود داشبورد | `digibitshop.ir@gmail.com` با لینک ایمیل؛ رمز در `access.env` کلید `UPTIMEROBOT_PASSWORD` |
 | گیرنده | `digibitshop.ir@gmail.com` |
 | بازه چک | هر ۵ دقیقه، از چند لوکیشن بیرون ایران |
 | `live` یعنی «سالم» | پاسخ ۲۰۰ (nginx + اسلات فعال API) |

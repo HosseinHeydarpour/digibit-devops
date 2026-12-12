@@ -113,8 +113,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | مورد | مقدار |
 |---|---|
 | سرویس | UptimeRobot، پلن رایگان (۵۰ مانیتور، هر ۵ دقیقه) |
-| مانیتور ۱ | `https://digibitshop.ir/health/live` — nginx + اسلات فعال API |
-| مانیتور ۲ | `https://digibitshop.ir/health/ready` — همان + دیتابیس |
+| حساب | `digibitshop.ir@gmail.com` · ورود با لینک ایمیل؛ رمز در `access.env` کلید `UPTIMEROBOT_PASSWORD` |
+| مانیتور ۱ | `DigiBit live (API)` روی `https://digibitshop.ir/health/live` — nginx + اسلات فعال API |
+| مانیتور ۲ | `DigiBit ready (DB)` روی `https://digibitshop.ir/health/ready` — همان + دیتابیس |
 | هشدار | ایمیل به `digibitshop.ir@gmail.com` (ایمیل «Down» و «Up») |
 | بازسازی | `python DevOps\scripts\provision-uptime-monitor.py` (بدون ثبت‌نام؛ تأیید از ایمیل) |
 | رانبوک | `docs/runbooks/uptime-alerts.md` |
@@ -132,6 +133,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 تست مسیر هشدار، ۱۲ دسامبر ۲۰۲۶: مانیتور موقت روی `https://digibitshop.ir/nonexistent-test`
 (که ۴۰۴ می‌دهد) از چهار لوکیشن `404` گرفت، «DOWN» شد و ایمیل هشدار به
 `digibitshop.ir@gmail.com` رسید. یعنی هشدار واقعاً به دست آدم می‌رسد، نه فقط در داشبورد.
+مانیتور موقت بعد از تست حذف شد؛ دو مانیتور باقی‌مانده نام گرفتند و رمز حساب تنظیم و در
+`access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
 
@@ -147,7 +150,6 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی پروداکشن قابل رمزگشایی نیست)
 - کپی ناشناس production به staging (محتوا در ۱۲ دسامبر منتقل شد؛ داده واقعی کاربران هنوز نیست)
 - هشدار بیرونی برای watchdog (`ALERT_URL` در `/srv/digibit/monitor.env`)
-- حذف مانیتور موقت `nonexistent-test` (تست مسیر هشدار، انجام شد)
 - پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
 
 ## ابزارها
