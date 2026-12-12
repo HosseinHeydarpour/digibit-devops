@@ -62,8 +62,11 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `ve07b9b8-20261212` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `421332f-20261212` | همان |
 | worker | `ve07b9b8-20261212` | همان |
-| staging | `e07b9b8-20261212` | `/srv/digibit/staging/releases/` |
+| staging | `c8ecfd0-20261212` | `/srv/digibit/staging/releases/` |
 | پنل | `v71f95ac-20261212` | `/srv/digibit/www/releases/backoffice/` |
+
+در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
+(`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
 
 حساب ادمین (۱۲ دسامبر ۲۰۲۶):
 
