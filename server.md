@@ -57,19 +57,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۲:۱۸):
+نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۷:۳۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `v7f25b9f-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v9f220b2-20261212` | همان |
 | worker | `v7f25b9f-20261213` | همان |
-| staging | `7f25b9f-20261213` | `/srv/digibit/staging/releases/` |
+| staging | `274db77-20261213` | `/srv/digibit/staging/releases/` |
 | پنل | `v889e1b0-20261212` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `v889e1b0-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `v5f1e6b7-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> production و staging هر دو روی `7f25b9f` هستند؛ تنها تفاوت پنل، کامیت `9800a17`
-> است که فقط یک spec را مرتب می‌کند و در آرتیفکت runtime اثری ندارد.
+> production روی `7f25b9f` است؛ staging یک فاز جلوتر روی `274db77` (فاز ۱ سئو).
+> مایگریشن `20261213093909_AddProductCategorySeoFields` فقط روی `digibit_staging`
+> اعمال شده و روی تولید **هنوز نه**.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -83,7 +84,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | حساب seed | `admin@digibit.local` غیرفعال شد (بازگشت اضطراری: PATCH status با حساب جدید) |
 
 ادمین staging (دیتابیس جدا): `digibitshop.ir@gmail.com` با رمز
-`STAGING_ADMIN_PASSWORD` در `access.env`؛ پشت Basic Auth سایت staging.
+`STAGING_ADMIN_PASSWORD` در `access.env`؛ پشت Basic Auth سایت staging. ورود پنل با
+**ایمیل** و `POST /api/v1/auth/admin/login` است و کار می‌کند. ورود OTP با این حساب
+کار نمی‌کند چون شماره‌اش در دیتابیس staging نامعتبر است (`+98912893141885`، ۱۵ رقم)؛
+بدهی `OPS-` در برد فنی باز است.
 
 ## محتوا (۱۲ دسامبر ۲۰۲۶)
 
@@ -153,6 +157,36 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۳ دسامبر ۲۰۲۶، ۱۷:۳۳–۱۷:۴۱ — فاز ۱ سئو روی staging: API `274db77`، پنل `v5f1e6b7`.**
+  بیلد هر دو آرتیفکت در لوکال از `main` (api sha256 `3d39b824…` ۳۳٬۸۶۳٬۰۲۸ بایت؛ پنل
+  sha256 `fc96a17b…` ۱٬۴۴۵٬۵۲۵ بایت) و آپلود به `/tmp`؛ `deploy-staging.sh` ری‌استارت
+  ۱۷:۳۴:۳۴ و `deploy-admin-staging.sh` ۱۷:۳۵. `jwt-keys.json` در آرتیفکت نیست.
+  - بکاپ قبل از مایگریشن: `/srv/digibit/backups/db/staging-2026-12-13-pre-seo-phase1.sql.gz`
+    (۳۶٬۱۱۲ بایت، `gzip -t` سالم) و تست بازیابی واقعی در دیتابیس موقت: ۴۳ جدول،
+    ۲ کاربر، ۳ ثانیه. کپی محلی گرفته نشد (دامپ استیجینگ، نه تولید).
+  - مایگریشن `20261213093909_AddProductCategorySeoFields` **قبلاً** با استقرار CI کامیت
+    `5bee352` روی `digibit_staging` اعمال شده بود؛ لاگ استارتاپ این انتشار:
+    «No migrations were applied. The database is already up to date.» ستون‌های
+    `SeoTitle`/`SeoDescription` در `Products` و `Categories` تأیید شدند.
+    روی `digibit` تولید این مایگریشن نیست (آخرین مورد `RemoveDuplicateSeoPages`).
+  - اسموک (`scripts/smoke-seo-phase1.sh`، ۴۱ بررسی، همه سبز): `/`، یک محصول،
+    `/category/storage`، `/blog`، `/page/about` همه ۲۰۰ با `lang="fa-IR"`،
+    `og:locale=fa_IR`، `og:image` مطلق (به `og-default.png` برمی‌گردد چون تنظیمات
+    `SeoOgImage` خالی است) و ۵ عنوان و ۵ توضیح یکتا؛ sitemap ۸۳ URL با ۸۳ `lastmod`؛
+    robots `Disallow: /`؛ پنل: کنترل آپلود OG (`onOgImageSelected`، `removeOgImage`،
+    `seo-og-hint`) در چانک تنظیمات مستقر هست و `GET /settings` فیلد `seo.ogImage` دارد.
+  - گارد انتشار با توکن واقعی ادمین staging (`POST /auth/admin/login`): ساخت محصول
+    با `status=published` بدون برند و توضیح کوتاه ← ۴۲۲ با هر دو کلید `brandId` و
+    `description`. تعداد محصولات قبل و بعد ۶۷؛ رکوردی ساخته نشد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/5bee352-20261213
+    /srv/digibit/staging/current && systemctl restart digibit-api-staging` (release قبلی
+    روی دیسک مانده؛ اسکریپت هرس در این انتشار چیزی را حذف نکرد). rollback پنل:
+    `ln -sfn .../backoffice/releases/v889e1b0-20261212 .../backoffice/current && systemctl
+    reload nginx` — آن release هم سر جایش است. rollback فقط کد است؛ مایگریشن افزودنی
+    (ستون‌های nullable) می‌ماند و نسخهٔ قبلی نادیده‌اش می‌گیرد.
+  - تولید دست‌نخورده: هیچ دستوری روی `digibit`، `digibitshop.ir` یا `admin.digibitshop.ir`
+    اجرا نشد.
 
 - **۱۳ دسامبر ۲۰۲۶، ۱۲:۱۲–۱۲:۲۲ — فوتر: حذف نشان اتحادیه، کوچک‌شدن مهر اینماد.**
   کامیت `7f25b9f` (شامل `0f57b14`): `<li>` نشان `namad-01.png` از
@@ -290,9 +324,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   تست شد و ران آخر CI همان کد را می‌نشاند.
 - CI staging روی هر push یک ران کامل می‌سازد و با rsync کند صف می‌شود؛ ران‌های
   قدیمی می‌توانند استیجینگ را موقتاً به عقب برگردانند. `cancel-in-progress` یا
-  شرط «فقط آخرین SHA» لازم است.
-- پنل staging حالا با همان آرتیفکت production روی `v889e1b0-20261212` است؛
-  کامیت `9800a17` فقط spec را تغییر می‌دهد و دیپلوی دوباره لازم ندارد.
+  شرط «فقط آخرین SHA» لازم است. انتشار فاز ۱ سئو (۱۳ دسامبر) دستی رفت؛ اگر ران CI
+  همان `274db77` بعداً بنشیند، همان SHA را با بیلد CI جایگزین می‌کند (همان کد، تگ یکسان).
+- ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
+  (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
+  اصلاح شماره در برد بدهی فنی است.
+- پنل staging روی `v5f1e6b7-20261213` است (بیلد فاز ۱ سئو، شامل آپلود تصویر OG).
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
   «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
   و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
@@ -321,6 +358,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-staging.sh` | انتشار روی staging |
 | `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
 | `scripts/smoke-enamad.py` | اسموک end-to-end کد اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیرهٔ عین snippet، بررسی همان رشته در فوتر، و بازگردانی؛ `--keep` آن را نگه می‌دارد. روی staging از بیرون سرور به ۴۰۱ می‌خورد چون Basic Auth هدر Bearer را overwrite می‌کند؛ نسخهٔ staging را روی سرور با `--base-url http://127.0.0.1:8081` اجرا کن |
+| `scripts/smoke-seo-phase1.sh` | گیت انتشار فاز ۱ سئو روی یک دامنه یا پورت: متای صفحه‌ها، یکتایی عنوان/توضیح، sitemap، robots و کنترل آپلود OG در باندل پنل؛ `smoke-seo-phase1.sh <base-url> <product-path> [panel-root]` |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |
