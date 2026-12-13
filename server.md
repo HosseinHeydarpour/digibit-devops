@@ -158,7 +158,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
-- **۱۳ دسامبر ۲۰۲۶، ۱۷:۵۲ — مسیر `/media/` روی هاست پنل به API پروکسی شد (staging؛ تولید منتظر تأیید مالک).**
+- **۱۳ دسامبر ۲۰۲۶، ۱۷:۵۲ / ۲۰:۰۵ — مسیر `/media/` روی هاست پنل به API پروکسی شد (staging و تولید).**
   عکس آپلودی در پنل پیش‌نمایش نمی‌داد و همهٔ لوگوی برندها شکسته بودند. علت:
   `admin.digibitshop.ir/media/...` در `location /` می‌افتاد و `index.html` پنل را با
   ۲۰۰ `text/html` برمی‌گرداند؛ `<img>` فایل تصویر نمی‌گرفت. `/media/` در هر دو کانفیگ ادمین
@@ -167,6 +167,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - تأیید: `/media/d91ed4ea….webp` ← ۲۰۰ `image/webp`، ۴۷٬۰۱۴ بایت (هم‌اندازهٔ فروشگاه)؛
     مسیر ناموجود ۴۰۴ از API (نه `index.html`).
   - rollback: کپی همان بکاپ روی `/etc/nginx/sites-available/digibit-admin-staging.conf` و `systemctl reload nginx` (زیر ۵ ثانیه).
+  - تولید با تأیید مالک در ۲۰:۰۵ اعمال شد: بکاپ `/root/nginx-backup-digibit-admin-20261213200551.conf`،
+    `nginx -t` سالم، reload. تأیید: `admin.digibitshop.ir/media/d91ed4ea….webp` ← ۲۰۰ `image/webp`
+    ۴۷٬۰۱۴ بایت، مسیر ناموجود ۴۰۴، پنل و `/api/v1/products` همچنان ۲۰۰.
 
 - **۱۳ دسامبر ۲۰۲۶، ۱۷:۴۶–۱۷:۴۸ — فاز ۱ سئو روی تولید: API `v274db77-20261213`، پنل `v5f1e6b7-20261213`.**
   همان آرتیفکتی که روی staging سبز شده بود promote شد و دوباره ساخته نشد:
