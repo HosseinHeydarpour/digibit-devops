@@ -57,20 +57,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۷:۳۵):
+نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۷:۵۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `v7f25b9f-20261213` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `v9f220b2-20261212` | همان |
-| worker | `v7f25b9f-20261213` | همان |
+| api (blue، فعال) | `v274db77-20261213` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `v7f25b9f-20261213` | همان |
+| worker | `v274db77-20261213` | همان |
 | staging | `274db77-20261213` | `/srv/digibit/staging/releases/` |
-| پنل | `v889e1b0-20261212` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `v5f1e6b7-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `v5f1e6b7-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> production روی `7f25b9f` است؛ staging یک فاز جلوتر روی `274db77` (فاز ۱ سئو).
-> مایگریشن `20261213093909_AddProductCategorySeoFields` فقط روی `digibit_staging`
-> اعمال شده و روی تولید **هنوز نه**.
+> تولید و staging روی یک کد (`274db77`) و یک آرتیفکت (sha256 `3d39b824…`) هستند؛
+> مایگریشن `20261213093909_AddProductCategorySeoFields` روی هر دو دیتابیس اعمال شده
+> است. `last-known-good` = `v274db77-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -157,6 +157,33 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۳ دسامبر ۲۰۲۶، ۱۷:۴۶–۱۷:۴۸ — فاز ۱ سئو روی تولید: API `v274db77-20261213`، پنل `v5f1e6b7-20261213`.**
+  همان آرتیفکتی که روی staging سبز شده بود promote شد و دوباره ساخته نشد:
+  api sha256 `3d39b824…` ۳۳٬۸۶۳٬۰۲۸ بایت، پنل sha256 `fc96a17b…` ۱٬۴۴۵٬۵۲۵ بایت.
+  - بکاپ قبل از مایگریشن: `/srv/digibit/backups/db/2026-12-13-pre-seo-phase1.sql.gz`
+    (۴۳٬۷۲۸ بایت، ۱۷:۴۶:۴۴، `gzip -t` سالم)؛ تست بازیابی واقعی در
+    `digibit_restorecheck`: ۴۳ جدول، ۴ کاربر، ۶۷ محصول، ۲ ثانیه؛ کپی ماشین جدا:
+    `DevOps/backups/db/2026-12-13-pre-seo-phase1.sql.gz` (۴۳٬۷۲۸ بایت).
+  - نقطهٔ شروع تأیید شد: فعال green/۸۰۸۲ روی `v7f25b9f-20261213`، اسلات بیکار blue
+    روی `v9f220b2-20261212`، worker روی `v7f25b9f-20261213`.
+  - `deploy-api.sh` آرتیفکت را در اسلات بیکار **blue** باز کرد؛ مایگریشن
+    `20261213093909_AddProductCategorySeoFields` در ۱۷:۴۷:۲۰ اعمال شد، `/health/ready`
+    روی ۸۰۸۰ در ۱۷:۴۷:۲۴ سبز شد و upstream تازه بعد از آن به ۸۰۸۰ رفت (بدون downtime؛
+    green تا آن لحظه ترافیک را می‌گرفت). worker هم در همان نسخه بالا آمد.
+    `last-known-good` = `v274db77-20261213`.
+  - پنل با `deploy-admin.sh` در ۱۷:۴۷:۴۵ روی `current` نشست و nginx reload شد.
+  - اسموک روی دامنهٔ واقعی (`smoke-seo-phase1.sh https://digibitshop.ir`، ۴۱/۴۱ سبز):
+    ۵ صفحه ۲۰۰ با `lang="fa-IR"`، `og:locale=fa_IR`، `og:image` مطلق، ۵ عنوان و
+    ۵ توضیح یکتا؛ sitemap ۸۵ URL با ۸۵ `lastmod`؛ robots فقط `Disallow: /cart`؛
+    `/health/ready` و `/health/live` و `admin` و `admin/login` همه ۲۰۰؛ `www` = ۳۰۱.
+  - ده دقیقهٔ اول: هیچ ERR/FTL در `digibit-web@blue` و `digibit-worker` و هیچ 5xx در
+    لاگ nginx.
+  - rollback API: `digibit-switch-api.sh green` → `v7f25b9f-20261213` (روی دیسک مانده).
+    rollback پنل: `ln -sfn .../backoffice/releases/v889e1b0-20261212 .../current && reload`.
+    rollback فقط کد است؛ مایگریشن افزودنی (ستون‌های nullable) می‌ماند و نسخهٔ قبلی
+    نادیده‌اش می‌گیرد. worker با rollback API برنمی‌گردد (اسکریپت جدا ندارد) ولی
+    سازگار است چون schema فقط افزودنی بود.
 
 - **۱۳ دسامبر ۲۰۲۶، ۱۷:۳۳–۱۷:۴۱ — فاز ۱ سئو روی staging: API `274db77`، پنل `v5f1e6b7`.**
   بیلد هر دو آرتیفکت در لوکال از `main` (api sha256 `3d39b824…` ۳۳٬۸۶۳٬۰۲۸ بایت؛ پنل
