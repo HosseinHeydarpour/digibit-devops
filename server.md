@@ -170,6 +170,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - تولید با تأیید مالک در ۲۰:۰۵ اعمال شد: بکاپ `/root/nginx-backup-digibit-admin-20261213200551.conf`،
     `nginx -t` سالم، reload. تأیید: `admin.digibitshop.ir/media/d91ed4ea….webp` ← ۲۰۰ `image/webp`
     ۴۷٬۰۱۴ بایت، مسیر ناموجود ۴۰۴، پنل و `/api/v1/products` همچنان ۲۰۰.
+  - ۲۰:۱۰ — برگشت جزئی: همان پروکسی فونت PrimeIcons خود پنل (`/media/primeicons-*.woff2` در dist)
+    را هم به API می‌فرستاد و ۴۰۴ می‌شد؛ آیکون‌های منو مربع خالی شدند. بلوک به
+    `try_files $uri @media_api` تغییر کرد: اول فایل استاتیک پنل، بعد API. بکاپ‌ها:
+    `/root/nginx-backup-digibit-admin-20261213201044.conf` و `…-staging-20261213201008.conf`.
+    تأیید staging و تولید: فونت ۲۰۰ `font/woff2` ۳۵٬۱۴۸ بایت، تصویر ۲۰۰ `image/webp` ۴۷٬۰۱۴ بایت،
+    مسیر ناموجود ۴۰۴ از API، پنل و `/api/v1/products` ۲۰۰.
+  - درس: روی هاست ادمین `/media/` دو مصرف‌کننده دارد (دست‌سازهای بیلد پنل و تصاویر API)؛
+    بلوک باید `try_files` داشته باشد، پروکسی خالی کافی نیست.
 
 - **۱۳ دسامبر ۲۰۲۶، ۱۷:۴۶–۱۷:۴۸ — فاز ۱ سئو روی تولید: API `v274db77-20261213`، پنل `v5f1e6b7-20261213`.**
   همان آرتیفکتی که روی staging سبز شده بود promote شد و دوباره ساخته نشد:
