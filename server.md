@@ -57,20 +57,21 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۷:۵۵):
+نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۲۲:۳۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `v274db77-20261213` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `v7f25b9f-20261213` | همان |
-| worker | `v274db77-20261213` | همان |
-| staging | `274db77-20261213` | `/srv/digibit/staging/releases/` |
-| پنل | `v5f1e6b7-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `v5f1e6b7-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
+| api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `v274db77-20261213` | همان |
+| worker | `v6cfbfbf-20261213` | همان |
+| staging | `v6cfbfbf-20261213` | `/srv/digibit/staging/releases/` |
+| پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `ve3068b4-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> تولید و staging روی یک کد (`274db77`) و یک آرتیفکت (sha256 `3d39b824…`) هستند؛
-> مایگریشن `20261213093909_AddProductCategorySeoFields` روی هر دو دیتابیس اعمال شده
-> است. `last-known-good` = `v274db77-20261213`.
+> تولید و staging روی یک کد (`6cfbfbf`) و یک آرتیفکت (sha256 `8a41b447…`) هستند؛
+> مایگریشن‌های `20261213165004_AddImageDimensionsAndAlt` و
+> `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند.
+> `last-known-good` = `v6cfbfbf-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -157,6 +158,28 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۳ دسامبر ۲۰۲۶، ۲۲:۴۰–۲۲:۵۰ — انتشار U-11 روی staging و تولید: تصویر WebP، ابعاد و alt.**
+  - کد `6cfbfbf` (api) و `e3068b4` (پنل)؛ آرتیفکت‌ها یک‌بار از `main` ساخته و همان بایت‌ها به هر دو محیط رفت
+    (sha256 سرور `8a41b447…` و `50ff1e9a…`, برابر لوکال). بیلد دوباره نشد.
+  - بکاپ staging: `/srv/digibit/backups/db/staging-2026-12-13-pre-u11.sql.gz` (۳۶٬۳۹۳B، `gzip -t` سالم).
+    بکاپ تولید: `/srv/digibit/backups/db/2026-12-13-pre-u11.sql.gz` (۴۵٬۰۳۴B) و بازیابی واقعی در
+    `digibit_restorecheck_u11`: ۴۳ جدول، ۶۷ محصول، ۴ کاربر، ۱ ثانیه، بعد `dropdb`.
+  - staging: `deploy-staging.sh v6cfbfbf-20261213` ← healthy؛ `deploy-admin-staging.sh ve3068b4-20261213`.
+    دود: آپلود تصویر ۱۶۰۰×۱۲۰۰ ← webp ۱۵٬۴۶۴B با `width/height/url800/url400`؛ `url800` ۶٬۹۰۰B و
+    `url400` ۳٬۳۷۲B هر دو ۲۰۰؛ صفحه محصول قدیمی صفر `srcset`؛ لوگو ۱۸٬۰۵۲B و ۱۵٬۸۹۴B.
+  - تولید: `deploy-api.sh v6cfbfbf-20261213` ← اسلات **green** (۸۰۸۲)؛ دو مهاجرت در ۲۲:۲۸:۵۰ اعمال شد؛
+    `/health/ready` سبز و ترافیک سوییچ شد؛ worker همان تگ. `deploy-admin.sh ve3068b4-20261213`.
+  - دود روی دامنه: live/ready و `/`، محصول، `/category/storage`، `/blog`، `sitemap.xml` (۸۵ URL/۸۵ lastmod)،
+    `robots.txt`، `admin` و `admin/login` همه ۲۰۰؛ عکس قدیمی صفر ارجاع `-800/-400`؛ ستون‌های
+    `HasResponsiveCopies`، `ImageAlt`، `CoverImageAlt` و `Width/Height` دیده شد؛ صفر ERR/FTL و صفر 5xx.
+  - rollback api: `switch-api.sh blue` ← `v274db77-20261213` (ready ۲۰۰). rollback پنل: سیملینک به
+    `ve5546a8-20261213` + reload. مهاجرت‌ها افزودنی‌اند و با rollback کد می‌مانند.
+  - **تصحیح وضعیت قبلی:** پنل تولید از ۲۰:۳۴ روی `ve5546a8-20261213` بود، نه `v5f1e6b7`؛ جدول نسخه‌ها
+    زودتر از آن تاریخ به‌روز نشده بود.
+  - درس: اسکریپت بکاپ برگه با `pg_dump -U postgres` روی staging به `Peer authentication failed` خورد و
+    فایل ۲۰ بایتی ساخت؛ الگوی درست خود پروژه `runuser -u postgres -- pg_dump` است. بررسی حجم و `gzip -t`
+    بعد از هر دامپ اجباری است.
 
 - **۱۳ دسامبر ۲۰۲۶، ۲۰:۳۴–۲۰:۳۵ — انتشار پنل `ve5546a8-20261213`: سقف نمودار و اسکرول‌بار تم‌دار.**
   نمودار «آمار فروش» ارتفاعش را از ردیف grid می‌گرفت و فهرست ۱۰ ردیفی کم‌موجودی آن را به ~۷۶۰px
