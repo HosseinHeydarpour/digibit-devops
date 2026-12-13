@@ -57,18 +57,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۲ دسامبر ۲۰۲۶، ۲۳:۲۵):
+نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۰۹:۴۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `v9f220b2-20261212` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `v29f5be5-20261212` | همان |
 | worker | `v9f220b2-20261212` | همان |
-| staging | `a246323-20261212` | `/srv/digibit/staging/releases/` |
+| staging | `9f220b2-20261212` | `/srv/digibit/staging/releases/` |
 | پنل | `v889e1b0-20261212` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `3a191f8-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `v889e1b0-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> staging از صف CI عقب است؛ تگ فقط production را می‌برد (بخش «کارهای باقی‌مانده»).
+> production و staging با `main` همگام‌اند؛ تنها تفاوت پنل، کامیت `9800a17` است
+> که فقط یک spec را مرتب می‌کند و در آرتیفکت runtime اثری ندارد.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -172,7 +173,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
     روی API و admin.
   - تست‌ها: job تست بک‌اند در CI کامل سبز شد (ران محلی به‌خاطر اجرای موازی
     نیمه‌کاره ماند)؛ CI پنل بعد از اصلاح ترتیب import در `9800a17` سبز شد.
-  - staging API و پنل staging در صف CI عقب‌اند (بخش «کارهای باقی‌مانده»).
+  - در آن لحظه staging API و پنل staging در صف CI عقب بودند.
+  - **۱۳ دسامبر، ۰۹:۳۴–۰۹:۴۰:** staging از صف CI به `9f220b2-20261212` رسید
+    و پنل staging با همان آرتیفکت production به `v889e1b0-20261212` ارتقا یافت.
+    sitemap staging ۸۳ `lastmod` دارد و `/api/v1/pages/faq` ۴۰۴ است.
 
 - **۱۲ دسامبر ۲۰۲۶، ۲۱:۵۰–۲۱:۵۷ — اینماد: ذخیره و رندر عین snippet.**
   فیلد «کد اینماد» حالا هر رشته‌ای را **بدون تغییر** می‌گیرد: نه trim، نه
@@ -256,9 +260,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - CI staging روی هر push یک ران کامل می‌سازد و با rsync کند صف می‌شود؛ ران‌های
   قدیمی می‌توانند استیجینگ را موقتاً به عقب برگردانند. `cancel-in-progress` یا
   شرط «فقط آخرین SHA» لازم است.
-- staging از صف CI عقب است: API روی `a246323-20261212` و پنل staging روی
-  `3a191f8-20261212` مانده‌اند (production با تگ جلو رفته). با ران بعدی
-  `main` یا `deploy-staging.sh` همگام شود.
+- پنل staging حالا با همان آرتیفکت production روی `v889e1b0-20261212` است؛
+  کامیت `9800a17` فقط spec را تغییر می‌دهد و دیپلوی دوباره لازم ندارد.
 
 ## ابزارها
 
