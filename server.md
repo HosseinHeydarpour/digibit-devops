@@ -57,19 +57,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۰۹:۴۰):
+نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۱۲:۱۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `v9f220b2-20261212` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `v29f5be5-20261212` | همان |
-| worker | `v9f220b2-20261212` | همان |
-| staging | `9f220b2-20261212` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `v7f25b9f-20261213` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `v9f220b2-20261212` | همان |
+| worker | `v7f25b9f-20261213` | همان |
+| staging | `7f25b9f-20261213` | `/srv/digibit/staging/releases/` |
 | پنل | `v889e1b0-20261212` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `v889e1b0-20261212` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> production و staging با `main` همگام‌اند؛ تنها تفاوت پنل، کامیت `9800a17` است
-> که فقط یک spec را مرتب می‌کند و در آرتیفکت runtime اثری ندارد.
+> production و staging هر دو روی `7f25b9f` هستند؛ تنها تفاوت پنل، کامیت `9800a17`
+> است که فقط یک spec را مرتب می‌کند و در آرتیفکت runtime اثری ندارد.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -153,6 +153,37 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۳ دسامبر ۲۰۲۶، ۱۲:۱۲–۱۲:۲۲ — فوتر: حذف نشان اتحادیه، کوچک‌شدن مهر اینماد.**
+  کامیت `7f25b9f` (شامل `0f57b14`): `<li>` نشان `namad-01.png` از
+  `_FooterArino.cshtml` حذف شد، مهر اینماد از `h-25` (۱۰۰px) به `h-16` (۶۴px) رفت و
+  قاعدهٔ `.enamad-seal img { height: 4rem; max-height: 4rem; width: auto }` به
+  `wwwroot/css/storefront-utilities.css` اضافه شد تا snippet خام اینماد هم ۶۴px
+  بماند. بدون مایگریشن، بدون تغییر تنظیمات و بدون تغییر پنل.
+  - بیلد یک‌بار در لوکال (`dotnet publish -r linux-x64 --self-contained false`)؛
+    آرتیفکت sha256 `71a3d4e8…` و ۳۳٬۷۴۰٬۳۷۳ بایت. همان tarball به هر دو محیط رفت و
+    CSS در staging و production هش یکسان `b6277ab1…` دارد. `jwt-keys.json` در
+    آرتیفکت نیست.
+  - تست: دو تست `EnamadTests` سبز (۲۰s)، شامل assert تازهٔ نبودِ `namad-01.png`.
+  - staging با `deploy-staging.sh 7f25b9f-20261213` (restart ۱۲:۱۶:۴۸):
+    `/`، `live`، `ready` ۲۰۰؛ `namad-01.png` صفر بار، `enamad-seal` یک بار،
+    CSS با `?v=tid6sbF0…` و قاعدهٔ `max-height` هم در بدنهٔ identity و هم compressed.
+  - بکاپ قبل از تولید: `/srv/digibit/backups/db/2026-12-13.sql.gz` — ۴۳٬۵۷۰ بایت،
+    ۱۲:۱۷، `gzip -t` سالم، ۴۳ `CREATE TABLE`؛ تست بازیابی ۳ ثانیه، ۴۳ جدول،
+    ۴ کاربر. کپی محلی `DevOps/backups/db/2026-12-13-pre-footer-deploy.sql.gz`.
+  - تولید با `deploy-api.sh v7f25b9f-20261213` روی اسلات بیکار green (۸۰۸۲)؛
+    `/health/ready` سبز شد و upstream در ۱۲:۱۸:۲۳ از ۸۰۸۰ به ۸۰۸۲ رفت. worker هم
+    همان نسخه شد (۱۲:۱۸:۳۴). `last-known-good` = `v7f25b9f-20261213`.
+  - اسموک روی دامنهٔ واقعی: `/`، `live`، `ready` و `admin` همه ۲۰۰؛ `namad-01.png`
+    صفر، `enamad-seal` یک، snippet واقعی `trustseal.enamad.ir` یک بار، متای
+    `enamad=11918102`. نسخهٔ CSS در HTML از `?v=G7zLZk…` به `?v=tid6sbF0…` عوض شد
+    و قاعدهٔ `.enamad-seal` در آن هست.
+  - لاگ اولین دقایق: `digibit-web@green` و `digibit-worker` بعد از ری‌استارت هیچ
+    warning/error ندارند؛ آخرین خط لاگ خطای nginx مربوط به ۱۲ دسامبر است.
+  - rollback API: `digibit-switch-api.sh blue` → `v9f220b2-20261212` که بالا و سالم
+    روی ۸۰۸۰ است. نسخهٔ قبلی green (`v29f5be5-20261212`) در هرس همین انتشار حذف شد.
+    worker با این rollback برنمی‌گردد؛ بدون تغییر schema سازگار است.
+  - پنل بدون تغییر: `v889e1b0-20261212`.
 
 - **۱۲ دسامبر ۲۰۲۶، ۲۲:۲۳–۲۳:۲۵ — فاز ۰ سئو: انتشار API و پنل.**
   بکاپ تازه `2026-12-12.sql.gz` (۴۲٬۹۲۰ بایت) گرفته و با gzip تأیید شد؛ کپی
@@ -253,7 +284,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - SMS.ir، درگاه پرداخت و تنظیمات فروشگاه (تنظیمات پروداکشن عمداً از لوکال منتقل نشد؛
   `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی پروداکشن قابل رمزگشایی نیست)
 - کپی ناشناس production به staging (محتوا در ۱۲ دسامبر منتقل شد؛ داده واقعی کاربران هنوز نیست)
-- پاسخ HEAD روی `/health/live` (فعلاً UptimeRobot با GET جبرانش می‌کند؛ با دیپلوی بعدی یک‌خط کد است)
+- پاسخ HEAD روی `/health/live` — این انتشار هم آن را نداشت و همچنان با GET جبران می‌شود
 - ران‌های CI staging برای سه push آخر (`551b751`, `a106621`, `a153292`) به‌خاطر
   rsync کند در صف ماندند و نتیجه‌شان مشاهده نشد؛ استیجینگ دستی با `a153292`
   تست شد و ران آخر CI همان کد را می‌نشاند.
@@ -262,6 +293,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   شرط «فقط آخرین SHA» لازم است.
 - پنل staging حالا با همان آرتیفکت production روی `v889e1b0-20261212` است؛
   کامیت `9800a17` فقط spec را تغییر می‌دهد و دیپلوی دوباره لازم ندارد.
+- بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
+  «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
+  و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
+  عمداً دست‌نخورده ماند؛ اصلاحش یک تغییر جدا می‌خواهد.
+- پارشال‌های قدیمی فوتر در بک‌اند: `_Footer.cshtml` هنوز `namad-01.png` را رندر
+  می‌کند و هیچ ارجاعی به آن نیست (خانه از `_FooterArino` می‌آید). اگر روزی دوباره
+  وصل شود نشان حذف‌شده برمی‌گردد؛ پاک‌سازی‌اش کار بک‌اند است.
 
 ## ابزارها
 
@@ -276,7 +314,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `scripts/deploy-admin.sh` | انتشار پنل + reload nginx |
 | `scripts/deploy-staging.sh` | انتشار روی staging |
 | `scripts/deploy-admin-staging.sh` | انتشار پنل استیجینگ |
-| `scripts/smoke-enamad.py` | اسموک end-to-end کد اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیرهٔ عین snippet، بررسی همان رشته در فوتر، و بازگردانی؛ `--keep` آن را نگه می‌دارد |
+| `scripts/smoke-enamad.py` | اسموک end-to-end کد اینماد: خواندن تنظیمات و فوتر، و با `--apply` ذخیرهٔ عین snippet، بررسی همان رشته در فوتر، و بازگردانی؛ `--keep` آن را نگه می‌دارد. روی staging از بیرون سرور به ۴۰۱ می‌خورد چون Basic Auth هدر Bearer را overwrite می‌کند؛ نسخهٔ staging را روی سرور با `--base-url http://127.0.0.1:8081` اجرا کن |
 | `scripts/switch-api.sh` | جابه‌جایی ترافیک بین blue و green |
 | `scripts/setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `scripts/provision-staging.sh` | دیتابیس/env/unit استیجینگ |
