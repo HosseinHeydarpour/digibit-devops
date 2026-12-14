@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `d241424-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `7f50611-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `29b8884-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -178,6 +178,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
     تستی ۳ رندر شد.
   - بررسی HTML عمومی staging: صفحه اصلی بدون ورود دو لینک `/profile/tickets` دارد و
     برچسب «تیکت پشتیبانی» دیده می‌شود؛ بج فقط برای کاربر واردشده رندر می‌شود.
+  - بج پاسخ تیکت از روی نام/آواتار کاربر برداشته شد و روی آیکون زنگ کنار نام نشست
+    (`7f50611`)؛ کلیک روی زنگ به `/profile/tickets` می‌رود و متن راهنما «تیکت‌های
+    پشتیبانی؛ پاسخ تازه را بررسی کنید» دارد.
   - rollback API: `ln -sfn /srv/digibit/staging/releases/c47eb6b-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
   - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/fd82ec7-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
