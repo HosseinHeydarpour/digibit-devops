@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `16f942a-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `0300d58-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,17 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۱:۴۰ — هزینه ارسال در باکس خلاصهٔ پرداخت.**
+  - باکس کنار انتخاب روش ارسال فقط قیمت کالا، تخفیف و مجموع را داشت ولی مجموع با JS
+    هزینه ارسال را هم حساب می‌کرد؛ ردیف «هزینه ارسال» به همان باکس اضافه شد.
+  - مجموع اولیه و شرط ارسال رایگان سمت سرور هم با مبلغ پس از تخفیف حساب می‌شود تا با
+    API یکی باشد؛ JS هم همین شرط را برای همهٔ روش‌ها و هر دو نمایش هزینه اعمال می‌کند
+    (`0300d58`).
+  - تست با صفحهٔ ساختگی و `storefront.js` واقعی روی staging: تغییر روش ارسال، هزینه و
+    مجموع را در باکس خلاصه و بخش «خلاصه ارسال» هم‌زمان به‌روز کرد؛ ارسال رایگان در
+    آستانهٔ پس از تخفیف درست اعمال شد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/16f942a-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۱:۲۰ — رفع پرش هدر چسبان هنگام اسکرول.**
   - منوی دسته‌بندی داخل جریان هدر بود و با `margin-bottom: -5rem` پنهان می‌شد؛ در نتیجه
