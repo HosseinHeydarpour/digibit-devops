@@ -64,11 +64,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `b34cd3c-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `f67a5d3-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `223763d-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> تولید روی `6cfbfbf` است؛ staging روی `b34cd3c` (تسک‌های UI فاز ۱) برای تست دستی مالک.
+> تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
+> **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
+> فروشگاه اجرا نمی‌شد (از جمله ۶ خانه‌ای‌شدن کد OTP). `f67a5d3` همان را بست و گیت
+> `node --check` را به CI اضافه کرد. rollback staging به `4c63eae-20261214` برود.
 > مایگریشن‌های `20261213165004_AddImageDimensionsAndAlt` و
 > `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند و
 > `20261213210020_Phase1Hardening` فقط روی staging اعمال شد.
@@ -159,6 +162,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۴:۵۰–۱۴:۵۳ — اصلاح JS فروشگاه روی staging.**
+  استقرار `b34cd3c` یک بلوک `if` در `storefront.js` را بدون آکولاد بستن جا گذاشته بود؛ فایل با
+  `node --check` خطای `Unexpected token ')'` می‌داد و مرورگر کل اسکریپت را اجرا نمی‌کرد.
+  نتیجهٔ دیدنی: در صفحهٔ ورود staging، تک‌اینپوت OTP به ۶ خانه تبدیل نمی‌شد؛ تولید (نسخهٔ قدیمی‌تر
+  بدون این بلوک) سالم بود. ریشه با مقایسهٔ هش JS استیجینگ/تولید و `node --check` تأیید شد.
+  - اصلاح: `f67a5d3` (بستن بلوک) + استپ «Check storefront JS syntax» در `.github/workflows/deploy.yml`.
+  - استقرار: `deploy-staging.sh f67a5d3-20261214` ← healthy. هش JS استیجینگ
+    `4b59b5c4…` با خروجی publish یکسان است.
+  - تأیید مرورگر واقعی (Playwright، staging با Basic Auth): صفحهٔ OTP شش خانه دارد
+    (`[data-otp].is-split`)، اینپوت اصلی hidden است، بنر «کد تست» فقط در staging دیده می‌شود و
+    خطای JS صفحه صفر است. علت تفاوت بنر، `Auth__ExposeOtp=true` در staging است، نه کد.
+  - rollback: `ln -sfn /srv/digibit/staging/releases/4c63eae-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+    `b34cd3c` به‌عنوان rollback استفاده نشود.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۴:۳۰–۱۴:۳۸ — استقرار تسک‌های باز UI فاز ۱ روی staging.**
   - کد: api `b34cd3c` (main) و پنل `223763d` (main). آرتیفکت api از `dotnet publish -c Release -r linux-x64` و
@@ -456,7 +473,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
 - پنل staging روی `223763d-20261214` است (تسک‌های باز UI فاز ۱)؛ API staging روی
-  `b34cd3c-20261214`. هر دو از `main` و بدون مایگریشن.
+  `f67a5d3-20261214`. هر دو از `main` و بدون مایگریشن. `b34cd3c` به‌خاطر باگ JS فقط
+  یک رکورد تاریخی است و rollback نیست.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
   «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
   و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
