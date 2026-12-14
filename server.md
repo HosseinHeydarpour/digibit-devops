@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `de4dcb6-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `16f942a-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,17 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۱:۲۰ — رفع پرش هدر چسبان هنگام اسکرول.**
+  - منوی دسته‌بندی داخل جریان هدر بود و با `margin-bottom: -5rem` پنهان می‌شد؛ در نتیجه
+    ارتفاع هدر چسبان ۱۸۰→۱۰۰ تغییر می‌کرد و کل صفحه ۸۰ پیکسل بالا/پایین می‌پرید.
+  - منو حالا `absolute` زیر ردیف بالا با ارتفاع ثابت `h-20` است و `#headerSpacer` در
+    عرض‌های `>=80rem` همان ۵rem را رزرو می‌کند؛ حالت پنهان فقط fade/translate است و
+    ارتفاع هدر ثابت می‌ماند (`16f942a`).
+  - تأیید Playwright در عرض‌های ۱۲۸۰، ۱۳۶۶، ۱۴۴۰، 1920، ۱۱۵۲، ۹۶۰ و ۳۹۰ و
+    `deviceScaleFactor` ۱٫۲۵ و ۱٫۵: ارتفاع هدر، `docHeight` و موقعیت سندِ `main` در
+    اسکرول پایین/بالا ثابت؛ منوی مگا هنوز باز می‌شود؛ اسکرین‌شات‌ها بررسی شد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/de4dcb6-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۱:۰۰ — تولتیپ کارت، دایره‌های رنگ و قلب علاقه‌مندی.**
   - تولتیپ قلب و چشم کارت محصول با `z-30` روی تصویر بزرگ‌شده و ستون آیکون‌ها با `z-20`
