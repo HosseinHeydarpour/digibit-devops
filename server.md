@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `7f50611-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `348301f-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `29b8884-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `13e115b-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -181,6 +181,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - بج پاسخ تیکت از روی نام/آواتار کاربر برداشته شد و روی آیکون زنگ کنار نام نشست
     (`7f50611`)؛ کلیک روی زنگ به `/profile/tickets` می‌رود و متن راهنما «تیکت‌های
     پشتیبانی؛ پاسخ تازه را بررسی کنید» دارد.
+  - بج زنگ به کلاس‌های تولیدشدهٔ `size-5`/`text-xs` منتقل شد؛ کلاس‌های arbitrary مثل
+    `text-[11px]` در CSS استورفرانت وجود نداشتند و بج را به بیضی بلند تبدیل می‌کردند
+    (`348301f`).
+  - پنل: با زیاد شدن شمارندهٔ تیکت یا پیام تماس، یک زنگ کوتاه دو نُتی با Web Audio
+    (بدون فایل صوتی) پخش می‌شود. poll در تب مخفی هم ادامه دارد و صدا با اولین کلیک یا
+    کلید در همان صفحه باز می‌شود (`13e115b`). تست واحد در `contact-unread.spec` و
+    `ticket-unread.spec` سبز است.
   - rollback API: `ln -sfn /srv/digibit/staging/releases/c47eb6b-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
   - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/fd82ec7-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
