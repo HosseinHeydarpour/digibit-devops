@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `v6cfbfbf-20261213` | همان |
 | staging | `f67a5d3-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `545aebd-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `09814f6-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۲:۱۹–۱۲:۲۱ — آپلود تصویر واریانت و قیمت گروه‌بندی‌شده روی پنل staging.**
+  - `09814f6` روی پنل نشست: هر ردیف واریانت دکمهٔ «انتخاب فایل» دارد که از `/media` آپلود
+    می‌کند و URL را در همان کنترل `imageUrl` می‌گذارد؛ قیمت اصلی و قیمت/تخفیف واریانت با
+    `InputNumber` و `locale="fa-IR"` به‌صورت «۱۰۰٬۰۰۰» نمایش داده می‌شوند.
+  - تست Playwright روی staging: قیمت اصلی `۱۰٬۰۰۰` و واریانت `۱۰۰٬۰۰۰` گروه‌بندی‌شده،
+    آپلود PNG واقعی ← `/media/c5320998….webp` و پیش‌نمایش همان URL، صفر خطای JS.
+  - rollback: `ln -sfn /srv/digibit/staging/www/backoffice/releases/545aebd-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - نسخهٔ پنل staging الان `09814f6-20261214` است؛ doc محصول در `647abc3` آپدیت شد (بدون بیلد مجدد).
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۴:۵۵–۱۴:۵۸ — اصلاح دیالوگ ارسال سفارش روی پنل staging.**
   در `223763d` فیلد «کد رهگیری پستی» در دیالوگ وضعیت دیده نمی‌شد. علت: `statusNeedsTracking`
@@ -485,7 +494,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
-- پنل staging روی `545aebd-20261214` است (تسک‌های باز UI فاز ۱ + اصلاح فیلد رهگیری)؛
+- پنل staging روی `09814f6-20261214` است (UI فاز ۱ + آپلود واریانت و قیمت گروه‌بندی‌شده)؛
   API staging روی `f67a5d3-20261214`. هر دو از `main` و بدون مایگریشن. `b34cd3c` (باگ JS)
   و `223763d` (فیلد رهگیری مخفی) نقاط rollback نیستند.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
