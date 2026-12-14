@@ -64,11 +64,11 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `4c63eae-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `b34cd3c-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `ve3068b4-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `223763d-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> تولید روی `6cfbfbf` است؛ staging جلوتر روی `4c63eae` (hardening فاز ۱) برای تمرین انتشار.
+> تولید روی `6cfbfbf` است؛ staging روی `b34cd3c` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > مایگریشن‌های `20261213165004_AddImageDimensionsAndAlt` و
 > `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند و
 > `20261213210020_Phase1Hardening` فقط روی staging اعمال شد.
@@ -159,6 +159,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۴:۳۰–۱۴:۳۸ — استقرار تسک‌های باز UI فاز ۱ روی staging.**
+  - کد: api `b34cd3c` (main) و پنل `223763d` (main). آرتیفکت api از `dotnet publish -c Release -r linux-x64` و
+    آرتیفکت پنل از `dist/backoffice/browser` ساخته شد؛ همان بایت‌ها با `deploy-staging.sh` و
+    `deploy-admin-staging.sh` روی staging نشستند.
+  - **بدون مایگریشن و بدون تغییر schema**؛ بکاپ پیش از استقرار لازم نشد. آخرین بکاپ staging:
+    `/srv/digibit/backups/db/staging-2026-12-14-post-hardening.sql.gz` (سالم).
+  - نسخه قبلی برای rollback: api `4c63eae-20261214`، پنل `ve3068b4-20261213`؛ هر دو روی دیسک ماندند.
+  - اسموک روی ۸۰۸۱: `live`/`ready` ۲۰۰؛ `/api/v1/products` ۲۰۰؛ `/search?...&sort=cheapest` ۲۰۰؛
+    `/faq` ۲۰۰؛ `/profile/tickets` و `/profile/transactions` ۳۰۲ (ریدایرکت ورود، نه ۴۰۴)؛
+    `/api/v1/system-health` بدون توکن ۴۰۱؛ JS فروشگاه شامل هندلر `data-wishlist-form` مستقر است.
+    پنل staging: ریشه ۴۰۱ پشت Basic Auth (سالم)؛ `nginx -t` سالم.
+  - rollback api: `ln -sfn /srv/digibit/staging/releases/4c63eae-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+    rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ve3068b4-20261213 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - تولید دست‌نخورده ماند؛ هیچ دستوری روی `digibit`، `digibitshop.ir` یا `admin.digibitshop.ir` اجرا نشد.
+  - CI بک‌اند پس از push روی main همین SHA را دوباره روی staging می‌نشاند؛ همان کد، تگ یکسان.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۰:۵۰–۱۱:۰۰: ورود پنل staging در حلقهٔ Basic Auth گیر کرده بود.**
   پنل روی هر فراخوانی API هدر `Authorization: Bearer …` می‌گذارد و همان هدر جای هدر Basic
@@ -439,7 +455,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
-- پنل staging روی `v5f1e6b7-20261213` است (بیلد فاز ۱ سئو، شامل آپلود تصویر OG).
+- پنل staging روی `223763d-20261214` است (تسک‌های باز UI فاز ۱)؛ API staging روی
+  `b34cd3c-20261214`. هر دو از `main` و بدون مایگریشن.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
   «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
   و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
