@@ -64,14 +64,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `v6cfbfbf-20261213` | `/srv/digibit/staging/releases/` |
+| staging | `4c63eae-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ve3068b4-20261213` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> تولید و staging روی یک کد (`6cfbfbf`) و یک آرتیفکت (sha256 `8a41b447…`) هستند؛
+> تولید روی `6cfbfbf` است؛ staging جلوتر روی `4c63eae` (hardening فاز ۱) برای تمرین انتشار.
 > مایگریشن‌های `20261213165004_AddImageDimensionsAndAlt` و
-> `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند.
-> `last-known-good` = `v6cfbfbf-20261213`.
+> `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند و
+> `20261213210020_Phase1Hardening` فقط روی staging اعمال شد.
+> `last-known-good` تولید = `v6cfbfbf-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -159,6 +160,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۴ دسامبر ۲۰۲۶، ۰۳:۴۵ — hardening فاز ۱ روی staging.**
+  - کد `4c63eae` (main)؛ CI `dotnet test -c Release` با ۶۵۳ تست سبز و سپس deploy خودکار روی staging.
+  - مهاجرت `20261213210020_Phase1Hardening` در استارتاپ اعمال شد (ستون‌ها، جدول‌های FAQ/Audit، sequenceها و ایندکس GIN).
+  - `/health/ready` سبز؛ `GET /api/v1/locations/provinces` و `GET /api/v1/faq` پاسخ ۲۰۰ دادند؛ صفر خطای migration در ژورنال.
+  - **بکاپ پیش از مهاجرت گرفته نشد** (نقص فرایند)؛ بکاپ پس از استقرار:
+    `/srv/digibit/backups/db/staging-2026-12-14-post-hardening.sql.gz` (۳۹٬۰۵۷B، `gzip -t` سالم).
+  - rollback: `deploy-staging.sh v6cfbfbf-20261213` (نسخه قبلی سالم)؛ مهاجرت‌ها افزودنی‌اند و با rollback کد می‌مانند.
 - **۱۳ دسامبر ۲۰۲۶، ۲۲:۴۰–۲۲:۵۰ — انتشار U-11 روی staging و تولید: تصویر WebP، ابعاد و alt.**
   - کد `6cfbfbf` (api) و `e3068b4` (پنل)؛ آرتیفکت‌ها یک‌بار از `main` ساخته و همان بایت‌ها به هر دو محیط رفت
     (sha256 سرور `8a41b447…` و `50ff1e9a…`, برابر لوکال). بیلد دوباره نشد.
