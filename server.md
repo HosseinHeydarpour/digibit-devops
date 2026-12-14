@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `348301f-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `294abf7-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `13e115b-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۷:۰۵ — خطای ساخت ادمین زیر همان فیلد نوشته می‌شود.**
+  - ساخت ادمین پیام مبهم «ایمیل یا رمز نامعتبر است» برمی‌گرداند و فرم فقط همان را نشان
+    می‌داد. API حالا نام، قالب ایمیل، ایمیل تکراری و هر قاعدهٔ رمز را جدا بررسی می‌کند و
+    `fields` با پیام مشخص برمی‌گرداند (`294abf7`).
+  - فرم پنل همان قواعد رمز (حداقل ۱۲ کاراکتر، حرف بزرگ/کوچک، رقم و علامت، غیرهمسان با
+    ایمیل) را قبل از ارسال چک می‌کند و خطای `fields` سرور را زیر فیلد مربوطه نشان می‌دهد
+    (`54ba971`). راهنمای زیر فیلد رمز هم از «حداقل ۸ کاراکتر» به قاعدهٔ واقعی اصلاح شد.
+  - تأیید Playwright روی staging: نام خالی، ایمیل نامعتبر و رمز کوتاه زیر فیلد خودشان؛
+    ایمیل تکراری و رمز رایج از پاسخ سرور زیر همان فیلد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/348301f-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/13e115b-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۶:۳۰ — عکس واریانت در صفحه محصول و بج‌های زنده.**
   - endpoint عمومی محصول همهٔ تصاویر را در گالری برمی‌گرداند و `imageUrl` واریانت را
