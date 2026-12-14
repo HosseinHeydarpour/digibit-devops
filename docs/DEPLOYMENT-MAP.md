@@ -14,8 +14,8 @@
 | `digibit-web@blue` | اسلات وب A | systemd (کاربر `digibit`) | `127.0.0.1:8080` | `digibitshop.ir` وقتی فعال است |
 | `digibit-web@green` | اسلات وب B | systemd | `127.0.0.1:8082` | همان |
 | `digibit-worker` | فقط workerها (outbox، انقضای سفارش، آشتی پرداخت) | systemd | `127.0.0.1:8083` | — |
-| `digibit-api-staging` | نسخه تمرینی | systemd | `127.0.0.1:8081` | `staging.digibitshop.ir` + Basic Auth |
-| پنل استیجینگ | همان بیلد پنل، داده جدا | nginx استاتیک | — | `admin-staging.digibitshop.ir` + Basic Auth |
+| `digibit-api-staging` | نسخه تمرینی | systemd | `127.0.0.1:8081` | `staging.digibitshop.ir` |
+| پنل استیجینگ | همان بیلد پنل، داده جدا | nginx استاتیک | — | `admin-staging.digibitshop.ir` |
 | Redis 7 | کش و rate limit مشترک | systemd | `127.0.0.1:6379` | — |
 | PostgreSQL 18.7 | دیتابیس `digibit` و `digibit_staging` | systemd | `127.0.0.1:5432` | — |
 | nginx | TLS + روتر + استاتیک پنل | systemd | `80`, `443` | همه |
@@ -59,10 +59,8 @@
 | `digibitshop.ir` | همین سرور | HTTPS |
 | `www.digibitshop.ir` | CNAME → دامنه اصلی | در حال انتشار کش DNS |
 | `admin.digibitshop.ir` | CNAME → دامنه اصلی | HTTPS |
-| `staging.digibitshop.ir` | A → همین سرور | HTTPS + Basic Auth |
-| `admin-staging.digibitshop.ir` | A → همین سرور | HTTPS + Basic Auth (`digibit` از `access.env`) |
-
-Basic Auth استیجینگ: `digibit` و رمز در `access.env` (`STAGING_BASIC_PASSWORD`).
+| `staging.digibitshop.ir` | A → همین سرور | HTTPS (عمومی، بدون Basic Auth) |
+| `admin-staging.digibitshop.ir` | A → همین سرور | HTTPS (عمومی، بدون Basic Auth) |
 
 ---
 
@@ -114,7 +112,7 @@ UFW: `22, 80, 443`. بقیه بسته.
 | `digibit` | کاربر سرویس؛ سرویس‌ها با همین اجرا می‌شوند |
 | `deploy` | فقط برای CI؛ sudo محدود به سه اسکریپت deploy |
 | `root` | ادمین؛ کلید SSH |
-| nginx | `www-data` برای Basic Auth |
+| nginx | `www-data` برای فایل‌های استاتیک و TLS |
 | netdata | کاربر `netdata` |
 
 کلید CI: `keys/deploy_ed25519` (خصوصی، gitignored) · عمومی در `authorized_keys` کاربر `deploy`.
@@ -202,7 +200,7 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 ## 10) Staging
 
 - API: `https://staging.digibitshop.ir`، پنل: `https://admin-staging.digibitshop.ir`؛
-  هر دو پشت Basic Auth (`digibit` و رمز `access.env`).
+  هر دو عمومی و بدون Basic Auth هستند و دسترسی با ورود خود اپ کنترل می‌شود.
 - دیتابیس `digibit_staging`، رسانه و لاگ جدا؛ ۶۷ محصول نمونه داخلش هست.
 - ادمین staging: `digibitshop.ir@gmail.com` با رمز `STAGING_ADMIN_PASSWORD` در `access.env`.
 - `Auth__ExposeOtp=true` تا تست ورود بدون پیامک ممکن باشد.

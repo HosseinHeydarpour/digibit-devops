@@ -50,7 +50,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `digibit-web@green` | فعال | اسلات ۸۰۸۲ · آماده rollback |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
-| پنل staging | فعال | `admin-staging.digibitshop.ir` + Basic Auth |
+| پنل staging | فعال | `admin-staging.digibitshop.ir` (عمومی، بدون Basic Auth) |
 | `redis-server` | فعال | `127.0.0.1:6379` · کش و rate limit مشترک |
 | `postgresql` | فعال | `digibit` و `digibit_staging` |
 | `nginx` | فعال | `digibitshop.ir`, `admin`, `staging`, `admin-staging` |
@@ -89,7 +89,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | حساب seed | `admin@digibit.local` غیرفعال شد (بازگشت اضطراری: PATCH status با حساب جدید) |
 
 ادمین staging (دیتابیس جدا): `digibitshop.ir@gmail.com` با رمز
-`STAGING_ADMIN_PASSWORD` در `access.env`؛ پشت Basic Auth سایت staging. ورود پنل با
+`STAGING_ADMIN_PASSWORD` در `access.env`؛ سایت‌های staging از ۱۴ دسامبر ۲۰۲۶
+عمومی‌اند و Basic Auth ندارند. ورود پنل با
 **ایمیل** و `POST /api/v1/auth/admin/login` است و کار می‌کند. ورود OTP با این حساب
 کار نمی‌کند چون شماره‌اش در دیتابیس staging نامعتبر است (`+98912893141885`، ۱۵ رقم)؛
 بدهی `OPS-` در برد فنی باز است.
@@ -162,6 +163,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۰:۴۷ — حذف کامل Basic Auth از staging (استورفرانت و پنل).**
+  - هر دو vhost استیجینگ (`staging.digibitshop.ir` و `admin-staging.digibitshop.ir`)
+    از `auth_basic` و فایل `htpasswd` جدا شدند؛ `map` مربوط به Bearer در کانفیگ پنل هم
+    حذف شد. کانفیگ‌ها در `DevOps/nginx/` به‌روز و
+    `scripts/remove-staging-basic-auth.sh` اضافه شد.
+  - `digibit-staging.htpasswd` و `/root/digibit-staging-basic.txt` پاک شدند و کلیدهای
+    `STAGING_BASIC_USER` / `STAGING_BASIC_PASSWORD` از `access.env` حذف شد.
+  - بکاپ کانفیگ‌های قبلی: `/root/nginx-backup-remove-basic-20261214204717/`.
+  - تأیید بدون هیچ اعتبار Basic: `staging.digibitshop.ir` → ۲۰۰،
+    `admin-staging.digibitshop.ir` → ۲۰۰، `/health/live` → ۲۰۰، ورود ادمین → ۲۰۰ و
+    `/api/v1/admin/users` با Bearer → ۲۰۰؛ `auth_basic` در کانفیگ‌های فعال صفر.
+  - rollback: کپی کانفیگ‌های بکاپ به `/etc/nginx/sites-available/`، ساخت دوبارهٔ
+    `htpasswd` با یک رمز تازه، `nginx -t && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۷:۰۵ — خطای ساخت ادمین زیر همان فیلد نوشته می‌شود.**
   - ساخت ادمین پیام مبهم «ایمیل یا رمز نامعتبر است» برمی‌گرداند و فرم فقط همان را نشان

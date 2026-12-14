@@ -1,32 +1,15 @@
 #!/usr/bin/env bash
-# nginx vhost for staging.digibitshop.ir with HTTP Basic auth.
-# The credentials land in /root/digibit-staging-basic.txt (0600) for the operator.
+# nginx vhost for staging.digibitshop.ir. No HTTP Basic auth: staging is public and
+# protected by the app's own login, rate limits and noindex headers.
+# Certbot adds the TLS listener to this file after the first provisioning.
 set -euo pipefail
 
-CRED=/root/digibit-staging-basic.txt
-HTPASSWD=/etc/nginx/digibit-staging.htpasswd
-
-if [ ! -f "$HTPASSWD" ]; then
-  PASS=$(openssl rand -base64 18 | tr -d '/+=' | cut -c1-16)
-  printf 'digibit:%s\n' "$(openssl passwd -apr1 "$PASS")" > "$HTPASSWD"
-  chmod 0640 "$HTPASSWD"
-  chown root:www-data "$HTPASSWD"
-  printf 'digibit:%s\n' "$PASS" > "$CRED"
-  chmod 0600 "$CRED"
-  echo "basic auth created (credentials in $CRED)"
-else
-  echo "basic auth exists, keeping it"
-fi
-
 cat > /etc/nginx/sites-available/digibit-staging.conf <<'EOF'
-# staging.digibitshop.ir — محافظت‌شده با Basic Auth
+# staging.digibitshop.ir — عمومی، بدون Basic Auth
 server {
     listen 80;
     listen [::]:80;
     server_name staging.digibitshop.ir;
-
-    auth_basic "DigiBit staging";
-    auth_basic_user_file /etc/nginx/digibit-staging.htpasswd;
 
     client_max_body_size 20m;
 
@@ -34,7 +17,6 @@ server {
     error_log  /var/log/nginx/digibit-staging.error.log;
 
     location /.well-known/acme-challenge/ {
-        auth_basic off;
         root /var/www/html;
         default_type text/plain;
     }

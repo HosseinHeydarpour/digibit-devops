@@ -119,8 +119,6 @@ def main():
     session.headers["Accept"] = "application/json"
 
     base = args.base_url or BASE_URLS[args.env]
-    if args.env == "staging" and not base.startswith("http://127.0.0.1"):
-        session.auth = ("digibit", access["STAGING_BASIC_PASSWORD"])
 
     admin_key = "STAGING_ADMIN_PASSWORD" if args.env == "staging" else "PROD_ADMIN_PASSWORD"
 
