@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `v6cfbfbf-20261213` | همان |
 | staging | `f67a5d3-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `223763d-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `545aebd-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۴:۵۵–۱۴:۵۸ — اصلاح دیالوگ ارسال سفارش روی پنل staging.**
+  در `223763d` فیلد «کد رهگیری پستی» در دیالوگ وضعیت دیده نمی‌شد. علت: `statusNeedsTracking`
+  یک `computed` بود که مستقیم `FormControl.value` را می‌خواند؛ چون مقدار کنترل signal نیست،
+  computed اولین مقدار (`null`) را برای همیشه کش می‌کرد و شرط نمایش هیچ‌وقت true نمی‌شد.
+  - اصلاح: `545aebd` — آینه‌کردن `statusTarget` و `cancelReason` در signal با `toSignal` و
+    تست رگرسیون برای گذار به «ارسال شده» و گزینهٔ «سایر».
+  - استقرار: `deploy-admin-staging.sh 545aebd-20261214` ← ۲۰۰.
+  - تأیید Playwright روی `admin-staging.digibitshop.ir`: سفارش Processing باز شد، دیالوگ
+    «تغییر وضعیت» با گزینهٔ «ارسال شده» و فیلد `#order-tracking-code` **دیده می‌شود**؛
+    خطای JS صفر.
+  - rollback: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ve3068b4-20261213 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+    `223763d` برای این مسیر rollback مناسبی نیست.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۴:۵۰–۱۴:۵۳ — اصلاح JS فروشگاه روی staging.**
   استقرار `b34cd3c` یک بلوک `if` در `storefront.js` را بدون آکولاد بستن جا گذاشته بود؛ فایل با
@@ -472,9 +485,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
-- پنل staging روی `223763d-20261214` است (تسک‌های باز UI فاز ۱)؛ API staging روی
-  `f67a5d3-20261214`. هر دو از `main` و بدون مایگریشن. `b34cd3c` به‌خاطر باگ JS فقط
-  یک رکورد تاریخی است و rollback نیست.
+- پنل staging روی `545aebd-20261214` است (تسک‌های باز UI فاز ۱ + اصلاح فیلد رهگیری)؛
+  API staging روی `f67a5d3-20261214`. هر دو از `main` و بدون مایگریشن. `b34cd3c` (باگ JS)
+  و `223763d` (فیلد رهگیری مخفی) نقاط rollback نیستند.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
   «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
   و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
