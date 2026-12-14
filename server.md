@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `f67a5d3-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `c47eb6b-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `09814f6-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `7c8467d-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۲:۲۷–۱۲:۳۰ — مدل قیمت واریانت روی staging.**
+  - API `c47eb6b`: صفحهٔ محصول از **ارزان‌ترین واریانت موجود** شروع می‌کند، نه اولین
+    واریانت آرایه. اگر قیمت واریانت‌ها یکسان نباشد، «از» کنار قیمت می‌آید و با انتخاب
+    صریح واریانت، قیمت دقیق همان واریانت جای «از» را می‌گیرد.
+  - پنل `7c8467d`: «قیمت اصلی» به **«قیمت پایه»** تغییر کرد با توضیح اینکه فقط seed
+    واریانت جدید/محصول بدون واریانت است؛ قیمت فروش هر واریانت مستقل است.
+  - تأیید Playwright روی `mhsvl-sfarshy-ba-yk-varyant`: ابتدا `۱۰٬۰۰۰` با «از»؛ انتخاب
+    واریانت گران‌تر `۱۰۰٬۰۰۰` و «از» مخفی؛ JSON-LD شامل `lowPrice`؛ صفر خطای JS.
+  - docs در `7dee277` (بیلد مجدد لازم نداشت).
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/f67a5d3-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+    rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/09814f6-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۲:۱۹–۱۲:۲۱ — آپلود تصویر واریانت و قیمت گروه‌بندی‌شده روی پنل staging.**
   - `09814f6` روی پنل نشست: هر ردیف واریانت دکمهٔ «انتخاب فایل» دارد که از `/media` آپلود
@@ -494,9 +506,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
-- پنل staging روی `09814f6-20261214` است (UI فاز ۱ + آپلود واریانت و قیمت گروه‌بندی‌شده)؛
-  API staging روی `f67a5d3-20261214`. هر دو از `main` و بدون مایگریشن. `b34cd3c` (باگ JS)
-  و `223763d` (فیلد رهگیری مخفی) نقاط rollback نیستند.
+- پنل staging روی `7c8467d-20261214` است (UI فاز ۱ + آپلود واریانت و قیمت پایه)؛
+  API staging روی `c47eb6b-20261214` (شروع از ارزان‌ترین واریانت). هر دو از `main` و
+  بدون مایگریشن. `b34cd3c` (باگ JS) و `223763d` (فیلد رهگیری مخفی) نقاط rollback نیستند.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
   «Backups are not automated» دیگر درست نیست (staging زنده با `digibit-api-staging`
   و `staging.digibitshop.ir`؛ بکاپ روزانهٔ ۰۳:۳۰ با تست بازیابی ماهانه). `AGENTS.md`
