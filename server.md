@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `36d0987-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `6c8f807-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `cab1473-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -163,6 +163,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۲:۳۰ — تکمیل تیکت‌های استورفرانت و بک‌آفیس.**
+  - مودال «تیکت جدید» حالا موضوع‌های آماده (پرداخت، ارسال، پیگیری سفارش، مرجوعی، بازگشت وجه،
+    محصول و سایر) دارد؛ موضوع‌های مرتبط با سفارش، انتخاب سفارش مشتری را نشان می‌دهند. همهٔ
+    selectها در استورفرانت با NiceSelect2 رندر می‌شوند و این قانون در
+    `src/Digibit.Api/STOREFRONT-RULES.md` ثبت شد.
+  - شماره تیکت جدید عددی است و در استورفرانت و پنل به شکل `#۱۲۳۴۵` نمایش داده می‌شود.
+  - پیوست تصویر/PDF/Word تا ۵ مگابایت در ساخت تیکت و پاسخ مشتری پذیرفته می‌شود؛ API نوع فایل
+    را بررسی می‌کند و بک‌آفیس پیوست‌ها را با نام، پیش‌نمایش تصویر یا آیکون سند نشان می‌دهد.
+  - صفحهٔ جزئیات تیکت استورفرانت و بک‌آفیس با نوار اطلاعات تیکت، حباب‌های گفت‌وگو و Composer
+    شبیه طراحی آرینو بازسازی شد (`1d8cff6`، `e2493aa`، `6c8f807`، `cab1473`).
+  - تأیید Playwright: NiceSelect در مودال و صفحهٔ سفارشات؛ نمایش/مخفی‌شدن فیلد سفارش و
+    موضوع دلخواه؛ ساخت تیکت با ۳ پیوست، پاسخ با پیوست، پیوست‌های قابل بازکردن در بک‌آفیس و
+    نمایش شمارهٔ کوتاه. کاربر و داده‌های تستی بعد از بررسی حذف شدند.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/03d7a36-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/e2493aa-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۲:۳۰ — بازطراحی صفحهٔ تیکت‌های استورفرانت شبیه قالب آرینو.**
   - پوستهٔ پروفایل (`_ProfileLayout`) به داشبورد آرینو تغییر کرد: سایدبار راست با منوی
