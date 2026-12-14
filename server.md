@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `6c8f807-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `3bbf47f-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `cab1473-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `6f81d84-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -163,6 +163,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۰:۴۵ — اصلاح پیوست‌های تیکت و Composer.**
+  - `TicketAttachments` ستون `MessageId` گرفت تا پیوست هر پاسخ زیر همان حباب بماند،
+    نه پیام اول. مهاجرت `20261214202746_AddTicketAttachmentMessage` اضافه شد؛ روی staging
+    ستون و ردیف `__EFMigrationsHistory` دستی ثبت شدند چون اولین استقرار با «pending
+    migration» متوقف شده بود. برای production باید مهاجرت در جریان deploy اجرا شود.
+  - Composer استورفرانت: چیپ‌های نوع‌دار (تصویر/PDF/Word)، حذف فایل، پیش‌نمایش با کلیک،
+    و ردیف هم‌تراز برای پیام/پیوست/ارسال (`04eb5b2`، `0592888`، `3bbf47f`).
+  - بک‌آفیس: پیوست‌ها با آیکون نوع فایل، نام و حجم نمایش داده می‌شوند و زیر همان پیام
+    می‌مانند (`6f81d84`). برچسب سایدبار استورفرانت از «کیف پول» به «تراکنش‌ها» تغییر کرد.
+  - تأیید Playwright: مرکز عمودی attach/textarea/send یکی است؛ افزودن ۳ فایل، حذف
+    یکی، باز شدن پیش‌نمایش، و قرارگرفتن پیوست پاسخ زیر همان پیام (نه پیام اول).
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/657d84c-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/cab1473-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۲:۳۰ — تکمیل تیکت‌های استورفرانت و بک‌آفیس.**
   - مودال «تیکت جدید» حالا موضوع‌های آماده (پرداخت، ارسال، پیگیری سفارش، مرجوعی، بازگشت وجه،
