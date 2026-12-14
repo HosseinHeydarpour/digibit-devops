@@ -160,6 +160,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۱۴ دسامبر ۲۰۲۶، ۱۰:۵۰–۱۱:۰۰: ورود پنل staging در حلقهٔ Basic Auth گیر کرده بود.**
+  پنل روی هر فراخوانی API هدر `Authorization: Bearer …` می‌گذارد و همان هدر جای هدر Basic
+  مرورگر را می‌گیرد. nginx برای `location /api/` هم Basic اجباری داشت، پس هر درخواست
+  Bearer را ۴۰۱ با `WWW-Authenticate: Basic` جواب می‌داد، مرورگر پنجرهٔ Basic را دوباره
+  باز می‌کرد و بعد از ورود، `/auth/me` باز هم ۴۰۱ می‌گرفت: حلقهٔ بی‌پایان. لاگ:
+  `POST /api/v1/auth/admin/login` ۲۰۰ و بلافاصله چند `GET /api/v1/auth/me` ۴۰۱.
+  - اصلاح در `nginx/digibit-admin-staging.conf`: یک `map` روی `$http_authorization` که
+    فقط برای درخواست‌های `Bearer` مقدار `off` می‌دهد و فقط در `location /api/` اعمال
+    می‌شود. اعتبار توکن را خود API می‌سنجد. فایل‌های استاتیک پنل و `/media/` هنوز Basic
+    می‌خواهند. رشتهٔ خالی کافی نیست چون nginx 1.24 فقط مقدار `off` را در زمان اجرا
+    به‌عنوان خاموش می‌فهمد.
+  - بکاپ: `/root/nginx-backup-digibit-admin-staging-20261214-105700.conf`؛ `nginx -t`
+    سالم و `systemctl reload nginx`.
+  - تأیید بیرونی: پنل بدون اعتبار ۴۰۱، پنل با Bearer تنها ۴۰۱، `/media/` بدون اعتبار
+    ۴۰۱، ورود با Basic ۲۰۰، و `GET /api/v1/auth/me` فقط با توکن Bearer ۲۰۰.
+  - rollback: کپی همان بکاپ روی فایل و `systemctl reload nginx`.
 - **۱۴ دسامبر ۲۰۲۶، ۰۳:۴۵ — hardening فاز ۱ روی staging.**
   - کد `4c63eae` (main)؛ CI `dotnet test -c Release` با ۶۵۳ تست سبز و سپس deploy خودکار روی staging.
   - مهاجرت `20261213210020_Phase1Hardening` در استارتاپ اعمال شد (ستون‌ها، جدول‌های FAQ/Audit، sequenceها و ایندکس GIN).
