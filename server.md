@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `v6cfbfbf-20261213` | همان |
 | staging | `c47eb6b-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `7c8467d-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `fd82ec7-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۲:۴۰–۱۲:۴۴ — اصلاح ورودی قیمت پنل روی staging.**
+  - PrimeNG InputNumber در این نسخه اولین «۱» را در فیلد خالی RTL می‌خورد (`123` → `۲۳`،
+    `10` → `1`). فیلدهای قیمت پایه، قیمت واریانت و تخفیف به یک accessor کوچک
+    `appPriceInput` منتقل شدند: رقم فارسی/عربی/لاتین پذیرفته می‌شود، مدل عدد می‌ماند و
+    نمایش با جداکننده فقط روی blur انجام می‌شود. زیر هر فیلد هم مبلغ به تومان نوشته می‌شود.
+  - استقرار: `46fbeac` و سپس `fd82ec7` (رفع صفر ابتدایی) روی پنل staging.
+  - تأیید Playwright: تایپ `1` → `1`، `10` → `10`، `10000` → `10000` و بعد blur
+    `۱۰٬۰۰۰` با hint «۱۰٬۰۰۰ تومان»؛ ورودی فارسی `۲۵۰۰۰۰۰` → `۲٬۵۰۰٬۰۰۰`؛
+    قیمت واریانت `۱` با hint «۱ تومان».
+  - docs در `495d5e8` (بدون بیلد مجدد).
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/7c8467d-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۲:۲۷–۱۲:۳۰ — مدل قیمت واریانت روی staging.**
   - API `c47eb6b`: صفحهٔ محصول از **ارزان‌ترین واریانت موجود** شروع می‌کند، نه اولین
@@ -506,7 +518,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 - ورود OTP روی staging با حساب ادمین کار نمی‌کند: `Phone` آن `+98912893141885` است
   (۱۵ رقم) و `otp/send` می‌گوید «شماره موبایل معتبر نیست». ورود پنل با ایمیل سالم است؛
   اصلاح شماره در برد بدهی فنی است.
-- پنل staging روی `7c8467d-20261214` است (UI فاز ۱ + آپلود واریانت و قیمت پایه)؛
+- پنل staging روی `fd82ec7-20261214` است (UI فاز ۱ + ورودی قیمت اصلاح‌شده)؛
   API staging روی `c47eb6b-20261214` (شروع از ارزان‌ترین واریانت). هر دو از `main` و
   بدون مایگریشن. `b34cd3c` (باگ JS) و `223763d` (فیلد رهگیری مخفی) نقاط rollback نیستند.
 - بخش `## Current gaps` در `DevOps/AGENTS.md` کهنه است: «No staging server» و
