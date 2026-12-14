@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `0300d58-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `93e48c4-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -184,7 +184,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - تأیید Playwright در عرض‌های ۱۲۸۰، ۱۳۶۶، ۱۴۴۰، 1920، ۱۱۵۲، ۹۶۰ و ۳۹۰ و
     `deviceScaleFactor` ۱٫۲۵ و ۱٫۵: ارتفاع هدر، `docHeight` و موقعیت سندِ `main` در
     اسکرول پایین/بالا ثابت؛ منوی مگا هنوز باز می‌شود؛ اسکرین‌شات‌ها بررسی شد.
-  - rollback API: `ln -sfn /srv/digibit/staging/releases/de4dcb6-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - ادامه در `93e48c4`: نوار منو داخل `.container` بود و در عرض‌های بزرگ‌تر از ۱۵۳۶px
+    پس‌زمینهٔ صفحه از دو طرفش دیده می‌شد؛ منو حالا یک نوار تمام‌عرض با `.container`
+    داخلی است. تست دوباره در ۱۹۲۰ و ۱۴۴۰: نوار تمام‌عرض، بدون پرش، منوی مگا سالم.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/0300d58-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۱:۰۰ — تولتیپ کارت، دایره‌های رنگ و قلب علاقه‌مندی.**
   - تولتیپ قلب و چشم کارت محصول با `z-30` روی تصویر بزرگ‌شده و ستون آیکون‌ها با `z-20`
