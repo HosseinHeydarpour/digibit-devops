@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `e28ce9a-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `d241424-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `29b8884-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -169,12 +169,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
     حالا تصویر واریانت با `VariantId` ذخیره می‌شود، از گالری بیرون می‌ماند و با انتخاب
     واریانت جای عکس اصلی را می‌گیرد (`25a3be0`، `e28ce9a`).
   - `/profile/tickets` هر ۵ ثانیه بج خوانده‌نشده را تازه می‌کند و لینک «تیکت پشتیبانی»
-    به منوی کاربر وارد شد (`761a621`).
+    از این نسخه برای همه (حتی بدون ورود) در هدر و منوی موبایل دیده می‌شود (`761a621`،
+    `d241424`). یک poller مشترک در `_Layout` بج را در همهٔ صفحات استورفرانت می‌کشد.
   - پنل: بج «پیام‌های تماس» به سایدبار اضافه شد و هر دو بج (تیکت و تماس) هر ۱۰ ثانیه
     poll می‌شوند (`29b8884`).
   - تأیید Playwright: آپلود عکس واریانت در پنل و ذخیره؛ گالری فقط عکس اصلی را دارد و
     انتخاب واریانت عکس را عوض می‌کند. بج تماس با شمارندهٔ واقعی ۱ و بج تیکت با مقدار
     تستی ۳ رندر شد.
+  - بررسی HTML عمومی staging: صفحه اصلی بدون ورود دو لینک `/profile/tickets` دارد و
+    برچسب «تیکت پشتیبانی» دیده می‌شود؛ بج فقط برای کاربر واردشده رندر می‌شود.
   - rollback API: `ln -sfn /srv/digibit/staging/releases/c47eb6b-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
   - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/fd82ec7-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
