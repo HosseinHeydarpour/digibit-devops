@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `v6cfbfbf-20261213` | همان |
 | staging | `3bbf47f-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `884f72d-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -163,6 +163,21 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۱:۰۰ — هم‌ردیفی چیپ‌ها و حذف اسکرول اضافهٔ پوسته.**
+  - پنل staging به `055c623-20261215` رفت (`1011c68` + `055c623`)؛ API دست‌نخورده روی
+    `3bbf47f-20261214` است.
+  - چیپ‌های پیوست در Composer بک‌آفیس به همان ردیف کادر پیام منتقل شدند (کنار دکمهٔ پیوست)؛
+    خطای فایل زیر همان ردیف می‌آید. ارتفاع Composer با ۳ چیپ هم `129px` ماند و مرکز افقی
+    attach/chips/textarea/send روی `536px` است.
+  - `styles.scss` برای صفحه‌های دارای `app-main-layout` روی `html` و `body` در `@media screen`
+    `overflow: hidden` و `height: 100%` گذاشت تا overlayهای PrimeNG که به `<body>` اضافه
+    می‌شوند سند را بلندتر از پنجره و اسکرول‌بار سوم نسازند. تأیید Playwright: با یک المان
+    آزمایشی `height: 400px` بیرون پوسته و چرخ ماوس، `window.scrollY` صفر ماند و فقط `main`
+    اسکرول شد؛ منوی وضعیت هم داخل viewport باز شد.
+  - تست موبایل ۳۷۵px بدون overflow افقی؛ تست‌های تیکت، lint، build و Storybook سبز.
+  - کاربر/تیکت تستی بعد از تست حذف شد؛ فایل `/media` جدیدی ساخته نشد.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/884f72d-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۰:۴۰ — پیوست فایل در Composer بک‌آفیس.**
   - پنل staging به `884f72d-20261215` رفت؛ API بدون تغییر روی `3bbf47f-20261214` است چون
