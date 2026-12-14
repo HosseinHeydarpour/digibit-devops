@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `c47eb6b-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `e28ce9a-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `fd82ec7-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `29b8884-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -162,6 +162,21 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۱۶:۳۰ — عکس واریانت در صفحه محصول و بج‌های زنده.**
+  - endpoint عمومی محصول همهٔ تصاویر را در گالری برمی‌گرداند و `imageUrl` واریانت را
+    نداشت؛ برای همین عکس واریانت نه در گالری درست بود نه با انتخاب واریانت عوض می‌شد.
+    حالا تصویر واریانت با `VariantId` ذخیره می‌شود، از گالری بیرون می‌ماند و با انتخاب
+    واریانت جای عکس اصلی را می‌گیرد (`25a3be0`، `e28ce9a`).
+  - `/profile/tickets` هر ۵ ثانیه بج خوانده‌نشده را تازه می‌کند و لینک «تیکت پشتیبانی»
+    به منوی کاربر وارد شد (`761a621`).
+  - پنل: بج «پیام‌های تماس» به سایدبار اضافه شد و هر دو بج (تیکت و تماس) هر ۱۰ ثانیه
+    poll می‌شوند (`29b8884`).
+  - تأیید Playwright: آپلود عکس واریانت در پنل و ذخیره؛ گالری فقط عکس اصلی را دارد و
+    انتخاب واریانت عکس را عوض می‌کند. بج تماس با شمارندهٔ واقعی ۱ و بج تیکت با مقدار
+    تستی ۳ رندر شد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/c47eb6b-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/fd82ec7-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۱۲:۴۰–۱۲:۴۴ — اصلاح ورودی قیمت پنل روی staging.**
   - PrimeNG InputNumber در این نسخه اولین «۱» را در فیلد خالی RTL می‌خورد (`123` → `۲۳`،
