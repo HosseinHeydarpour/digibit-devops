@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `93e48c4-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `4691012-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,11 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۲:۰۰ — حذف لینک «فروش ویژه» از منوی هدر.**
+  - لینک تبلیغاتی «فروش ویژه» از نوار منوی استورفرانت حذف شد و ستون لینک‌ها تمام‌عرض
+    شد (`4691012`). بررسی HTML staging: صفر مورد «فروش ویژه»؛ پرش اسکرول هدر برنگشت.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/93e48c4-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۱:۴۰ — هزینه ارسال در باکس خلاصهٔ پرداخت.**
   - باکس کنار انتخاب روش ارسال فقط قیمت کالا، تخفیف و مجموع را داشت ولی مجموع با JS
