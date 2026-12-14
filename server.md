@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `294abf7-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `de4dcb6-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `54ba971-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,21 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۴ دسامبر ۲۰۲۶، ۲۱:۰۰ — تولتیپ کارت، دایره‌های رنگ و قلب علاقه‌مندی.**
+  - تولتیپ قلب و چشم کارت محصول با `z-30` روی تصویر بزرگ‌شده و ستون آیکون‌ها با `z-20`
+    قرار گرفت؛ قبلاً تصویر scale‌شده آن را می‌پوشاند.
+  - دایره‌های رنگ کاروسل حالا فقط وقتی واریانت رنگ دارد نمایش داده می‌شوند و رنگ واقعی
+    واریانت‌ها را نشان می‌دهند (حداکثر سه رنگ). `GET /api/v1/products` فیلد `colors` را
+    از واریانت‌ها برمی‌گرداند (`de4dcb6`).
+  - قلب علاقه‌مندی قبلاً مستقیم `/api/v1/wishlist/...` را صدا می‌زد و چون API کوکی
+    استورفرانت را نمی‌شناسد ۴۰۱ می‌گرفت و وضعیت ذخیره نمی‌ماند. حالا دو handler صفحه
+    (`WishlistIds` و `WishlistToggle`) با توکن `StorefrontApiClient` کار می‌کنند و قلب
+    ذخیره‌شده روی همهٔ کارت‌های همان محصول قرمز می‌ماند.
+  - تأیید Playwright روی staging: تولتیپ visible و topmost با `z-index: 30`؛ کارت محصول
+    تستی دو دایره (سبز/قرمز) و کارت بدون رنگ صفر دایره؛ `WishlistIds` برای مهمان
+    `signedIn:false`؛ توکن antiforgery در فرم کارت هست.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/294abf7-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۴ دسامبر ۲۰۲۶، ۲۰:۴۷ — حذف کامل Basic Auth از staging (استورفرانت و پنل).**
   - هر دو vhost استیجینگ (`staging.digibitshop.ir` و `admin-staging.digibitshop.ir`)
