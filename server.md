@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `v6cfbfbf-20261213` | همان |
 | staging | `3bbf47f-20261214` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `6f81d84-20261214` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `884f72d-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
 > **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
@@ -163,6 +163,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۰:۴۰ — پیوست فایل در Composer بک‌آفیس.**
+  - پنل staging به `884f72d-20261215` رفت؛ API بدون تغییر روی `3bbf47f-20261214` است چون
+    endpoint پیوست و `messageId` از قبل برای مدیر هم کار می‌کرد.
+  - Composer تیکت در بک‌آفیس دکمهٔ پیوست، چیپ نوع‌دار (پیش‌نمایش تصویر یا بج PDF/DOC)،
+    پیش‌نمایش در تب جدید، حذف تک‌تک فایل‌ها و ردیف هم‌تراز دارد. پاسخ اول ثبت می‌شود و بعد
+    هر فایل با `messageId` همان پیام آپلود می‌شود.
+  - تأیید Playwright روی staging: مرکز عمودی attach/textarea/send یکی است (`536px` بدون چیپ
+    و `596px` با سه چیپ)؛ افزودن ۳ فایل، باز شدن پیش‌نمایش، حذف یکی، ارسال پاسخ با ۲ پیوست
+    و نمایش آن‌ها زیر حباب کارشناس؛ موبایل ۳۷۵px بدون overflow افقی.
+  - کاربر/تیکت تستی، ردیف‌های دیتابیس و فایل‌های `/media` همان تیکت بعد از تست پاک شدند.
+  - rollback پنل: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6f81d84-20261214 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۰:۴۵ — اصلاح پیوست‌های تیکت و Composer.**
   - `TicketAttachments` ستون `MessageId` گرفت تا پیوست هر پاسخ زیر همان حباب بماند،
