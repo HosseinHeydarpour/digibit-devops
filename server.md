@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۴۲):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۰۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `1b607aa-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `426453d-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `fd94002-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -178,8 +178,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - آرتیفکت `1f87305`: `dotnet publish -c Release -r linux-x64 --self-contained false`،
     حجم ۳۴٬۰۶۶٬۶۸۳ بایت، sha256 `865637c0…`؛ `deploy-staging.sh 1f87305-20261215` ← healthy.
     آرتیفکت `426453d`: حجم ۳۴٬۰۶۶٬۸۰۹ بایت؛ `deploy-staging.sh 426453d-20261215` ← healthy.
-    در همان دقایق انتشار هم‌زمان BE-026 (`d528169`) staging را جلو برد؛ symlink فعلی
-    `/srv/digibit/staging/releases/d528169-20261215` است و U-12 روی staging فعال نیست.
+    در همان دقایق انتشار هم‌زمان دیگری staging را جابه‌جا کرد؛ در پایان با تأیید ۲۰:۰۶،
+    symlink روی `/srv/digibit/staging/releases/426453d-20261215` است و U-12 روی staging فعال است
+    (سلامت `ready` و صفحات نمونهٔ محصول، دسته، بلاگ و مقاله ۲۰۰).
   - Rich Results Test گوگل روی HTML واقعی همان بیلد (حالت Code، چون robots استیجینگ
     کراول را می‌بندد): سه محصول، یک مقاله، یک دسته با ItemList (Carousels) و صفحهٔ بلاگ
     همه **valid**؛ breadcrumb هر صفحه valid؛ فقط هشدارهای اختیاری (review/aggregateRating)
