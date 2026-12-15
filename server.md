@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۰۶):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۱۲):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `426453d-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `08af6a5-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `fd94002-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `260ce9d-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -163,6 +163,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۰:۰۶–۲۰:۱۲ — انتشار staging: حذف گزینهٔ «بدون کارشناس» و اجبار کارشناس تیکت به ادمین فعلی.**
+  - کد `main`: backend `08af6a5` (روی `31256ef` و U-12 `426453d` سوار است) و پنل `260ce9d`.
+  - تست‌های هدفمند تیکت backend (۵ تست) و frontend (۲۳ تست) سبز؛ `npm run build` و `build-storybook` سبز؛ e2e کامل اخیر روی `31256ef` ۳۱/۳۱ سبز بود و این تغییر فقط گزینهٔ assignee و رد null را عوض می‌کند.
+  - آرتیفکت API از worktree تمیز روی `08af6a5`: publish بدون `jwt-keys.json`، حجم ۳۴٬۰۷۰٬۷۸۰ بایت، sha256 `54ca8778…`؛ `deploy-staging.sh 08af6a5-20261215` ← healthy. U-12 staging (`426453d`) هم داخل این نسخه حفظ شده است. rollback staging: `ln -sfn /srv/digibit/staging/releases/426453d-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - آرتیفکت پنل از worktree تمیز روی `260ce9d`: حجم ۱٬۴۷۷٬۱۰۹ بایت، sha256 `a7c633d8…`؛ `deploy-admin-staging.sh 260ce9d-20261215` ← `nginx -t` سالم، پاسخ ۲۰۰. sha256 فایل‌های `index.html` (`6650f808…`) و `main-DEPKYBHD.js` (`66419877…`) با بیلد لوکال یکی است. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/fd94002-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - اسموک Playwright staging: لیست کارشناس فقط `["مدیر استیجینگ (من)"]` است؛ نه «بدون کارشناس» و نه «رامین عودت» وجود ندارد. تلاش عمدی برای تخصیص به رامین و خالی‌کردن کارشناس هر دو با ۴۰۰ و پیام «تیکت را فقط می‌توان به ادمین فعلی سپرد.» رد شدند. متن بالای کادر پاسخ «پاسخ شما با نام «مدیر استیجینگ» به عنوان ادمین ثبت می‌شود.» است. production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۹:۳۵–۱۹:۴۲ — انتشار staging برای محدودکردن کارشناس مسئول به ادمین فعلی در تیکت‌ها.**
   - تست e2e کامل روی `31256ef` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**. تست‌های هدفمند تیکت backend (۵ تست) و frontend (۲۳ تست) سبز، `npm run build` و `build-storybook` سبز.
