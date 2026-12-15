@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۱:۲۰):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۲:۴۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `d12f500-20261215` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `fcb557a-20261215` | همان |
-| worker | `d12f500-20261215` | همان |
-| staging | `d12f500-20261215` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `8084d92-20261215` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `293ccd2-20261215` | همان |
+| worker | `8084d92-20261215` | همان |
+| staging | `8084d92-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `bea4290-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -161,6 +161,23 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۲:۳۵–۱۲:۴۰ — انتشار staging برای U-09: برچسب «سئو ناقص» و راهنمای فیلدهای سئو.**
+  - API staging از worktree تمیز روی `8084d92` (main، شامل `bf88e42` برگرداندن `seoTitle`/`seoDescription`
+    در فهرست مقالات ادمین) ساخته شد: `dotnet publish src/Digibit.Api/Digibit.Api.csproj -c Release
+    -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، آرتیفکت ۳۴٬۰۵۸٬۳۲۵ بایت با sha256
+    `d395d1a2…`؛ آپلود به `/tmp/digibit-staging-8084d92-20261215.tar.gz` و
+    `deploy-staging.sh 8084d92-20261215` ← healthy. rollback:
+    `ln -sfn /srv/digibit/staging/releases/293ccd2-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - پنل staging از worktree تمیز روی `bea4290` (main) ساخته شد (`npm ci && npm run build`)؛ آرتیفکت
+    ۱٬۴۷۸٬۴۵۱ بایت در `/tmp/digibit-admin-staging-bea4290-20261215.tar.gz` و
+    `deploy-admin-staging.sh bea4290-20261215` ← nginx سالم، پاسخ ۲۰۰. rollback:
+    `ln -sfn /srv/digibit/staging/www/backoffice/releases/055c623-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - بکاپ پیش از انتشار staging: `/srv/digibit/backups/db/staging-20261215-pre-u09.sql.gz`
+    (۸۰٬۴۸۴ بایت، `gzip -t` سالم). بدون مایگریشن.
+  - اسموک: `/health/ready` = ready؛ پاسخ `/openapi/v1.json` شامل متن `seoTitle/seoDescription`
+    (۳ مورد)؛ باندل پنل staging شامل `data-blog-seo-health` و `confirm-dialog-message-danger`؛
+    journalctl خطای err در چند دقیقهٔ اول نداشت. production در این انتشار دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۰:۲۳–۱۱:۲۰ — اتصال درگاه زرین‌پال و ارتقای staging به production.**
   - در پنل زرین‌پال (پروفایل Hosseinheydarpour1) درگاه «دیجی‌بیت مارکت» با دامنهٔ
