@@ -57,7 +57,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۸:۱۴):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۸:۲۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، آماده rollback) | `8084d92-20261215` | همان |
 | worker | `7ffd3cb-20261215` | همان |
 | staging | `7ffd3cb-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `ec5da0e-20261215` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `1f27531-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
@@ -161,6 +161,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۸:۲۶–۱۸:۲۹ — انتشار پنل production برای H08 و C10 با همان آرتیفکت staging.**
+  - همان آرتیفکت ساخته‌شده روی `1f27531` (بدون بیلد مجدد، حجم ۱٬۴۷۶٬۹۹۷ بایت، sha256
+    `bc2aebc0…`) در `/tmp/digibit-admin-1f27531-20261215.tar.gz` آپلود شد و
+    `deploy-admin.sh 1f27531-20261215` اجرا شد ← `nginx -t` سالم، «admin deployed»، پاسخ ۲۰۰.
+  - تأیید: symlink فعلی `/srv/digibit/www/releases/backoffice/1f27531-20261215` است؛
+    sha256 فایل‌های `index.html` (`55f0c322…`) و `chunk-ZIOUNH5M.js` (`bc5d126b…`) با بیلد
+    staging و لوکال یکسان است. اسموک مرورگر واقعی روی `admin.digibitshop.ir`: ورود ادمین،
+    رفتن به سفارش‌ها و دانلود خروجی با نام `orders-2026-12-15.csv`، BOM و هدر فارسی،
+    ۱۴ ردیف برابر با `total` API، صفر خطای کنسول و صفر درخواست ناموفق.
+  - فقط فایل‌های استاتیک عوض شدند؛ بدون مایگریشن و بدون تغییر API، بکاپ دیتابیس لازم نشد.
+    پنل production و staging الان هر دو `1f27531-20261215` هستند (API هر دو `7ffd3cb-20261215`).
+  - rollback: `ln -sfn /srv/digibit/www/releases/backoffice/ec5da0e-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۸:۱۰–۱۸:۱۵ — انتشار پنل staging برای H08 و C10: خروجی CSV سفارش‌های فیلترشده.**
   - کد `1f27531` (main) شامل `69849c1` (H08: خروجی CSV فقط ردیف‌های فیلترشده از همهٔ
