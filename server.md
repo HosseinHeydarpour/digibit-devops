@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۲۸):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۰۰:۱۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `1b30c3a-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `30e54f5-20261215` | همان |
 | worker | `1b30c3a-20261215` | همان |
-| staging | `1b30c3a-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `4fd794c-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -165,6 +165,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۰۰:۱۰–۰۰:۱۸ — U-14 روی staging: سرعت صفحهٔ اصلی، کش دارایی‌ها و حذف no-store از HTML عمومی.**
+  - کد `main`: `4fd794c` — درخواست‌های مستقل صفحهٔ اصلی (خانه، محصولات، برندها، بلاگ و کاروسل‌ها) با `Task.WhenAll` موازی شدند؛ احراز هویت `StorefrontApiClient` یک‌بار در هر درخواست انجام و کش می‌شود (و با ورود/ثبت‌نام همان درخواست باطل می‌شود) تا چند درخواست موازی روی DbContext تداخل نکنند. کش دادهٔ `/api/v1/home` (۶۰ ثانیه، نسخه‌دار با `StorefrontCache`) حفظ و با هر تغییر کاتالوگ/بنر/چیدمان خانه باطل می‌شود.
+  - هدرها: `/assets`، `/css` و `/js` با `public,max-age=31536000,immutable`؛ swiper CSS/JS نسخه‌دار شد. HTML عمومی ۲۰۰ (خانه، محصول، دسته و…) به‌جای `no-cache, no-store` آنتی‌فورجری، `public, max-age=0, must-revalidate` می‌گیرد؛ سبد خرید، ورود، پروفایل، پرداخت، صفحه‌های noindex و `?preview=1` همچنان `no-store, no-cache` دارند.
+  - تست: فول‌سوییت backend روی `4fd794c`: **۷۰۹/۷۰۹ سبز** (۲۷m۱۰s). تست‌های تازه: هدرهای کش/خصوصی و ابطال کش دادهٔ خانه پس از ساخت محصول.
+  - آرتیفکت از `4fd794c`: `dotnet publish -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، حجم ۳۴٬۰۸۵٬۲۱۱ بایت، sha256 `1de22772…`؛ `deploy-staging.sh 4fd794c-20261216` ← healthy.
+  - تأیید staging: `/` و `/product/…` با `public, max-age=0, must-revalidate` و بدون `Pragma`؛ `/cart` و `/login` با `no-store, no-cache`؛ `/css/storefront.css` و `/js/storefront.js` با `public,max-age=31536000,immutable`؛ swiper با `?v=`؛ TTFB محلی staging در ۵ اجرا ۰٫۰۶۸ تا ۰٫۱۲۴ ثانیه. production دست نخورد.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/1b30c3a-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۳:۲۴–۲۳:۲۸ — تکمیل U-13 روی production: اعمال درخت دسته‌ها، متن و FAQ شش دسته، noindex و انتقال ۶۷ محصول؛ پنل هشدارهای مخفی/noindex.**
   - API تولید قبلاً در انتشار `23:14–23:24` روی `1b30c3a-20261215` (green) رفت و مایگریشن `AddCategoryFaqAndNoIndex` اعمال شد. در این مرحله دادهٔ محتوا روی دیتابیس `digibit` اجرا شد: بکاپ `/srv/digibit/backups/db/prod-20261215-pre-u13-category.sql.gz` (۶۶٬۳۲۴ بایت، ۴۵ جدول، ۵ کاربر، بازیابی آزمایشی سالم)؛ سپس `node DevOps/scripts/apply-u13-categories.mjs prod` و SQL حاصل روی `digibit` (۶۷ محصول، ۰ محصول یتیم).
