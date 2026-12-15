@@ -57,26 +57,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۱۰):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۲۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `30e54f5-20261215` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `d528169-20261215` | همان |
-| worker | `30e54f5-20261215` | همان |
+| api (green، فعال) | `1b30c3a-20261215` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `30e54f5-20261215` | همان |
+| worker | `1b30c3a-20261215` | همان |
 | staging | `1b30c3a-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `9c7f41b-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `ba96e23-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل | `27890b0-20261215` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `27890b0-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `30e54f5-20261215`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `d528169-20261215` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/d528169-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/1f27531-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/30e54f5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/9c7f41b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage` و `20261215183305_AddCategoryFaqAndNoIndex`
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `1b30c3a-20261215`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `30e54f5-20261215` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/30e54f5-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/9c7f41b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/173f4b0-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -165,6 +165,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۳:۱۴–۲۳:۲۴ — انتشار staging و production برای تسک‌های کیفیت و ریسپانسیو (P01/P02/P10/P11/B17/G08) و هم‌نسخه‌کردن تولید با U-13 (API `1b30c3a` و پنل `27890b0`).**
+  - کد `main`: backend `1b30c3a` (U-13، مایگریشن `AddCategoryFaqAndNoIndex`) و پنل `27890b0` (پوشش تست ۷۰٪، تست‌های util و پایپ، axe روی ۲۷ مسیر و ورود، رنگ‌های AA، preload فونت، lazy-load تصاویر و ماتریس ریسپانسیو). پنل staging قبلاً روی `ba96e23` بود و API staging روی `1b30c3a`.
+  - تست پنل `27890b0`: تست واحد ۱۹۰ فایل و ۱۷۸۶ تست سبز با پوشش ۸۴٫۹۴٪ statement، ۸۰٫۲٪ branch، ۷۲٪ function و ۸۶٫۹۸٪ line؛ e2e کامل ۶۰/۶۰ سبز؛ lint و build production سبز. تست backend `1b30c3a` از قبل ۷۰۷/۷۰۷ سبز ثبت شده بود.
+  - بکاپ‌های پیش از انتشار با `backup-db-verify.sh`: staging `/srv/digibit/backups/db/staging-20261215-pre-panel-quality.sql.gz` (۱۰۸٬۸۵۵ بایت، ۴۵ جدول، ۶ کاربر) و production `/srv/digibit/backups/db/prod-20261215-pre-u13-panel.sql.gz` (۶۶٬۰۱۱ بایت، ۴۵ جدول، ۵ کاربر)؛ بازیابی آزمایشی هر دو سالم.
+  - آرتیفکت API از worktree تمیز روی `1b30c3a` بدون `jwt-keys.json`، حجم ۳۴٬۰۸۵٬۴۳۶ بایت، sha256 `6c7a6000…`؛ همین آرشیو روی staging و production رفت: `deploy-staging.sh 1b30c3a-20261215` ← healthy و `deploy-api.sh 1b30c3a-20261215` ← `traffic -> green (8082)` و healthy. worker و `current-worker` و `last-known-good` روی `1b30c3a-20261215`؛ `current-blue` روی `30e54f5-20261215` برای rollback. مایگریشن `20261215183305_AddCategoryFaqAndNoIndex` روی production اعمال شد (ستون‌های `FaqJson` و `NoIndex` با مقدار پیش‌فرض).
+  - آرتیفکت پنل از worktree تمیز روی `27890b0` (`npm ci && npm run build`)، حجم ۱٬۴۸۲٬۱۷۹ بایت، sha256 `878c10db…`؛ `deploy-admin-staging.sh 27890b0-20261215` ← nginx سالم و پاسخ ۲۰۰ و `deploy-admin.sh 27890b0-20261215` ← «admin deployed». sha256 فایل‌های `index.html` (`d05d74a5…`) و `main-XDIWU2KS.js` (`8466bfb3…`) در بیلد لوکال، staging و production یکی است. پنل قبلی production (`9c7f41b`) و staging (`ba96e23`) برای rollback روی دیسک ماندند.
+  - اسموک Playwright خواندنی روی staging و production: ورود ادمین، داشبورد، دیده‌شدن قفل «غیرقابل تغییر» سوپرادمین در `/access`، باز شدن فرم دسته با فیلد «سوالات متداول» و سوییچ «ایندکس نشود»، ۲ لینک preload فونت، رنگ دکمهٔ اصلی `rgb(162, 77, 21)`، بدون سرریز افقی در ۳۷۵px و صفر خطای کنسول. failed requestها فقط درخواست‌های داشبورد بودند که با ناوبری قطع شدند. production: `health/live` و `health/ready` و `/api/v1/home` و `/api/v1/categories` همگی ۲۰۰؛ `blue` و `green` هر دو ready؛ لاگ blue/green/worker/staging بدون warning و error.
+  - محتوای U-13 (درخت دسته‌ها، متن و FAQ شش دسته، noindex و انتقال ۶۷ محصول) فقط روی staging اعمال شده است؛ در این انتشار کد و اسکیمای production هم‌نسخه شد ولی اسکریپت محتوای درخت روی production اجرا نشد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۲:۰۵–۲۲:۲۵ — U-13 روی staging: درخت دسته‌بندی جدید، متن و سوالات متداول شش دسته، noindex دسته‌های کم‌محتوا و انتقال ۶۷ محصول.**
   - کد `main`: backend `5a8af89` (فیلد `FaqJson` و `NoIndex` برای دسته، مایگریشن `AddCategoryFaqAndNoIndex`، نمایش FAQ با همان طراحی صفحهٔ سوالات متداول + `FAQPage`، سه محصول مرتبط) و پنل `ba96e23` (فرم سه سوال و پاسخ و سوییچ noindex در فرم دسته). تست هدفمند backend (۶۰ تست شامل U13 و SEO) سبز؛ کل تست‌های پنل **۱۷۸۵/۱۷۸۵ سبز** و build سبز. فول‌سوییت backend در این مرحله اجرا نشد.
