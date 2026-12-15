@@ -57,7 +57,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۲۴):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۲۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -65,8 +65,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (blue، آماده rollback) | `30e54f5-20261215` | همان |
 | worker | `1b30c3a-20261215` | همان |
 | staging | `1b30c3a-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `27890b0-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `27890b0-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -165,6 +165,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۳:۲۴–۲۳:۲۸ — تکمیل U-13 روی production: اعمال درخت دسته‌ها، متن و FAQ شش دسته، noindex و انتقال ۶۷ محصول؛ پنل هشدارهای مخفی/noindex.**
+  - API تولید قبلاً در انتشار `23:14–23:24` روی `1b30c3a-20261215` (green) رفت و مایگریشن `AddCategoryFaqAndNoIndex` اعمال شد. در این مرحله دادهٔ محتوا روی دیتابیس `digibit` اجرا شد: بکاپ `/srv/digibit/backups/db/prod-20261215-pre-u13-category.sql.gz` (۶۶٬۳۲۴ بایت، ۴۵ جدول، ۵ کاربر، بازیابی آزمایشی سالم)؛ سپس `node DevOps/scripts/apply-u13-categories.mjs prod` و SQL حاصل روی `digibit` (۶۷ محصول، ۰ محصول یتیم).
+  - پنل `6c3842b` (main) روی production و staging: برچسب‌های «مخفی» و «noindex» در فهرست دسته‌ها و هشدار «این دسته در سایت مخفی است / این دسته در گوگل ایندکس نمی‌شود» در فرم محصول (با نمایش دسته‌های مخفی در انتخابگر). تست کامل پنل ۱۹۰ فایل / **۱۷۸۸ تست سبز** و build سبز؛ آرتیفکت ۱٬۴۸۲٬۴۵۹ بایت، sha256 `21a482a5…`؛ `deploy-admin.sh 6c3842b-20261215` و `deploy-admin-staging.sh 6c3842b-20261215` ← سالم. rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+  - تأیید production: `health/ready` = ready؛ `/category/mobile` (۲۳ محصول، ۳ FAQ، `FAQPage`، `index, follow`)، `/category/computer` (۵ محصول) و `/category/memory` (۲۴ محصول در صفحهٔ اول) ۲۰۰؛ `/category/charge-cable` با `noindex, follow` و خارج از sitemap؛ `/category/accessories` → `/category/computer`، `/category/storage` → `/category/memory`، `/category/cables` → `/category/charge-cable` و `/category/mobile-accessories` → `/category/mobile` همه ۳۰۱؛ لینک‌های مقالهٔ `about-eldinio` موجود؛ محصول «آنتی‌ویروس ESET» ۳ محصول مرتبط دارد. اسموک Playwright پنل production: برچسب‌های `noindex` و «مخفی» دیده شد و انتخاب «موبایل / کابل شارژ» در فرم محصول هشدار «این دسته در گوگل ایندکس نمی‌شود.» را نشان داد.
+  - rollback داده: بازگرداندن بکاپ `prod-20261215-pre-u13-category.sql.gz`؛ rollback کد API: `digibit-switch-api.sh blue` ← `30e54f5-20261215`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۳:۱۴–۲۳:۲۴ — انتشار staging و production برای تسک‌های کیفیت و ریسپانسیو (P01/P02/P10/P11/B17/G08) و هم‌نسخه‌کردن تولید با U-13 (API `1b30c3a` و پنل `27890b0`).**
   - کد `main`: backend `1b30c3a` (U-13، مایگریشن `AddCategoryFaqAndNoIndex`) و پنل `27890b0` (پوشش تست ۷۰٪، تست‌های util و پایپ، axe روی ۲۷ مسیر و ورود، رنگ‌های AA، preload فونت، lazy-load تصاویر و ماتریس ریسپانسیو). پنل staging قبلاً روی `ba96e23` بود و API staging روی `1b30c3a`.
