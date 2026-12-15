@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۲:۴۵):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۳:۰۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `8084d92-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `293ccd2-20261215` | همان |
 | worker | `8084d92-20261215` | همان |
-| staging | `8084d92-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `0865793-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `bea4290-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `961da13-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -190,6 +190,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
     `Paid` شد. سپس staging به حالت قبل برگشت (sandbox=false، worker=false، nginx اصلی) و
     روش ارسال «ارسال رایگان» (رایگان، برای هم‌خوانی با production) به staging اضافه شد.
   - `BE-025`، `BE-005`، `BE-006` و `BE-004` روی برد بدهی بسته شدند.
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۳:۰۳–۱۳:۰۶ — انتقال احراز هویت پنل به کوکی‌های HttpOnly روی staging.**
+  - API staging از `0865793` (main) ساخته شد: `dotnet publish src/Digibit.Api/Digibit.Api.csproj
+    -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، آرتیفکت ۳۴٬۱۱۵٬۷۱۰ بایت
+    با sha256 `e620b495…`؛ آپلود به `/tmp/digibit-staging-0865793-20261215.tar.gz` و
+    `deploy-staging.sh 0865793-20261215` ← healthy. rollback:
+    `ln -sfn /srv/digibit/staging/releases/8084d92-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - پنل staging از `961da13` (main) ساخته شد (`npm ci && npm run build`)؛ آرتیفکت ۱٬۴۷۷٬۷۸۱
+    بایت با sha256 `3688b00d…` در `/tmp/digibit-admin-staging-961da13-20261215.tar.gz` و
+    `deploy-admin-staging.sh 961da13-20261215` ← nginx سالم، پاسخ ۲۰۰. rollback:
+    `ln -sfn /srv/digibit/staging/www/backoffice/releases/bea4290-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - بکاپ پیش از انتشار staging: `/srv/digibit/backups/db/staging-20261215-pre-auth-cookies.sql.gz`
+    (۸۲٬۲۹۸ بایت، `gzip -t` سالم). بدون مایگریشن.
+  - اسموک: `/health/ready` = ready؛ باندل پنل شامل کد احراز هویت کوکی است؛ ورود ادمین staging
+    `۲۰۰` و بدون `accessToken`/`refreshToken` در بدنه، کوکی‌های `digibit.office.access` و
+    `digibit.refresh` با `HttpOnly`، `SameSite=Strict` و `Secure`؛ `/auth/me` = `۲۰۰` با نقش
+    `Admin`؛ خروج بدون هدر `X-Requested-With` = `۴۰۱`؛ refresh با `{}` = `۲۰۰` و چرخش کوکی‌ها
+    بدون توکن در بدنه؛ خروج با هدر = `۲۰۴` و سپس `/auth/me` = `۴۰۱`. journalctl خطای err
+    در چند دقیقهٔ اول نداشت. production در این انتشار دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۲:۳۵–۱۲:۴۰ — انتشار staging برای U-09: برچسب «سئو ناقص» و راهنمای فیلدهای سئو.**
   - API staging از worktree تمیز روی `8084d92` (main، شامل `bf88e42` برگرداندن `seoTitle`/`seoDescription`
