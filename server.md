@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `a084b7b-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `d12f500-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۲:۴۰ — تولتیپ سفارشی یکدست برای تیتر کارت‌ها.**
+  - کلاس‌های مشترک `.storefront-tooltip`، `--side` و `--title` در `storefront.css` ساخته شد؛
+    استایل همان تولتیپ تیرهٔ علاقه‌مندی/نمایش کارت‌ها است (پس‌زمینه `#111827`، متن سفید،
+    گوشهٔ ۶px، سایه و فلش) و تیتر بلند چندخطی را بالای خودش نشان می‌دهد.
+  - تولتیپ‌های علاقه‌مندی/مشاهدهٔ `_ArinoProductCard` و `_ArinoCarouselProductCard` به همین
+    کلاس منتقل شدند؛ تیتر کارت‌های محصول و مقالات (گرید، کاروسل، لیست، علاقه‌مندی، وبلاگ،
+    مقالات مرتبط و سایدبار وبلاگ) تولتیپ سفارشی گرفتند و `title` بومی از تیترها حذف شد.
+  - قانون در `STOREFRONT-RULES.md` ثبت شد: برای هر تولتیپ استورفرانت از همین الگو استفاده
+    شود و `title` بومی به کار نرود.
+  - تأیید Playwright روی staging با تیتر بلند تزریقی: تولتیپ محصول `268×79` داخل عرض کارت،
+    تولتیپ مقاله `288×79`، تولتیپ علاقه‌مندی `143×28`؛ همه با `display:block` و رنگ‌های
+    یکسان؛ اسکرین‌شات‌ها بررسی شدند. staging روی `d12f500-20261215`.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/a084b7b-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۲:۲۵ — یک‌خطی‌شدن تیتر همهٔ کارت‌های محصول.**
   - تیتر کارت‌های محصول از `line-clamp-2` به `line-clamp-1` تغییر کرد
