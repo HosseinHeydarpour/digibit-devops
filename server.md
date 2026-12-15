@@ -57,22 +57,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۳:۵۵):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۷:۵۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `8084d92-20261215` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `293ccd2-20261215` | همان |
-| worker | `8084d92-20261215` | همان |
-| staging | `ce9863d-20261215` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `7ffd3cb-20261215` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `8084d92-20261215` | همان |
+| worker | `7ffd3cb-20261215` | همان |
+| staging | `7ffd3cb-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ec5da0e-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `8084d92-20261215`.
-> rollback API: `digibit-switch-api.sh blue` ← `293ccd2-20261215`؛ rollback پنل:
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `7ffd3cb-20261215`.
+> rollback API: `digibit-switch-api.sh green` ← `8084d92-20261215`؛ rollback پنل:
 > `ve3068b4-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -161,6 +161,36 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۷:۴۸–۱۸:۰۰ — U-07: اتصال GA4، تگ گوگل و تبدیل‌ها روی production و staging.**
+  - GSC: همهٔ URLهای باقی‌مانده در URL Inspection وضعیت «Page is indexed» داشتند (دسته‌های
+    storage، battery، mobile-accessories، accessories، audio، cables؛ سه محصول؛ `/faq`، `/blog`،
+    خانه)؛ نیازی به درخواست ایندکس دوباره نبود. جستجوی `site:digibitshop.ir` نتیجه می‌دهد.
+    گزارش Pages هنوز در حالت «Processing data» است.
+  - GA4 ساخته شد: حساب `Digibit Shop`، پراپرتی `Digibit Shop Website`، استریم وب
+    `Digibit Shop Website` با آدرس `https://digibitshop.ir`، Stream ID `16555450367` و
+    Measurement ID `G-Z7GZ9MJ17J`. تبدیل‌ها (Key events): `purchase` (پیش‌فرض) و `generate_lead`
+    (از نوع Create with code، Mark as key event).
+  - کد `7ffd3cb` (main): `_Layout.cshtml` تگ gtag را فقط وقتی `Analytics:MeasurementId` تنظیم باشد
+    چاپ می‌کند؛ `Payment/Callback.cshtml` در پرداخت موفق رویداد `purchase` (transaction_id،
+    value به ریال، currency IRR) و `Contact.cshtml` پس از ارسال موفق فرم تماس رویداد
+    `generate_lead` را می‌فرستند. دو تست `U07_GoogleTagRendersOnlyWhenMeasurementIdIsConfigured`
+    و `U10_LayoutHasLanguageLocaleAndTwitterTagsOnEveryPage` سبز شد.
+  - آرتیفکت یک‌بار از `7ffd3cb` ساخته شد (`dotnet publish -c Release -r linux-x64
+    --self-contained false`، ۳۴٬۰۵۸٬۴۶۳ بایت، sha256 `818f5e6b…`، بدون `jwt-keys.json`) و همان
+    به staging و production رفت. staging: `deploy-staging.sh 7ffd3cb-20261215` ← healthy
+    (بدون تگ GA چون `staging/api.env` مقدار Analytics ندارد). production:
+    `deploy-api.sh 7ffd3cb-20261215` ← ترافیک به blue (8080)، worker همان نسخه،
+    `last-known-good` = `7ffd3cb-20261215`. rollback API: `digibit-switch-api.sh green` ←
+    `8084d92-20261215` (worker اسکریپت برگشت جدا ندارد).
+  - بکاپ پیش از انتشار production: `/srv/digibit/backups/db/20261215-pre-u07-ga4.sql.gz`
+    (۶۰٬۵۵۲ بایت، `gzip -t` سالم). بدون مایگریشن. بکاپ `.env`:
+    `/root/api.env.bak-u07-20261215` (۹۰۱ بایت). `Analytics__MeasurementId=G-Z7GZ9MJ17J` به
+    `/srv/digibit/api/.env` اضافه شد (فقط production).
+  - اسموک: `/health/ready` = ready؛ در HTML تولید `googletagmanager.com/gtag/js?id=G-Z7GZ9MJ17J`
+    و `gtag('config', 'G-Z7GZ9MJ17J')` هست و staging ندارد؛ بارگذاری صفحهٔ تولید در Chromium
+    درخواست‌های `googletagmanager.com/gtag/js` و `google-analytics.com/g/collect` را فرستاد؛
+    `journalctl -p err` برای blue و worker خطایی نداشت؛ canonical خانه و `og:image` سالم ماندند.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۴:۰۵–۱۴:۱۵ — بستن OPS-004، OPS-002 و BO-008: تصویر OG ۱۲۰۰×۶۳۰ تولید و تست دستی فرم‌های سئو.**
   - تصویر `digibit-og-1200x630.png` (کراپ ۱۲۰۰×۶۳۰ از تصویر ۱۳۴۴×۷۵۶ قبلی) با `POST /api/v1/media`
