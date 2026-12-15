@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۳:۰۶):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۳:۵۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `8084d92-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `293ccd2-20261215` | همان |
 | worker | `8084d92-20261215` | همان |
-| staging | `0865793-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `ce9863d-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `961da13-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `ec5da0e-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -161,6 +161,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۳:۵۲–۱۳:۵۶ — انتشار staging برای U-10: حذف canonical از صفحه‌های خصوصی و اصلاح تنظیمات.**
+  - API staging از worktree تمیز روی `ce9863d` (main) ساخته شد: `dotnet publish src/Digibit.Api/Digibit.Api.csproj
+    -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، آرتیفکت ۳۴٬۰۵۸٬۳۰۷ بایت
+    با sha256 `883fc36e…`؛ آپلود به `/tmp/digibit-staging-ce9863d-20261215.tar.gz` و
+    `deploy-staging.sh ce9863d-20261215` ← healthy. rollback:
+    `ln -sfn /srv/digibit/staging/releases/0865793-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - پنل staging از worktree تمیز روی `ec5da0e` (main) ساخته شد (`npm ci && npm run build`)؛ آرتیفکت
+    ۱٬۴۷۷٬۹۳۳ بایت با sha256 `b78259a6…` در `/tmp/digibit-admin-staging-ec5da0e-20261215.tar.gz` و
+    `deploy-admin-staging.sh ec5da0e-20261215` ← nginx سالم، پاسخ ۲۰۰. rollback:
+    `ln -sfn /srv/digibit/staging/www/backoffice/releases/961da13-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - بکاپ پیش از انتشار staging: `/srv/digibit/backups/db/staging-20261215-pre-u10.sql.gz`
+    (۸۲٬۶۵۵ بایت، `gzip -t` سالم). بدون مایگریشن.
+  - اسموک: `/health/ready` = ready؛ در HTML خروجی staging، `/cart` و `/login` صفر canonical دارند،
+    صفحهٔ اصلی یک canonical دارد؛ `journalctl -p err` در چند دقیقهٔ اول خطایی نداشت.
+    production در این انتشار دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۲:۵۰–۱۳:۱۵ — تکمیل BE-025، فول‌سوییت سبز و اسموک‌های باقی‌ماندهٔ پرداخت.**
   - `293ccd2`: حداقل مبلغ `PaymentRules.MinRial` به ۱۵٬۰۰۰ ریال (۱٬۵۰۰ تومان) رسید،
