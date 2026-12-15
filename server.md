@@ -57,23 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۸:۲۸):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۰۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `7ffd3cb-20261215` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `8084d92-20261215` | همان |
-| worker | `7ffd3cb-20261215` | همان |
-| staging | `7ffd3cb-20261215` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
+| worker | `d528169-20261215` | همان |
+| staging | `d528169-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `1f27531-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `7ffd3cb-20261215`.
-> rollback API: `digibit-switch-api.sh green` ← `8084d92-20261215`؛ rollback پنل:
-> `055c623-20261215` (فقط اگر API هم به `8084d92` برگشت).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `d528169-20261215`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `7ffd3cb-20261215` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/7ffd3cb-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/7ffd3cb-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -161,6 +163,33 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۸:۵۰–۱۹:۰۵ — BE-026: تنظیم و تغییر رمز مشتری در پنل کاربری؛ انتشار staging و production با آرتیفکت `d528169-20261215`.**
+  - شاخهٔ `feat/BE-026-profile-password-security` روی `origin/main` (`7ffd3cb`) ریبیس شد؛ تنها تداخل در
+    `tests/Digibit.Api.Tests/ApiFactory.cs` بود و هر دو تنظیم `authPermitLimit` و `analyticsId` نگه داشته شد.
+    شش فاز پیاده شد: تست‌های پایه، ورود تازه/OTP برای رمز اول، سیاست رمز و قفل و سقف درخواست، چرخش مهر
+    امنیتی/ابطال refresh و خروج بقیه دستگاه‌ها + Audit و Outbox، یادآور پنل و UX فرم، تست و تحویل.
+    فول‌سوییت روی کد ریبیس‌شده: **۶۹۹/۶۹۹ سبز، ۰ ناموفق، ۰ ردشده** (۲۵m33s). بازبین کد LGTM و QA PASS داد.
+  - آرتیفکت یک‌بار از worktree تمیز `d528169` ساخته شد: `dotnet publish -c Release -r linux-x64 --self-contained false`،
+    بدون `jwt-keys.json`، حجم ۳۴٬۰۵۹٬۷۵۷ بایت، sha256 `79a2125d…`؛ همان فایل روی staging و production استفاده شد.
+  - بکاپ پیش از staging با اسکریپت تازهٔ `DevOps/scripts/backup-db-verify.sh`:
+    `/srv/digibit/backups/db/staging-20261215-pre-profile-password.sql.gz` (۸۹٬۵۹۳ بایت؛ بازیابی آزمایشی سالم:
+    ۴۵ جدول، ۶ کاربر). `deploy-staging.sh d528169-20261215` ← healthy.
+  - اسموک Playwright staging: ورود با OTP و کد تست، نمایش یادآور رمز در پیشخوان، رد رمز رایج، غیرفعال‌شدن
+    دکمه هنگام ارسال، ذخیره رمز، ورود با موبایل و رمز، رد رمز فعلی غلط، تغییر رمز و خروج دستگاه دوم به
+    `/login` با زنده ماندن دستگاه فعلی؛ موبایل ۳۹۰px بدون سرریز افقی، دکمه‌ها ۴۴px، روشن/تاریک بررسی شد.
+    دیتابیس staging ردیف‌های `customer.password-set/change` در `AuditLogs` و دو ردیف `sms` در `OutboxMessages`
+    را نشان داد (worker در staging خاموش است و ارسال نمی‌شود)؛ کاربر و ردیف‌های تستی بعد از بررسی پاک شدند.
+    کاربران فعلی یک بار به‌خاطر نبود مهر امنیتی در کوکی قدیمی دوباره وارد می‌شوند.
+  - بکاپ پیش از production با همان اسکریپت: `/srv/digibit/backups/db/prod-20261215-pre-profile-password.sql.gz`
+    (۶۲٬۷۶۱ بایت؛ بازیابی آزمایشی سالم: ۴۵ جدول، ۴ کاربر). `deploy-api.sh d528169-20261215` ←
+    `traffic -> green (8082)` و `healthy: d528169-20261215`؛ blue روی `7ffd3cb-20261215` آماده rollback و
+    worker روی نسخهٔ تازه. اسموک تولید: `health/live` و `health/ready` = ۲۰۰، خانه و `/login` = ۲۰۰،
+    `/profile` = ۳۰۲ به `/login?ReturnUrl=%2Fprofile`، `PUT /api/v1/profile/password` بی‌توکن = ۴۰۱،
+    `journalctl` سرویس‌های green و worker بدون خطای err.
+  - rollback تولید: `digibit-switch-api.sh blue` ← `7ffd3cb-20261215` (worker:
+    `ln -sfn /srv/digibit/api/releases/7ffd3cb-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+    rollback staging: `ln -sfn /srv/digibit/staging/releases/7ffd3cb-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۸:۲۶–۱۸:۲۹ — انتشار پنل production برای H08 و C10 با همان آرتیفکت staging.**
   - همان آرتیفکت ساخته‌شده روی `1f27531` (بدون بیلد مجدد، حجم ۱٬۴۷۶٬۹۹۷ بایت، sha256
