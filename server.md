@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۰۵):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۲۲):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `d528169-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `1f87305-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `1f27531-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `eac8551-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -163,6 +163,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۹:۱۲–۱۹:۲۰ — انتشار staging برای O06 (بج تاپ‌بار و توقف poll در تب مخفی) و ثبت پاسخ‌دهندهٔ تیکت.**
+  - تست e2e کامل روی backend `718bec4` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**.
+  - بکاپ پیش از انتشار staging با `backup-db-verify.sh`: `/srv/digibit/backups/db/staging-20261215-pre-ticket-accountability.sql.gz` (۹۰٬۱۸۸ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت API از worktree تمیز روی `718bec4`: `dotnet publish -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، حجم ۳۴٬۰۶۱٬۶۸۹ بایت، sha256 `8678e802…`؛
+    `deploy-staging.sh 718bec4-20261215` ← healthy. در همان دقایق انتشار هم‌زمان U-12 روی `1f87305-20261215` staging را جلو برد؛ `718bec4` جد `1f87305` است و اصلاح تیکت در آن باقی است. rollback مربوط به U-12 جداگانه ثبت می‌شود.
+  - آرتیفکت پنل از worktree تمیز روی `eac8551` (`npm ci && npm run build`): حجم ۱٬۴۷۷٬۱۹۸ بایت، sha256 `96da299a…`؛
+    `deploy-admin-staging.sh eac8551-20261215` ← `nginx -t` سالم، پاسخ ۲۰۰. sha256 فایل‌های `index.html` (`1f6e7808…`) و `main-BSJNIRV6.js` (`c0bb10af…`) با بیلد لوکال یکسان است. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/1f27531-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - اسموک Playwright روی staging: ورود ادمین، دیدن زنگ پشتیبانی در تاپ‌بار (شمارندهٔ واقعی staging صفر است، پس بج مخفی و `aria-label` برابر «پشتیبانی»)، رفتن به `/tickets` و باز کردن تیکت؛ حباب‌های کارشناس «پاسخ‌دهنده: مدیر استیجینگ» را نشان می‌دهند و کادر پاسخ می‌گوید «پاسخ شما با نام «مدیر استیجینگ» به عنوان ادمین ثبت می‌شود.»؛ موبایل ۳۷۵px بدون سرریز افقی، صفر خطای کنسول و صفر درخواست ناموفق. با پاسخ ساختگی `unread-count=4` در مرورگر، بج «۴» و `aria-label` «پشتیبانی، ۴ تیکت خوانده‌نشده» رندر شد. production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۸:۵۰–۱۹:۰۵ — BE-026: تنظیم و تغییر رمز مشتری در پنل کاربری؛ انتشار staging و production با آرتیفکت `d528169-20261215`.**
   - شاخهٔ `feat/BE-026-profile-password-security` روی `origin/main` (`7ffd3cb`) ریبیس شد؛ تنها تداخل در
