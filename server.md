@@ -57,24 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۳۰):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۴۲):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
-| worker | `d528169-20261215` | همان |
+| api (blue، فعال) | `30e54f5-20261215` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `d528169-20261215` | همان |
+| worker | `30e54f5-20261215` | همان |
 | staging | `30e54f5-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `9c7f41b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `9c7f41b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `d528169-20261215`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `7ffd3cb-20261215` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/7ffd3cb-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/7ffd3cb-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `30e54f5-20261215`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `d528169-20261215` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/d528169-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/1f27531-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/08af6a5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -163,6 +164,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۰:۳۵–۲۰:۴۲ — انتشار production برای U-12، اصلاحات تیکت و قفل سوپرادمین؛ پنل و API هم‌نسخه با staging.**
+  - کد `main`: backend `30e54f5` (شامل U-12 `426453d`، کارشناس تیکت و قفل SuperAdmin) و پنل `9c7f41b`. بدون مایگریشن.
+  - بکاپ پیش از production با `backup-db-verify.sh`: `/srv/digibit/backups/db/prod-20261215-pre-ticket-access.sql.gz` (۶۳٬۴۳۳ بایت، ۴۵ جدول، ۵ کاربر؛ بازیابی آزمایشی سالم).
+  - همان آرتیفکت‌های staging بدون بیلد مجدد روی production رفتند: API با sha256 `be899648…` و حجم ۳۴٬۰۷۳٬۳۱۴ بایت؛ `deploy-api.sh 30e54f5-20261215` ← `traffic -> blue (8080)` و `healthy: 30e54f5-20261215`. `current-blue` و `current-worker` روی `30e54f5-20261215`، `current-green` روی `d528169-20261215` برای rollback و `last-known-good` روی `30e54f5-20261215`.
+  - پنل با sha256 `05250a8c…` و حجم ۱٬۴۷۷٬۵۱۳ بایت؛ `deploy-admin.sh 9c7f41b-20261215` ← `nginx -t` سالم و «admin deployed». sha256 فایل‌های `index.html` (`1b6f5581…`) و `main-P2IERLOM.js` (`1ef253b5…`) با بیلد لوکال یکی است. نسخهٔ قبلی `1f27531-20261215` برای rollback روی دیسک ماند.
+  - تأیید: `health/live` و `health/ready` تولید ۲۰۰، پنل `admin.digibitshop.ir` ۲۰۰، `journalctl` سرویس‌های blue/green/worker بدون خطای err. اسموک Playwright روی production: ورود ادمین، دیدن زنگ تیکت در تاپ‌بار، باز شدن `/tickets`، و در `/access` هر دو ردیف SuperAdmin قفل بودند (بدون دکمهٔ ویرایش و بدون select نقش، با «غیرقابل تغییر» و `SuperAdmin`). `PATCH` عمدی مجوز و نقش SuperAdmin هر دو با ۴۰۰ پیام‌های مربوط رد شدند و مجوزها همچنان `["*"]` ماند؛ تنها خطاهای کنسول همان دو ۴۰۰ عمدی بودند.
+  - الان پنل و API در production و staging هر دو روی `30e54f5` / `9c7f41b` هستند. production قبلی (`d528169` / `1f27531`) برای rollback حفظ شده است.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۰:۲۶–۲۰:۳۰ — انتشار staging: قفل‌کردن دسترسی‌ها و نقش سوپرادمین در پنل و API.**
   - کد `main`: backend `30e54f5` و پنل `9c7f41b`. تست‌های هدفمند access (۱۲ تست) و تست `PermissionChange_RevokesToken_AndProtectsLastSuperAdmin` سبز؛ `npm run build` و `build-storybook` سبز. بدون مایگریشن؛ بکاپ موجود `staging-20261215-pre-restore-manager.sql.gz` قبل از تغییر بود.
