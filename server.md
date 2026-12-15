@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `3e38f00-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `a084b7b-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,17 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۲:۲۵ — یک‌خطی‌شدن تیتر همهٔ کارت‌های محصول.**
+  - تیتر کارت‌های محصول از `line-clamp-2` به `line-clamp-1` تغییر کرد
+    (`_ArinoProductCard`، `_ArinoCarouselProductCard`، `_ProductCard`،
+    `_SectionProductList` و علاقه‌مندی‌ها) و `min-h-16`/`h-13` اضافه برداشته شد تا همهٔ
+    کارت‌ها هم‌قد باشند. تولتیپ `title` حفظ شد.
+  - تأیید Playwright روی staging با تیتر بلند تزریقی: در بخش‌های amazing/newest/popular
+    هر ۸ تا ۱۲ کارت ارتفاع یکسان `322px` و تیتر یک‌خطی `32px` با `line-clamp: 1` و سه‌نقطه
+    داشتند؛ گرید محصولات هم ۲۴ کارت با ارتفاع یکسان `322px`.
+  - staging روی `a084b7b-20261215`؛ rollback API:
+    `ln -sfn /srv/digibit/staging/releases/3e38f00-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۲:۱۰ — اصلاح نسبت لوگوی فوتر و تولتیپ تیتر کارت‌ها.**
   - لوگوی فوتر (`_FooterArino`) با `h-16` بدون `w-auto` کشیده می‌شد؛ `w-auto object-contain`
