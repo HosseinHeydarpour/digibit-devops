@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `d598af1-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `fcb557a-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۱:۵۰ — تغییر عنوان لینک به «بازگشت به فروشگاه».**
+  - عنوان و متن لینک نوبار و سایدبار پنل کاربری از «بازگشت به وب‌سایت» به «بازگشت به
+    فروشگاه» تغییر کرد (`fcb557a`) و قاعده در `STOREFRONT-RULES.md` هم به‌روز شد؛ staging
+    روی `fcb557a-20261215` است.
+  - تأیید Playwright: متن و `title`/`aria-label` در `/profile` و `/profile/tickets`، عرض
+    نوبار ۱۴۰px (جا شدن کامل در دسکتاپ)، موبایل ۳۹۰px بدون overflow؛ کاربر تستی حذف شد.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/d598af1-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۱:۳۰ — لینک بازگشت به وب‌سایت در پنل کاربری.**
   - پنل کاربری استورفرانت هدر و فوتر فروشگاه را پنهان می‌کند و راه برگشتی نداشت.
