@@ -71,8 +71,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `d12f500-20261215`.
-> rollback API: `digibit-switch-api.sh blue` ← `fcb557a-20261215`؛ rollback پنل:
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `8084d92-20261215`.
+> rollback API: `digibit-switch-api.sh blue` ← `293ccd2-20261215`؛ rollback پنل:
 > `ve3068b4-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -161,6 +161,35 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۲:۵۰–۱۳:۱۵ — تکمیل BE-025، فول‌سوییت سبز و اسموک‌های باقی‌ماندهٔ پرداخت.**
+  - `293ccd2`: حداقل مبلغ `PaymentRules.MinRial` به ۱۵٬۰۰۰ ریال (۱٬۵۰۰ تومان) رسید،
+    `ZarinpalClient` خطاهای JSON در HTTP 4xx (مثل کد -9) را می‌خواند و به‌جای
+    transport failure برمی‌گرداند، `PaymentCopy` برای 400 پیام روشن «مبلغ این سفارش خارج
+    از محدودهٔ مجاز درگاه پرداخت است» دارد؛ تست‌های مرزی ۱٬۴۰۰/۱٬۵۰۰ تومان، پارس 422 و
+    پیام 400 اضافه شدند.
+  - فول‌سوییت لوکال روی `8084d92`: **۶۵۹/۶۵۹ سبز** (۲۲m30s). یک شکست واقعی هم پیدا و
+    رفع شد (`8084d92`): تگ `Products` در EndpointDocumentation به `Catalog` تغییر کرد
+    تا `BatchElevenTests.OpenApi_EveryOperationHasEnglishSummaryAndDescription` سبز شود.
+  - انتشار `8084d92-20261215` روی staging و سپس production: green (۸۰۸۲) فعال، worker
+    همان نسخه، blue `293ccd2-20261215` آماده rollback؛ health/live/ready، خانه، محصولات
+    و پنل ۲۰۰؛ `payments/health` تولید `configured=true, sandbox=false, simulatorEnabled=false`.
+  - اسموک واقعی production روی محصول تست ۱۰٬۰۰۰ تومانی (`test-payment-product`، الان
+    غیرفعال):
+    - سفارش ۱٬۰۰۰ تومانی `ORD-20261215-100002` قبل از تماس با درگاه با 400 و همان پیام
+      روشن رد شد؛ هیچ ردیف پرداختی ساخته نشد و سفارش لغو شد.
+    - لغو در بانک روی `ORD-20261215-100003`: پرداخت `Failed`، سفارش `PendingPayment` و
+      صفحهٔ «پرداخت لغو شد» با لینک تلاش دوباره.
+    - رفرش رسید: پرداخت `A000000000000000000000000000neolndjm` (`ReferenceId=96256689901`)
+      تأیید شد؛ سه بار رفرش همان ref و مبلغ را با ۲۰۰ برگرداند، `Attempts=1`، فقط یک ردیف
+      `Paid` در تاریخچه و صفر ۵xx؛ سپس reverse موفق (`Refunded`).
+  - کال‌بک گم‌شده روی staging (سندباکس واقعی زرین‌پال): سندباکس موقتاً روشن، worker
+    تطبیق موقتاً روشن و فقط کال‌بک authority تست با nginx به 503 بسته شد؛ پرداخت
+    `ORD-20261215-100007` (۱۴٬۰۰۰ تومان، `S000...58g3d`) پس از ۵۰۳ شدن کال‌بک با
+    `inquiry` وضعیت PAID و `verify.json` کد ۱۰۰ (`ReferenceId=8549001`) توسط worker
+    `Paid` شد. سپس staging به حالت قبل برگشت (sandbox=false، worker=false، nginx اصلی) و
+    روش ارسال «ارسال رایگان» (رایگان، برای هم‌خوانی با production) به staging اضافه شد.
+  - `BE-025`، `BE-005`، `BE-006` و `BE-004` روی برد بدهی بسته شدند.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۲:۳۵–۱۲:۴۰ — انتشار staging برای U-09: برچسب «سئو ناقص» و راهنمای فیلدهای سئو.**
   - API staging از worktree تمیز روی `8084d92` (main، شامل `bf88e42` برگرداندن `seoTitle`/`seoDescription`
