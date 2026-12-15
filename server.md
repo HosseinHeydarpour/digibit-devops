@@ -46,8 +46,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | سرویس | وضعیت | مسیر |
 |---|---|---|
-| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (فعال) |
-| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · آماده rollback |
+| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (آماده rollback) |
+| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (فعال) |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
 | پنل staging | فعال | `admin-staging.digibitshop.ir` (عمومی، بدون Basic Auth) |
@@ -57,25 +57,23 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۳ دسامبر ۲۰۲۶، ۲۲:۳۵):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۱:۲۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `v274db77-20261213` | همان |
-| worker | `v6cfbfbf-20261213` | همان |
+| api (green، فعال) | `d12f500-20261215` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `fcb557a-20261215` | همان |
+| worker | `d12f500-20261215` | همان |
 | staging | `d12f500-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> تولید روی `6cfbfbf` است؛ staging روی `f67a5d3` (تسک‌های UI فاز ۱) برای تست دستی مالک.
-> **`b34cd3c` برای rollback مناسب نیست:** `storefront.js` آن یک آکولاد کم داشت و کل اسکریپت
-> فروشگاه اجرا نمی‌شد (از جمله ۶ خانه‌ای‌شدن کد OTP). `f67a5d3` همان را بست و گیت
-> `node --check` را به CI اضافه کرد. rollback staging به `4c63eae-20261214` برود.
-> مایگریشن‌های `20261213165004_AddImageDimensionsAndAlt` و
-> `20261213174547_AddResponsiveCopiesFlag` روی هر دو دیتابیس اعمال شده‌اند و
-> `20261213210020_Phase1Hardening` فقط روی staging اعمال شد.
-> `last-known-good` تولید = `v6cfbfbf-20261213`.
+> درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
+> `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
+> مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `d12f500-20261215`.
+> rollback API: `digibit-switch-api.sh blue` ← `fcb557a-20261215`؛ rollback پنل:
+> `ve3068b4-20261213`.
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -163,6 +161,40 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۰:۲۳–۱۱:۲۰ — اتصال درگاه زرین‌پال و ارتقای staging به production.**
+  - در پنل زرین‌پال (پروفایل Hosseinheydarpour1) درگاه «دیجی‌بیت مارکت» با دامنهٔ
+    `digibitshop.ir` فعال است، کد درگاه `a7dab6d4-3679-471d-94b7-7c4f92d915cc` و
+    محدودیت IP روی `5.160.246.41`. همین مرچنت در تنظیمات فروشگاه staging و production
+    ثبت شد و `Payments__SimulatorEnabled=false` و `Payments__PublicBaseUrl`
+    (`https://staging.digibitshop.ir` / `https://digibitshop.ir`) با اسکریپت
+    `scripts/set-payments-env.sh` روی `staging/api.env` و `api/.env` اعمال شد
+    (بکاپ‌های `*.pre-payments.bak`).
+  - ریشهٔ خطای «دسترسی از این دامنه مجاز نمی باشد» در StartPay هدر سراسری
+    `Referrer-Policy: no-referrer` بود؛ زرین‌پال ارجاع‌دهنده را رد می‌کرد. در `e0c8936`
+    صفحه‌های `/payment` سیاست `strict-origin-when-cross-origin` گرفتند (بقیه no-referrer
+    ماند) و تست رگرسیون اضافه شد. ۴۶ تست `StorefrontPaymentTests` و
+    `EditorSecurityTests` سبز شد.
+  - بکاپ قبل از ارتقای تولید: `/srv/digibit/backups/db/2026-12-15-pre-staging-promote.sql.gz`
+    (۴۶٬۵۷۸ بایت، gzip سالم؛ تست بازیابی ۴۳ جدول، ۴ کاربر، ۶۷ محصول، ۶ سفارش)؛ کپی محلی
+    `DevOps/backups/db/2026-12-15-pre-staging-promote.sql.gz`.
+  - تولید: `deploy-api.sh fcb557a-20261215` روی blue (۸۰۸۰) و سپس
+    `deploy-api.sh d12f500-20261215` روی green (۸۰۸۲، فعال)؛ worker روی
+    `d12f500-20261215`. دو مایگریشن `20261213210020_Phase1Hardening` و
+    `20261214202746_AddTicketAttachmentMessage` اعمال شد (۴۳→۴۵ جدول). پنل staging
+    artifact `055c623-20261215` با `deploy-admin.sh` روی تولید رفت. blue و green با
+    env تازه healthy هستند.
+  - تست واقعی روی دامنهٔ اصلی: محصول آزمایشی ۱۰٬۰۰۰ تومانی «محصول تست پرداخت»
+    (`test-payment-product`) ساخته شد؛ سفارش `ORD-20261215-100001` با پرداخت
+    ۱۰۰٬۰۰۰ ریال در درگاه سب (ترمینال 17554634) موفق شد (`verify.json` کد ۱۰۰،
+    `ReferenceId=96255514501`)، سفارش `Paid` و رسید نمایش داده شد و reverse از پنل
+    ادمین موفق شد (`Refunded`). سفارش ۱٬۰۰۰ تومانی `ORD-20261215-100000` که زرین‌پال
+    با خطای -9 (حداقل ۱۵٬۰۰۰ ریال) رد کرده بود لغو و محصول تست غیرفعال شد.
+  - اسموک: `/health/live`، `/health/ready`، `/`، محصول و `admin` همه ۲۰۰؛ صفر ۵xx در
+    ده دقیقهٔ اول. `GET /api/v1/admin/payments/health` روی تولید
+    `configured=true, sandbox=false, simulatorEnabled=false` داد.
+  - **بدهی تازه:** حداقل مبلغ زرین‌پال ۱۵٬۰۰۰ ریال است ولی `PaymentRules.MinRial`
+    هنوز ۱۰٬۰۰۰ ریال است؛ در برد فنی ثبت شد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۲:۴۰ — تولتیپ سفارشی یکدست برای تیتر کارت‌ها.**
   - کلاس‌های مشترک `.storefront-tooltip`، `--side` و `--title` در `storefront.css` ساخته شد؛
@@ -735,8 +767,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## کارهای باقی‌مانده
 
-- SMS.ir، درگاه پرداخت و تنظیمات فروشگاه (تنظیمات پروداکشن عمداً از لوکال منتقل نشد؛
-  `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی پروداکشن قابل رمزگشایی نیست)
+- SMS.ir و تنظیمات فروشگاه (درگاه پرداخت زرین‌پال در ۱۵ دسامبر وصل شد؛ تنظیمات پروداکشن
+  عمداً از لوکال منتقل نشد چون `SmsApiKey` لوکال با `Secrets__Key` لوکال رمز شده و روی
+  پروداکشن قابل رمزگشایی نیست)
 - کپی ناشناس production به staging (محتوا در ۱۲ دسامبر منتقل شد؛ داده واقعی کاربران هنوز نیست)
 - پاسخ HEAD روی `/health/live` — این انتشار هم آن را نداشت و همچنان با GET جبران می‌شود
 - ران‌های CI staging برای سه push آخر (`551b751`, `a106621`, `a153292`) به‌خاطر

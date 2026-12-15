@@ -1,7 +1,7 @@
 # نقشه دیپلوی دیجی‌بیت
 
 > مرجع وضعیت سرور: `server.md` · تصمیم‌ها: `adr/0001`, `adr/0002`, `adr/0003`
-> آخرین به‌روزرسانی: ۱۲ دسامبر ۲۰۲۶
+> آخرین به‌روزرسانی: ۱۵ دسامبر ۲۰۲۶
 
 این سند می‌گوید **چه چیزی، کجا، روی کدام پورت و از کدام آرتیفکت** اجرا می‌شود.
 
@@ -138,6 +138,8 @@ UFW: `22, 80, 443`. بقیه بسته.
 | `Proxy__KnownProxies__0` | `127.0.0.1` |
 | `Media__Root` | `/srv/digibit/data/media` |
 | `Logging__File__Path` | `/srv/digibit/data/logs/digibit-.log` |
+| `Payments__PublicBaseUrl` | `https://digibitshop.ir` (staging: `https://staging.digibitshop.ir`) |
+| `Payments__SimulatorEnabled` | `false` (staging و production) |
 
 پورت و کلیدهای worker **در فایل‌های `web-*.env` و `worker.env`** override می‌شوند.
 
@@ -248,6 +250,7 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 | `setup-bluegreen.sh` | مهاجرت به دو اسلات + worker |
 | `deploy-api.sh` / `deploy-staging.sh` | انتشار API (production / staging) |
 | `deploy-admin.sh` / `deploy-admin-staging.sh` | انتشار پنل (production / staging) |
+| `set-payments-env.sh` | تنظیم `Payments__PublicBaseUrl` و خاموش‌کردن شبیه‌ساز روی env یک محیط (`staging` یا `production`) |
 | `switch-api.sh` | جابه‌جایی ترافیک بین اسلات‌ها |
 | `restore-test.sh` | تست بازیابی ماهانه |
 | `watchdog.sh` | چک سلامت/دیسک/بکاپ |
