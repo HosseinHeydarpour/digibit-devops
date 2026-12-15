@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۲۲):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۳۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `1f87305-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `d528169-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `eac8551-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۹:۲۰–۱۹:۳۸ — U-12: دادهٔ ساختاریافته، breadcrumb چندسطحی و ItemList/Blog؛ فقط staging.**
+  - کد روی `main`: `1f87305` (Product/Article/Blog/ItemList/breadcrumb) و `426453d`
+    (نام کارت محصول در microdata دیگر لینک نیست). جزئیات: `SEO/seo-tasks.md` بستهٔ U-12.
+  - تست: `dotnet build` سبز؛ ۶۸ تست سئو شامل ۴ تست تازهٔ `U12_` سبز. کل سویت به‌خاطر
+    تست‌های نامرتبط پرداخت/تنظیمات قرمز است و در این تغییر دست نخورد.
+  - آرتیفکت `1f87305`: `dotnet publish -c Release -r linux-x64 --self-contained false`،
+    حجم ۳۴٬۰۶۶٬۶۸۳ بایت، sha256 `865637c0…`؛ `deploy-staging.sh 1f87305-20261215` ← healthy.
+    آرتیفکت `426453d`: حجم ۳۴٬۰۶۶٬۸۰۹ بایت؛ `deploy-staging.sh 426453d-20261215` ← healthy.
+    در همان دقایق انتشار هم‌زمان BE-026 (`d528169`) staging را جلو برد؛ symlink فعلی
+    `/srv/digibit/staging/releases/d528169-20261215` است و U-12 روی staging فعال نیست.
+  - Rich Results Test گوگل روی HTML واقعی همان بیلد (حالت Code، چون robots استیجینگ
+    کراول را می‌بندد): سه محصول، یک مقاله، یک دسته با ItemList (Carousels) و صفحهٔ بلاگ
+    همه **valid**؛ breadcrumb هر صفحه valid؛ فقط هشدارهای اختیاری (review/aggregateRating)
+    دیده شد و هیچ خطای critical نبود. برای همین تست، باگ `itemprop="name"` روی `<a>`
+    پیدا و اصلاح شد که Google نام کارت را لینک می‌خواند.
+  - production دست نخورد. rollback staging به U-12 در صورت نیاز:
+    `ln -sfn /srv/digibit/staging/releases/426453d-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`
+    (فقط اگر BE-026 روی staging لازم نیست).
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۹:۱۲–۱۹:۲۰ — انتشار staging برای O06 (بج تاپ‌بار و توقف poll در تب مخفی) و ثبت پاسخ‌دهندهٔ تیکت.**
   - تست e2e کامل روی backend `718bec4` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**.
