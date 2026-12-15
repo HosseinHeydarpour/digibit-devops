@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۱۲):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۳۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `08af6a5-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `30e54f5-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `260ce9d-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `9c7f41b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -163,6 +163,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۰:۲۶–۲۰:۳۰ — انتشار staging: قفل‌کردن دسترسی‌ها و نقش سوپرادمین در پنل و API.**
+  - کد `main`: backend `30e54f5` و پنل `9c7f41b`. تست‌های هدفمند access (۱۲ تست) و تست `PermissionChange_RevokesToken_AndProtectsLastSuperAdmin` سبز؛ `npm run build` و `build-storybook` سبز. بدون مایگریشن؛ بکاپ موجود `staging-20261215-pre-restore-manager.sql.gz` قبل از تغییر بود.
+  - آرتیفکت API از worktree تمیز روی `30e54f5`: publish بدون `jwt-keys.json`، حجم ۳۴٬۰۷۳٬۳۱۴ بایت، sha256 `be899648…`؛ `deploy-staging.sh 30e54f5-20261215` ← healthy. rollback staging: `ln -sfn /srv/digibit/staging/releases/08af6a5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - آرتیفکت پنل از worktree تمیز روی `9c7f41b`: حجم ۱٬۴۷۷٬۵۱۳ بایت، sha256 `05250a8c…`؛ `deploy-admin-staging.sh 9c7f41b-20261215` ← `nginx -t` سالم، پاسخ ۲۰۰. sha256 فایل‌های `index.html` (`1b6f5581…`) و `main-P2IERLOM.js` (`1ef253b5…`) با بیلد لوکال یکی است. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/260ce9d-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - اسموک Playwright staging: در ردیف «مدیر استیجینگ» دکمهٔ ویرایش دسترسی و select نقش وجود ندارد؛ به‌جای آن برچسب «غیرقابل تغییر» با آیکون قفل و نقش «SuperAdmin» دیده می‌شود. `PATCH` عمدی مجوزها با لیست محدود، ۴۰۰ «دسترسی‌های سوپرادمین قابل تغییر نیست.» و `PATCH` عمدی نقش، ۴۰۰ «نقش سوپرادمین قابل تغییر نیست.» برگرداند؛ `/auth/me` همچنان `["*"]` بود. تنها خطاهای کنسول همان دو پاسخ عمدی ۴۰۰ بودند. production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۰:۱۶–۲۰:۱۸ — بازگرداندن دسترسی کامل حساب «مدیر استیجینگ» در staging.**
   - بکاپ پیش از تغییر با `backup-db-verify.sh`: `/srv/digibit/backups/db/staging-20261215-pre-restore-manager.sql.gz` (۹۳٬۳۲۷ بایت، ۴۵ جدول، ۶ کاربر).
