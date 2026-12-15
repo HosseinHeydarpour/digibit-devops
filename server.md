@@ -57,7 +57,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۷:۵۸):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۸:۱۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `7ffd3cb-20261215` | همان |
 | staging | `7ffd3cb-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ec5da0e-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `ec5da0e-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `1f27531-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -161,6 +161,24 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۸:۱۰–۱۸:۱۵ — انتشار پنل staging برای H08 و C10: خروجی CSV سفارش‌های فیلترشده.**
+  - کد `1f27531` (main) شامل `69849c1` (H08: خروجی CSV فقط ردیف‌های فیلترشده از همهٔ
+    صفحه‌ها) و `8deea21` (C10: سیاست تلاش دوباره و timeout) و هم‌ترازی فیکسچرهای e2e
+    (`c0bfceb`، `35c65e2`، `1f27531`). تست e2e کامل روی همین main با دیتابیس تمیز
+    `digibit_e2e`: ۳۱/۳۱ سبز.
+  - آرتیفکت از worktree تمیز روی `1f27531` ساخته شد (`npm ci && npm run build`): حجم
+    ۱٬۴۷۶٬۹۹۷ بایت، sha256 `bc2aebc0…`؛ در `/tmp/digibit-admin-staging-1f27531-20261215.tar.gz`
+    آپلود شد و `deploy-admin-staging.sh 1f27531-20261215` اجرا شد ← `nginx -t` سالم،
+    پنل staging پاسخ ۲۰۰.
+  - تأیید: symlink فعلی `/srv/digibit/staging/www/backoffice/releases/1f27531-20261215`
+    است؛ sha256 فایل‌های `index.html` (`55f0c322…`) و `chunk-ZIOUNH5M.js` (`bc5d126b…`)
+    با بیلد لوکال یکسان است و چانک سفارش‌ها کد خروجی CSV را دارد. اسموک مرورگر واقعی روی
+    staging: ورود ادمین به داشبورد، رفتن به سفارش‌ها و دانلود خروجی با نام
+    `orders-2026-12-15.csv`، BOM و هدر فارسی، ۱۲ ردیف برابر با `total` API و صفر خطای
+    کنسول. فقط فایل‌های استاتیک عوض شدند؛ بدون مایگریشن و بدون تغییر API، بکاپ دیتابیس
+    لازم نشد. production دست نخورد.
+  - rollback: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ec5da0e-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۷:۴۸–۱۸:۰۰ — U-07: اتصال GA4، تگ گوگل و تبدیل‌ها روی production و staging.**
   - GSC: همهٔ URLهای باقی‌مانده در URL Inspection وضعیت «Page is indexed» داشتند (دسته‌های
