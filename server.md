@@ -225,6 +225,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - production دست نخورد. rollback staging به U-12 در صورت نیاز:
     `ln -sfn /srv/digibit/staging/releases/426453d-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`
     (فقط اگر BE-026 روی staging لازم نیست).
+  - تکمیل (۲۱:۳۵): فول‌سوییت روی `08af6a5` (شامل U-12) **۷۰۴/۷۰۴ سبز** شد
+    (با تمپلیت جدا `digibit_test_template_u12prod` و فایل کلید JWT از پیش ساخته تا
+    تست‌های موازی فایل مشترک را قفل نکنند). production در ۲۰:۴۲ روی `30e54f5` (شامل U-12)
+    رفت (رخداد ۲۰:۳۵) و زنده تأیید شد: صفحه‌های محصول، دستهٔ سه‌سطحی، بلاگ و مقاله ۲۰۰ و
+    دادهٔ ساختاریافته درست؛ Rich Results Test با URL تولید برای یک محصول **۱۰ آیتم valid**
+    داد (۵ Product snippet، ۴ Merchant listing، Breadcrumb) و خطایی نداشت. ساختار سه محصول
+    دیگر و دسته و بلاگ و مقاله هم در HTML تولید تأیید شد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۹:۱۲–۱۹:۲۰ — انتشار staging برای O06 (بج تاپ‌بار و توقف poll در تب مخفی) و ثبت پاسخ‌دهندهٔ تیکت.**
   - تست e2e کامل روی backend `718bec4` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**.
