@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۲:۲۵):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۳:۱۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `30e54f5-20261215` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `d528169-20261215` | همان |
 | worker | `30e54f5-20261215` | همان |
-| staging | `5a8af89-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `1b30c3a-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `9c7f41b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ba96e23-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -173,6 +173,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - داده: `DevOps/scripts/apply-u13-categories.mjs staging` درخت ۱۱ ریشه‌ای و زیردسته‌ها را ساخت/به‌روز کرد؛ شش دستهٔ کامپیوتر، لپ‌تاپ، موبایل، شبکه، حافظه و باتری و شارژر متن یکتا و سه سوال متداول گرفتند و index هستند. دسته‌های خالی `IsActive=false` و بقیهٔ دسته‌های فعال `noIndex=true` شدند. ۶۷ محصول با SQL بر اساس اسلاگ به زیردسته‌ها منتقل شدند و آدرس‌های قدیمی `accessories`، `storage`، `cables` و `mobile-accessories` با ۳۰۱ به دسته‌های جدید می‌روند. لینک محصولات و دستهٔ موبایل به انتهای مقالهٔ `about-eldinio` اضافه شد.
   - تأیید staging: `/category/mobile` (۲۳ محصول، ۳ FAQ، FAQPage، index)، `/category/computer` (۵ محصول)، `/category/memory` (۲۴ محصول در صفحهٔ اول)، `/category/charge-cable` با `noindex` و ۳۰۱های قدیمی درست؛ صفحهٔ اصلی ریشه‌های فعال را نشان می‌دهد. production دست نخورد.
   - rollback کد staging: `ln -sfn /srv/digibit/staging/releases/173f4b0-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging` و پنل `35dc635`؛ ستون‌های تازه و داده‌های درخت در دیتابیس باقی می‌مانند و به نسخهٔ قدیم آسیبی نمی‌زنند.
+  - تکمیل (۲۳:۱۰): کامیت `1b30c3a` محصولات مرتبط را وقتی زیردسته کمتر از سه محصول دارد از دستهٔ والد و در نهایت از کل کاتالوگ کامل می‌کند (تست `U13_RelatedProductsFillThreeFromParentWhenLeafIsSmall`). فول‌سوییت backend روی `1b30c3a`: **۷۰۷/۷۰۷ سبز** (۲۸m۴۴s). آرتیفکت ۳۴٬۰۸۵٬۳۷۳ بایت، sha256 `25eade11…`؛ `deploy-staging.sh 1b30c3a-20261215` ← healthy. اسموک staging: صفحهٔ «کیبورد بی‌سیم»، «آنتی‌ویروس ESET» و «باتری سکه‌ای» هر سه ۳ محصول مرتبط دارند. production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۱:۰۹–۲۱:۲۳ — انتشار staging برای BO-I03 (دلیل مسدودکردن مشتری)؛ production دست نخورد.**
   - کد `main`: backend `173f4b0` (اجبار دلیل trim‌شده هنگام مسدودکردن، ذخیره در AuditLogs و برگرداندن `blockedReason`/`blockedAt` در پرونده) و پنل `35dc635` (دیالوگ دلیل الزامی، ارسال reason، نمایش دلیل و تاریخ در پروفایل). بدون مایگریشن.
