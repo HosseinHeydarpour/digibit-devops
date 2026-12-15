@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۰:۴۲):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۲۱:۲۳):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `30e54f5-20261215` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `d528169-20261215` | همان |
 | worker | `30e54f5-20261215` | همان |
-| staging | `30e54f5-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `173f4b0-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `9c7f41b-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `9c7f41b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `35dc635-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -75,7 +75,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh green` ← `d528169-20261215` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/d528169-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/1f27531-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/08af6a5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/30e54f5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/9c7f41b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -164,6 +165,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۲۱:۰۹–۲۱:۲۳ — انتشار staging برای BO-I03 (دلیل مسدودکردن مشتری)؛ production دست نخورد.**
+  - کد `main`: backend `173f4b0` (اجبار دلیل trim‌شده هنگام مسدودکردن، ذخیره در AuditLogs و برگرداندن `blockedReason`/`blockedAt` در پرونده) و پنل `35dc635` (دیالوگ دلیل الزامی، ارسال reason، نمایش دلیل و تاریخ در پروفایل). بدون مایگریشن.
+  - تست: e2e کامل روی `173f4b0` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**. تست هدفمند backend `AdminCommerceTests.Customers_ListAndBlock_InvalidatesSession` سبز؛ specs مشتریان frontend ۶ فایل / ۶۱ تست سبز؛ `npm run build` و `build-storybook` سبز.
+  - بکاپ پیش از انتشار staging با `backup-db-verify.sh`: `/srv/digibit/backups/db/staging-20261215-pre-block-reason.sql.gz` (۹۴٬۰۱۸ بایت، ۴۵ جدول، ۶ کاربر؛ بازیابی آزمایشی سالم).
+  - آرتیفکت API از worktree تمیز روی `173f4b0`: `dotnet publish -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، حجم ۳۴٬۰۷۱٬۸۸۱ بایت، sha256 `6c146e5a…`؛ `deploy-staging.sh 173f4b0-20261215` ← healthy. rollback staging: `ln -sfn /srv/digibit/staging/releases/30e54f5-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - آرتیفکت پنل از worktree تمیز روی `35dc635` (`npm ci && npm run build`): حجم ۱٬۴۸۲٬۰۳۲ بایت، sha256 `cb6b785a…`؛ `deploy-admin-staging.sh 35dc635-20261215` ← `nginx -t` سالم، پاسخ ۲۰۰. sha256 فایل‌های `index.html` (`a82c772f…`) و `main-C3VIVSM2.js` (`e82563f5…`) با بیلد لوکال و فایل سروشده یکی است. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/9c7f41b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - اسموک Playwright staging: ورود ادمین، باز شدن دیالوگ «مسدود کردن حساب» از سوییچ؛ ارسال بدون دلیل با پیام «دلیل مسدودکردن حساب را بنویس.» و بدون تغییر وضعیت رد شد؛ مسدودکردن مشتری «کاربر 4567» با دلیل تست، پاسخ API با `status=blocked`، `blockedReason` برابر دلیل و `blockedAt` ثبت‌شده؛ پروندهٔ مشتری دلیل و تاریخ ۱۴۰۵/۰۹/۲۴ را نشان داد؛ فعال‌کردن دوباره با تأیید کوتاه وضعیت را `active` و دلیل را خالی کرد؛ `PATCH` بدون دلیل با ۴۰۰ و همان پیام رد شد و حساب active ماند. موبایل ۳۷۵px: لیست و دیالوگ بدون سرریز افقی (۳۷۵/۳۷۵). تنها خطای کنسول همان ۴۰۰ عمدی بود. حساب smoke به وضعیت اول برگشت؛ production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۰:۳۵–۲۰:۴۲ — انتشار production برای U-12، اصلاحات تیکت و قفل سوپرادمین؛ پنل و API هم‌نسخه با staging.**
   - کد `main`: backend `30e54f5` (شامل U-12 `426453d`، کارشناس تیکت و قفل SuperAdmin) و پنل `9c7f41b`. بدون مایگریشن.
