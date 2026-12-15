@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `3bbf47f-20261214` | `/srv/digibit/staging/releases/` |
+| staging | `d598af1-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۱:۳۰ — لینک بازگشت به وب‌سایت در پنل کاربری.**
+  - پنل کاربری استورفرانت هدر و فوتر فروشگاه را پنهان می‌کند و راه برگشتی نداشت.
+    در `_ProfileLayout` لینک «بازگشت به وب‌سایت» هم در نوبار (دسکتاپ با متن، موبایل
+    آیکون‌دار با `aria-label`) و هم در سایدبار بالای کارت پروفایل اضافه شد؛ هر دو به `/`
+    می‌روند.
+  - در موبایل آیکون تکراری چت از نوبار پنهان شد تا جای جستجو و لینک سایت باز شود؛ منوی
+    سایدبار اسکرول‌پذیر شد و لینک سایت و کارت پروفایل پایین ثابت ماندند.
+  - `overflow-x: clip` روی `.arino-app` اسکرول افقی موجود در موبایل (ناشی از کارت‌های
+    داشبورد) را هم بست.
+  - استقرار staging به `d598af1-20261215` رفت که `e0c8936` (رفرر پرداخت) را هم دارد؛
+    API قبلی روی `3bbf47f-20261214` بود. کاربر تستی و داده‌اش بعد از بررسی پاک شدند.
+  - تأیید Playwright: لینک‌ها در `/profile` و `/profile/tickets`، کلیک هر دو به `/`،
+    حالت روشن/تاریک، موبایل ۳۹۰px بدون overflow افقی (`scrollWidth=390`)؛ اسکرین‌شات‌ها
+    بررسی شدند.
+  - rollback API: `ln -sfn /srv/digibit/staging/releases/3bbf47f-20261214 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۱:۰۰ — هم‌ردیفی چیپ‌ها و حذف اسکرول اضافهٔ پوسته.**
   - پنل staging به `055c623-20261215` رفت (`1011c68` + `055c623`)؛ API دست‌نخورده روی
