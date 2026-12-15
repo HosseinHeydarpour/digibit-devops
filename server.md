@@ -57,16 +57,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۳۸):
+نسخه‌های مستقر (۱۵ دسامبر ۲۰۲۶، ۱۹:۴۲):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `d528169-20261215` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `7ffd3cb-20261215` | همان |
 | worker | `d528169-20261215` | همان |
-| staging | `d528169-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `1b607aa-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `1f27531-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `eac8551-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `fd94002-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -163,6 +163,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۱۹:۳۵–۱۹:۴۲ — انتشار staging برای محدودکردن کارشناس مسئول به ادمین فعلی در تیکت‌ها.**
+  - تست e2e کامل روی `31256ef` با دیتابیس تمیز `digibit_e2e`: **۳۱/۳۱ سبز**. تست‌های هدفمند تیکت backend (۵ تست) و frontend (۲۳ تست) سبز، `npm run build` و `build-storybook` سبز.
+  - آرتیفکت API: چون staging در همان زمان با rollback هم‌زمان U-12 روی `d528169` بود، برای جلو نرفتن از rollback، از worktree تمیز روی `d528169` دو کامیت `718bec4` (پاسخ‌دهندهٔ فعلی) و `31256ef` (فقط ادمین فعلی به‌عنوان کارشناس) cherry-pick شد (tip `1b607aa`)؛ فایل‌های تیکت با main یکی هستند. publish بدون `jwt-keys.json`، حجم ۳۴٬۰۶۲٬۷۲۶ بایت، sha256 `ea0e2bf2…`؛ `deploy-staging.sh 1b607aa-20261215` ← healthy. rollback staging: `ln -sfn /srv/digibit/staging/releases/d528169-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - آرتیفکت پنل از worktree تمیز روی `fd94002`: حجم ۱٬۴۷۷٬۲۸۳ بایت، sha256 `f476e11c…`؛ `deploy-admin-staging.sh fd94002-20261215` ← `nginx -t` سالم، پاسخ ۲۰۰. sha256 فایل‌های `index.html` (`ee81464c…`) و `main-GW7AWBAY.js` (`16bf9796…`) با بیلد لوکال یکی است. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/eac8551-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+  - اسموک Playwright روی staging: لیست کارشناس فقط «بدون کارشناس» و «مدیر استیجینگ (من)» را نشان می‌دهد و «رامین عودت» اصلاً در گزینه‌ها نیست. `PATCH /api/v1/tickets/{id}/assign` عمدی به رامین با ۴۰۰ و پیام «تیکت را فقط می‌توان به ادمین فعلی یا بدون کارشناس سپرد.» رد شد. متن بالای کادر پاسخ همچنان «پاسخ شما با نام «مدیر استیجینگ» به عنوان ادمین ثبت می‌شود.» است. تنها خطای کنسول همان پاسخ عمدی ۴۰۰ بود. production دست نخورد.
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۹:۲۰–۱۹:۳۸ — U-12: دادهٔ ساختاریافته، breadcrumb چندسطحی و ItemList/Blog؛ فقط staging.**
   - کد روی `main`: `1f87305` (Product/Article/Blog/ItemList/breadcrumb) و `426453d`
