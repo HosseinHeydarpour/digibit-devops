@@ -64,7 +64,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `v6cfbfbf-20261213` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `v274db77-20261213` | همان |
 | worker | `v6cfbfbf-20261213` | همان |
-| staging | `fcb557a-20261215` | `/srv/digibit/staging/releases/` |
+| staging | `3e38f00-20261215` | `/srv/digibit/staging/releases/` |
 | پنل | `ve3068b4-20261213` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `055c623-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -163,6 +163,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۵ دسامبر ۲۰۲۶، ۰۲:۱۰ — اصلاح نسبت لوگوی فوتر و تولتیپ تیتر کارت‌ها.**
+  - لوگوی فوتر (`_FooterArino`) با `h-16` بدون `w-auto` کشیده می‌شد؛ `w-auto object-contain`
+    اضافه شد تا نسبت طبیعی ۳۸۷×۱۳۰ حفظ شود. تأیید Playwright: رندر ۱۹۱×۶۴ با نسبت
+    ۲٫۹۷۷ برابر نسبت طبیعی؛ حالت تاریک هم ۱۹۱×۶۴.
+  - تیتر کارت‌های محصول (`_ArinoProductCard`، `_ArinoCarouselProductCard`، `_ProductCard`،
+    `_SectionProductList`، علاقه‌مندی‌ها) و مقالات (`_BlogCard`، مقالات مرتبط،
+    `_BlogSidebar`) ویژگی `title` گرفتند تا با نگه‌داشتن موس تیتر کامل در تولتیپ مرورگر
+    دیده شود؛ بریدن با سه‌نقطه (`line-clamp`) حفظ/تکمیل شد.
+  - تأیید Playwright با تیتر بلند تزریقی: کارت محصول دو خط + سه‌نقطه، کارت مقاله یک خط +
+    سه‌نقطه، و `title` کامل روی `h3`/`h2`.
+  - staging روی `3e38f00-20261215`؛ rollback API:
+    `ln -sfn /srv/digibit/staging/releases/fcb557a-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۵ دسامبر ۲۰۲۶، ۰۱:۵۰ — تغییر عنوان لینک به «بازگشت به فروشگاه».**
   - عنوان و متن لینک نوبار و سایدبار پنل کاربری از «بازگشت به وب‌سایت» به «بازگشت به
