@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، آماده rollback) | `8084d92-20261215` | همان |
 | worker | `7ffd3cb-20261215` | همان |
 | staging | `7ffd3cb-20261215` | `/srv/digibit/staging/releases/` |
-| پنل | `055c623-20261215` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `ec5da0e-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ec5da0e-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
@@ -73,7 +73,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > مایگریشن‌های `20261213210020_Phase1Hardening` و `20261214202746_AddTicketAttachmentMessage`
 > روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `7ffd3cb-20261215`.
 > rollback API: `digibit-switch-api.sh green` ← `8084d92-20261215`؛ rollback پنل:
-> `ve3068b4-20261213`.
+> `055c623-20261215` (فقط اگر API هم به `8084d92` برگشت).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
 (`Auth__ExposeOtp=true`)؛ از استقرار `c8ecfd0` این رفتار در کد هم تضمین شده است.
@@ -191,6 +191,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
     و `gtag('config', 'G-Z7GZ9MJ17J')` هست و staging ندارد؛ بارگذاری صفحهٔ تولید در Chromium
     درخواست‌های `googletagmanager.com/gtag/js` و `google-analytics.com/g/collect` را فرستاد؛
     `journalctl -p err` برای blue و worker خطایی نداشت؛ canonical خانه و `og:image` سالم ماندند.
+  - **اصلاح فوری پس از انتشار:** پنل قدیمی production (`055c623`) با API جدید که توکن را در کوکی
+    `httpOnly` برمی‌گرداند نمی‌توانست وارد شود (ورود با پیام «ایمیل یا رمز عبور نادرست است» رد شد).
+    پنل از همان کامیت staging یعنی `ec5da0e-20261215` (آرتیفکت ۱٬۴۷۷٬۸۷۹ بایت) با
+    `deploy-admin.sh ec5da0e-20261215` منتشر شد؛ ورود ادمین و باز شدن تب سئوی تنظیمات در مرورگر
+    واقعی تأیید شد. rollback پنل: `ln -sfn /srv/digibit/www/releases/backoffice/055c623-20261215
+    /srv/digibit/www/backoffice/current && systemctl reload nginx` (فقط همراه با API قدیمی).
 
 - **۱۵ دسامبر ۲۰۲۶، ۱۴:۰۵–۱۴:۱۵ — بستن OPS-004، OPS-002 و BO-008: تصویر OG ۱۲۰۰×۶۳۰ تولید و تست دستی فرم‌های سئو.**
   - تصویر `digibit-og-1200x630.png` (کراپ ۱۲۰۰×۶۳۰ از تصویر ۱۳۴۴×۷۵۶ قبلی) با `POST /api/v1/media`
