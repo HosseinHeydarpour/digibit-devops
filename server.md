@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۴۷):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۳:۲۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `f3382f9-20261216` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `fc92313-20261216` | همان |
 | worker | `f3382f9-20261216` | همان |
-| staging | `db00aa5-20261216` | `/srv/digibit/staging/releases/` |
+| staging | `9b66ffe-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
-> درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
-> `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
+> درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
+> `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
 > روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `f3382f9-20261216`.
 > rollback API تولید: `digibit-switch-api.sh blue` ← `fc92313-20261216` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/f3382f9-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/db00aa5-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۲۳:۲۴ تا ۲۳:۲۹: انتشار `9b66ffe` روی staging و رفع خطای دامنهٔ زرین‌پال staging با سندباکس.**
+  - کد `main`: `9b66ffe` روی `65134e9`، `374c21c` و `db00aa5` (پنج کامیت بعد از نسخهٔ staging قبلی). `65134e9` جایگزینی سفارش باز در checkout را در برابر پرداخت زنده محافظت می‌کند: تراکنش Pending/Verified قبل از لغو با inquiry بررسی می‌شود و پرداخت‌شده نهایی، ناموفق بسته و در بانک/نامشخص با 409 بدون لغو سفارش برمی‌گردد؛ قفل ردیف سفارش در Verify، StartAsync، checkout، لغو مشتری و تغییر وضعیت ادمین یکسان شد و `/payments/request` همان attempt باز را برمی‌گرداند. `9b66ffe` زمان انتظار inquiry مسیر جایگزینی را با `Payments:CheckoutInquiryTimeoutSeconds` (پیش‌فرض ۴ ثانیه) محدود می‌کند. `374c21c` حداکثر یک سفارش PendingPayment باز برای هر کاربر نگه می‌دارد و سفارش منطبق را با 200 برمی‌گرداند.
+  - تست: `dotnet build` سبز؛ `CheckoutPaymentAttemptTests` ۸/۸ سبز؛ ۴۰۳ تست دامنهٔ Order/Payment/Checkout/Storefront/Cart/Promotion/Batch/Hardening سبز؛ فول‌سوییت اجرا نشد.
+  - علت خطای «دسترسی از این دامنه مجاز نمی‌باشد» در staging: مرچنت واقعی زرین‌پال فقط برای دامنهٔ ثبت‌شدهٔ `digibitshop.ir` فعال است و طبق قاعدهٔ تطابق دامنه، Referrer و callback باید روی همان دامنه باشند؛ درخواست از `staging.digibitshop.ir` (پرداخت‌های 100012 و 100013) رد می‌شد. در دیتابیس `digibit_staging` مقدار `StoreSettings.PaymentSandbox` به `true` تغییر کرد و ۱۴ تراکنش Pending قدیمی که با authority درگاه واقعی مانده بودند Failed شدند تا مسیر checkout جدید گیر نکند. production دست نخورد و روی درگاه واقعی با دامنهٔ `digibitshop.ir` است.
+  - بکاپ پیش از انتشار staging با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/staging-20261216-pre-9b66ffe.sql.gz` (۱۱۲٬۵۴۵ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `9b66ffe-20261216` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۴۷٬۳۲۳ بایت، sha256 `7b17c542c69b1bd8d56cd0fa547ced3a9250327ae4378a8f57be70d9d388e48e`. هش `Digibit.Api.dll` در بیلد محلی و staging یکی است (`58b32393…`).
+  - staging: `deploy-staging.sh 9b66ffe-20261216` ← `staging healthy`؛ `current` = `9b66ffe-20261216`؛ سرویس از ۲۳:۲۷:۴۰ active؛ `/health/ready` = ready و `/` = ۲۰۰؛ هدر `/payment` هنوز `Referrer-Policy: strict-origin-when-cross-origin` و `Cache-Control: no-store, no-cache`. تست مستقیم سندباکس: `request.json` کد ۱۰۰ و authority `S000...` گرفت و `StartPay` با مرورگر ۲۰۰ و صفحهٔ سندباکس بدون خطای دامنه برگشت.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/db00aa5-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. برای برگشت تنظیم سندباکس به درگاه واقعی (که روی staging خطای دامنه می‌دهد): `UPDATE "StoreSettings" SET "PaymentSandbox" = false;` در `digibit_staging`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۲۱:۴۶ تا ۲۱:۴۷: انتشار `db00aa5` (بازگشت پیش‌فرض بعد از ورود به صفحهٔ اصلی) روی staging.**
   - کد `main`: `db00aa5` (`fix(auth): return customers home after login by default`) روی `be8aea0` (`fix(cart): clear purchased items only after payment succeeds`). در `Login.cshtml.cs` مقدار پیش‌فرض `SafeReturnUrl()` از `/profile` به `/` تغییر کرد و لینک «ویرایش شماره» در `Login.cshtml` هم برای نبود `returnUrl` روی `/` تنظیم شد؛ ورود از صفحهٔ محافظت‌شده همچنان به همان صفحه برمی‌گردد و `/profile` فقط وقتی باز می‌شود که صریحاً مقصد یا `returnUrl` باشد. بدون مایگریشن.

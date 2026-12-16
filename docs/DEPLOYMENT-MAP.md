@@ -1,7 +1,7 @@
 # نقشه دیپلوی دیجی‌بیت
 
 > مرجع وضعیت سرور: `server.md` · تصمیم‌ها: `adr/0001`, `adr/0002`, `adr/0003`
-> آخرین به‌روزرسانی: ۱۵ دسامبر ۲۰۲۶
+> آخرین به‌روزرسانی: ۱۶ دسامبر ۲۰۲۶
 
 این سند می‌گوید **چه چیزی، کجا، روی کدام پورت و از کدام آرتیفکت** اجرا می‌شود.
 
@@ -206,6 +206,7 @@ python DevOps\scripts\remote.py @DevOps\scripts\deploy-api.sh <tag>
 - دیتابیس `digibit_staging`، رسانه و لاگ جدا؛ ۶۷ محصول نمونه داخلش هست.
 - ادمین staging: `digibitshop.ir@gmail.com` با رمز `STAGING_ADMIN_PASSWORD` در `access.env`.
 - `Auth__ExposeOtp=true` تا تست ورود بدون پیامک ممکن باشد.
+- درگاه پرداخت staging روی سندباکس زرین‌پال است (`StoreSettings.PaymentSandbox=true`)؛ درگاه واقعی فقط روی دامنهٔ ثبت‌شدهٔ `digibitshop.ir` در production کار می‌کند و روی `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد.
 - workerها خاموش؛ rehearsal هیچ پیامک/ایمیلی نمی‌فرستد.
 - تغییرات staging هیچ اثری روی production ندارد (دیتابیس و فایل جدا).
 
