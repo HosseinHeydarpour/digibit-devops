@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۰:۱۸):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۲:۳۹):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `4fd794c-20261216` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `1b30c3a-20261215` | همان |
 | worker | `4fd794c-20261216` | همان |
-| staging | `4fd794c-20261216` | `/srv/digibit/staging/releases/` |
+| staging | `3925296-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh green` ← `1b30c3a-20261215` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/1b30c3a-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/173f4b0-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/4fd794c-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -165,6 +165,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۱۲:۳۷–۱۲:۳۹ — T01-1 روی staging: جایگزینی اسلایدر و هفت کاروسل صفحهٔ اصلی با موتور سبک scroll-snap و حذف کامل Swiper از صفحات.**
+  - کد: کامیت `3925296` روی `origin/main` (`4fd794c`) در شاخهٔ `feat/T01-1-lightweight-carousels`؛ هنوز به main مرج یا روی production منتشر نشده است.
+  - تغییر: هر هشت بخش صفحهٔ اصلی (اسلایدر، شگفت‌انگیز، جدیدترین، محبوب‌ترین، پربازدید، کاروسل سفارشی، برندها، مقالات) به `data-carousel` منتقل شدند؛ `arino-carousels.js` (۷٬۳۴۱ بایت) پخش خودکار ۶ ثانیه‌ای اسلایدر، توقف با hover/focus، ناوبری کیبورد، RTL، `prefers-reduced-motion` و دکمه‌های واقعی با `aria-label` فارسی را پوشش می‌دهد؛ `swiper-bundle.min.css/js` از `_Layout.cshtml` حذف و `arino-carousels.js` با `defer` بارگذاری شد؛ لینک اسلایدها `rel="noopener noreferrer"` گرفت.
+  - تست: ۳۵ تست `StorefrontTests.Home_*` و تست کاروسل مقالات بلاگ روی `4fd794c` + تغییر سبز شد (یک تست میزبان به‌خاطر رقابت فایل مشترک `jwt-keys.json` ابتدا خطا داد و تک‌تک دوباره سبز شد)؛ کل مجموعه تست اجرا نشد.
+  - آرتیفکت: `dotnet publish -c Release -r linux-x64 --self-contained false` از worktree تمیز `3925296`، بدون `jwt-keys.json`؛ tar.gz حجم ۳۴٬۰۸۵٬۸۱۹ بایت، sha256 `31e8e59b0b96e10a535ec06ecc85d261224e27b80253e4f1eac6d64b911ffd81`.
+  - بکاپ پیش از استقرار: `backup-db-verify.sh digibit_staging staging-20261216-pre-t01-1.sql.gz` → `/srv/digibit/backups/db/staging-20261216-pre-t01-1.sql.gz` (۱۰۹٬۲۳۲ بایت، ۴۵ جدول، ۶ کاربر، بازیابی آزمایشی سالم).
+  - استقرار: `deploy-staging.sh 3925296-20261216` ← `staging healthy`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/4fd794c-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. production دست نخورد.
+  - تأیید: `/health/live` و `/health/ready` ۲۰۰؛ Playwright روی staging: ۷ کاروسل `is-ready`، اسلایدر با ۲ اسلاید/۲ نقطه/دکمه‌های فارسی، `rel=noopener noreferrer`، صفر تگ یا درخواست Swiper، `arino-carousels.js` با `defer`، صفر خطای کنسول و صفر درخواست ناموفق. حجم انتقال صفحهٔ اصلی با بر+گزیپ nginx: ۱٬۶۸۴٬۸۷۹ → ۱٬۶۲۳٬۳۸۲ بایت (۶۱٬۴۹۷ بایت کمتر)، درخواست‌ها ۴۷ → ۴۵، انتقال JS ۹۶٬۷۹۸ → ۴۰٬۲۳۰ بایت (۵۸٫۴٪ کمتر). سرریز افقی جدیدی در ۳۷۵px و ۱۲۸۰px دیده نشد (سرریز ۱۲px فعلی ۱۲۸۰px از `#mega-menu-fire-target` قدیمی است، نه کاروسل‌ها).
 
 - **۱۶ دسامبر ۲۰۲۶، ۰۰:۱۰–۰۰:۱۸ — U-14 روی staging: سرعت صفحهٔ اصلی، کش دارایی‌ها و حذف no-store از HTML عمومی.**
   - کد `main`: `4fd794c` — درخواست‌های مستقل صفحهٔ اصلی (خانه، محصولات، برندها، بلاگ و کاروسل‌ها) با `Task.WhenAll` موازی شدند؛ احراز هویت `StorefrontApiClient` یک‌بار در هر درخواست انجام و کش می‌شود (و با ورود/ثبت‌نام همان درخواست باطل می‌شود) تا چند درخواست موازی روی DbContext تداخل نکنند. کش دادهٔ `/api/v1/home` (۶۰ ثانیه، نسخه‌دار با `StorefrontCache`) حفظ و با هر تغییر کاتالوگ/بنر/چیدمان خانه باطل می‌شود.
