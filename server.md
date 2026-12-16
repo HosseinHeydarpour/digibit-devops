@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۸:۵۷):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۰:۱۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `d173ac4-20261216` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `62843e1-20261216` | همان |
-| worker | `d173ac4-20261216` | همان |
-| staging | `d173ac4-20261216` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `fc92313-20261216` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `d173ac4-20261216` | همان |
+| worker | `fc92313-20261216` | همان |
+| staging | `fc92313-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `d173ac4-20261216`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `62843e1-20261216` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/62843e1-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `fc92313-20261216`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `d173ac4-20261216` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/d173ac4-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/62843e1-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/d173ac4-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۲۰:۰۷ تا ۲۰:۱۰: انتشار `fc92313` (ادغام T01-1، حذف توضیح دسته‌ها از صفحهٔ اصلی و همگام‌سازی AGENTS) روی staging و production.**
+  - کد `main`: `fc92313` (merge commit روی `d173ac4` و `481c98a`). T01-1: موتور Swiper 11.2.4 ماژولار `swiper-custom.min.js` (۸۰٬۷۳۲ بایت) جای باندل ۱۵۳٬۳۸۰ بایتی، حذف `swiper-bundle.min.js/css`، دکمه‌های ناوبری `<button>` با `aria-label` فارسی و `defer` برای هر دو اسکریپت، نقطه‌های سفارشی `data-carousel-dot` با هدف لمسی ۲۴×۲۴ و نقطهٔ ۸px با فاصلهٔ ۱۶px (`--dot-shift`)، autoplay ۶ ثانیه‌ای با توقف روی hover/focus و reduced-motion، و حذف CSS بلااستفادهٔ `.swiper-pagination-bullet`. `dfcebe4`: حذف توضیحات کارت‌های دسته از صفحهٔ اصلی. `5a25d20`: به‌روزرسانی `backend/AGENTS.md` برای برد بدهی `debt.mjs`. اصلاحات a11y/کنتراست `origin/main` حفظ شدند. بدون مایگریشن تازه.
+  - تست: فول‌سوییت backend **۷۲۴/۷۲۴ سبز** (۲۵m۴۴s، صفر skip) با تمپلیت جدا `digibit_test_template_fc92313` (اجرای هم‌زمان دیگر روی تمپلیت پیش‌فرض تداخل داشت). `dotnet build` سبز.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261216-pre-fc92313.sql.gz` (۱۱۰٬۱۴۸ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261216-pre-fc92313.sql.gz` (۸۹٬۶۴۱ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `fc92313-20261216` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۳۷٬۳۵۶ بایت، sha256 `91bf8ff24b0447e48bec59e165db0c69c362cf2d8d38fb9788e99c76bb37df91`. همان آرشیو برای staging و production استفاده شد. هش‌های `Digibit.Api.dll` (`618377a6…`)، `storefront.css` (`0ba02f77…`)، `arino-carousels.js` (`edfa86bc…`) و `swiper-custom.min.js` (`2ec81cdf…`) در بیلد لوکال، staging و production یکسان است.
+  - staging: `deploy-staging.sh fc92313-20261216` ← `staging healthy`؛ `current` = `fc92313-20261216`؛ `/health/ready` ۲۰۰.
+  - بازبینی بصری/رفتاری Playwright روی staging و production (دسکتاپ ۱۴۴۰ و موبایل ۳۷۵): صفحهٔ اصلی ۲۰۰، ۷/۷ کاروسل `swiper-initialized`، اسلایدر با ۲ اسلاید autoplay را از ۰ به ۱ برد، کلیک دکمهٔ بعدی و کلید جهت کیبورد اسلاید را عوض کرد، دکمه‌های نقطه ۲۴×۲۴ با نقطهٔ ۸px و فاصلهٔ مرکز ۱۶px و دکمه‌های قبلی/بعدی ۴۸×۴۸ با `aria-label` فارسی، ۹ کارت دسته بدون هیچ گره توضیح (`itemprop="description"`)، صفر دارایی `swiper-bundle`، هر دو اسکریپت `defer`، صفر خطای کنسول/صفحه/درخواست، موبایل ۳۷۵ بدون سرریز افقی.
+  - production: `deploy-api.sh fc92313-20261216` ← `traffic -> blue (8080)` و `healthy: fc92313-20261216`؛ `current-blue` و `current-worker` و `last-known-good` روی `fc92313-20261216`، `current-green` روی `d173ac4-20261216` برای rollback. `/health/live` و `/health/ready` و `/category/mobile` ۲۰۰؛ HTML عمومی `public, max-age=0, must-revalidate`؛ `journalctl` واحدهای blue/worker/staging از ۲۰:۰۰ بدون warning/error؛ همهٔ سرویس‌ها active.
+  - rollback API تولید: `digibit-switch-api.sh green` ← `d173ac4-20261216` (worker: `ln -sfn /srv/digibit/api/releases/d173ac4-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/d173ac4-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۱۸:۵۳–۱۸:۵۶ — انتشار دسترس‌پذیری صفحهٔ اصلی و اصلاح هندسهٔ نقطه‌های اسلایدر (`d173ac4`) روی staging و production.**
   - کد `main`: `6826152` (a11y صفحهٔ اصلی: combobox/listbox جستجو، نام لینک اینماد، کنتراست AA، ترتیب تیترها، landmark فوتر، حذف aria-labelهای ناهمخوان) و `d173ac4` (برگرداندن نقطه‌های هیرو به فاصلهٔ ۱۶px و مرکز اصلی با حفظ ناحیهٔ لمسی ۲۴×۲۴). تست‌های هدفمند روی `62843e1`: ۸/۸ و روی `d173ac4`: ۲/۲ (اسلایدر/جستجو) سبز؛ `dotnet build` سبز؛ CI فول‌سوییت با پوش `main` اجرا می‌شود.
