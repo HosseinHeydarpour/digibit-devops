@@ -46,8 +46,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | سرویس | وضعیت | مسیر |
 |---|---|---|
-| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (آماده rollback) |
-| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (فعال) |
+| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (فعال) |
+| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (آماده rollback) |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
 | پنل staging | فعال | `admin-staging.digibitshop.ir` (عمومی، بدون Basic Auth) |
@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۱:۲۸):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۱:۴۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `a57f782-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `4ee59e5-20261217` | همان |
-| worker | `a57f782-20261217` | همان |
-| staging | `a57f782-20261217` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `672a258-20261217` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `a57f782-20261217` | همان |
+| worker | `672a258-20261217` | همان |
+| staging | `672a258-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `a57f782-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `4ee59e5-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/4ee59e5-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `672a258-20261217`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `a57f782-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/a57f782-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/4ee59e5-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/a57f782-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۰۱:۳۶ تا ۰۱:۴۰: انتشار `672a258` (کوتاه‌کردن متن بخش «چرا دیجی‌بیت شاپ؟» به دو خط) روی staging و production.**
+  - کد `main`: `672a258` (`fix(home): shorten features copy to two lines`). متن پاراگراف `_SectionFeatures.cshtml` به «خرید لوازم جانبی موبایل و کامپیوتر با قیمت مشخص و ارسال پیشتاز.» کوتاه شد. بدون migration.
+  - تست: `dotnet build` سبز (۲۲ warning، ۰ error)؛ جستجوی `لورم` در سورس صفر؛ فول‌سوییت تست‌ها اجرا نشد.
+  - بکاپ پیش از انتشار: staging `staging-20261217-pre-672a258.sql.gz` (۱۱۲٬۸۴۳ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261217-pre-672a258.sql.gz` (۹۲٬۷۳۲ بایت، ۴۵ جدول، ۶ کاربر)؛ بازیابی آزمایشی هر دو سالم.
+  - آرتیفکت `672a258-20261217` از worktree تمیز: حجم ۳۴٬۰۴۵٬۹۳۱ بایت، sha256 `ba83bc59…`؛ هش `Digibit.Api.dll` (`5b563ee9…`) در بیلد محلی، staging و production یکی است.
+  - staging: `deploy-staging.sh 672a258-20261217` ← `staging healthy`؛ `current` = `672a258-20261217`؛ `/health/ready` ready و `/` ۲۰۰.
+  - production: `deploy-api.sh 672a258-20261217` ← `traffic -> blue (8080)` و `healthy: 672a258-20261217`؛ `current-blue`، `current-worker` و `last-known-good` روی `672a258-20261217`؛ `current-green` روی `a57f782-20261217` برای rollback؛ HTML زندهٔ staging و production متن جدید (۱)، متن قبلی (۰) و لورم (۰)؛ Playwright در ۳۲۰/۳۶۰/۱۲۸۰ روی هر دو محیط: متن دقیقاً ۲ خط (۷۲px)؛ چهار سرویس active؛ `journalctl -p err` پنج دقیقه اخیر blue/worker/staging خالی.
+  - rollback API تولید: `digibit-switch-api.sh green` ← `a57f782-20261217` (worker: `ln -sfn /srv/digibit/api/releases/a57f782-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/a57f782-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۰۱:۲۰ تا ۰۱:۲۸: انتشار `a57f782` (جایگزینی لورم ایپسوم بخش «چرا دیجی‌بیت شاپ؟») روی staging و production.**
   - کد `main`: `a57f782` (`fix(home): replace features lorem ipsum with real store copy`). متن ساختگی `_SectionFeatures.cshtml` با دو جملهٔ واقعی دربارهٔ کالاهای دیجیتال و لوازم جانبی موبایل و کامپیوتر، قیمت مشخص و موجودی به‌روز، ارسال با پست پیشتاز و امکان مرجوعی جایگزین شد. در دیتابیس‌های staging و production هیچ متن لورم‌ایپسومی نبود (شمارش pg_dump صفر). بدون migration.
