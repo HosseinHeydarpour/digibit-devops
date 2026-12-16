@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۰:۵۵):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۱:۱۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `df34592-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `9b66ffe-20261216` | همان |
-| worker | `df34592-20261217` | همان |
-| staging | `df34592-20261217` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `4ee59e5-20261217` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `df34592-20261217` | همان |
+| worker | `4ee59e5-20261217` | همان |
+| staging | `4ee59e5-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `df34592-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `9b66ffe-20261216` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/9b66ffe-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `4ee59e5-20261217`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `df34592-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/df34592-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/9b66ffe-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/df34592-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۰۱:۰۵ تا ۰۱:۱۴: انتشار `4ee59e5` (هم‌ترازی آیکون‌های موبایل و حذف زنگ) روی staging و production.**
+  - کد `main`: `4ee59e5` (`fix(header): align mobile action icons and remove bell shortcut`). در `_HeaderArino.cshtml` لینک زنگ تیکت از حالت واردشده حذف شد و کلاس `header-theme` دور دکمه تم اضافه شد؛ در `_ProfileLayout.cshtml` لینک زنگ اعلان تیکت و fetch خوانش‌نشده‌ها حذف شد؛ در `storefront.css` برای زیر `lg` رَپر تم و دکمه `#dark-mode-toggle` فلکس و وسط‌چین شدند تا مرکز عمودی همه آیکون‌ها یکی شود. بدون migration.
+  - تست: `dotnet build` سبز؛ ۶۷/۶۷ تست `HomeLayout` و `ProfilePasswordTests` سبز؛ Playwright محلی در ۳۲۰/۳۶۰/۷۶۸/۱۲۸۰ و پروداکشن در ۳۲۰/۳۶۰: مرکز عمودی همه آیکون‌ها ۳۲px، صفر هم‌پوشانی و بدون سرریز افقی؛ در حالت واردشده فقط سبد خرید، تم و حساب می‌مانند. فول‌سوییت مجدد اجرا نشد.
+  - بکاپ پیش از انتشار: staging `staging-20261217-pre-4ee59e5.sql.gz` (۱۱۲٬۸۴۲ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261217-pre-4ee59e5.sql.gz` (۹۲٬۴۹۴ بایت، ۴۵ جدول، ۶ کاربر)؛ بازیابی آزمایشی هر دو سالم.
+  - آرتیفکت `4ee59e5-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۴۵٬۸۲۵ بایت، sha256 `185bd616…`؛ هش `Digibit.Api.dll` (`171759b9…`) و `storefront.css` (`7668acab…`) در بیلد محلی، staging و production یکی است.
+  - staging: `deploy-staging.sh 4ee59e5-20261217` ← `staging healthy`؛ `current` = `4ee59e5-20261217`؛ `/health/ready` ready و `/` ۲۰۰.
+  - production: `deploy-api.sh 4ee59e5-20261217` ← `traffic -> blue (8080)` و `healthy: 4ee59e5-20261217`؛ `current-blue`، `current-worker` و `last-known-good` روی `4ee59e5-20261217`؛ `current-green` روی `df34592-20261217` برای rollback؛ `StoreSettings.PaymentSandbox=false` و staging همچنان `true`. تأیید زنده: `/health/ready` هر سه سرویس و `/` و `/login` و staging `/` همه ۲۰۰؛ CSS سروشده شامل `header-theme` و `header-logo img`؛ چهار سرویس active؛ `journalctl -p err` پنج دقیقه اخیر blue/worker/staging خالی؛ Playwright پروداکشن: مرکز همه آیکون‌ها ۳۲px، صفر هم‌پوشانی.
+  - rollback API تولید: `digibit-switch-api.sh green` ← `df34592-20261217` (worker: `ln -sfn /srv/digibit/api/releases/df34592-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/df34592-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۰۰:۴۵ تا ۰۰:۵۵: انتشار `df34592` (اصلاح نوار بالای موبایل) روی staging و production.**
   - کد `main`: `df34592` (`fix(header): keep mobile logo and action icons from overlapping`). در `_HeaderArino.cshtml` کلاس‌های `header-row/header-menu/header-logo/header-actions` اضافه شد و در `storefront.css` برای عرض کمتر از `lg` چیدمان گرید `auto minmax(0, 1fr) auto` با لوگوی وسط (ارتفاع حداکثر ۴۰px)، و فاصله‌های کم‌تر آیکون‌ها زیر ۷۶۸px اعمال شد تا لوگو و آیکون‌ها در ۳۲۰px و ۳۶۰px (مهمان و واردشده) و تبلت ۷۶۸px روی هم نیفتند؛ دسکتاپ بدون تغییر ماند. بدون migration.
