@@ -57,13 +57,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۳:۲۷):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۰:۰۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `f3382f9-20261216` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `fc92313-20261216` | همان |
-| worker | `f3382f9-20261216` | همان |
+| api (blue، فعال) | `9b66ffe-20261216` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `f3382f9-20261216` | همان |
+| worker | `9b66ffe-20261216` | همان |
 | staging | `9b66ffe-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -71,9 +71,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `f3382f9-20261216`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `fc92313-20261216` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `9b66ffe-20261216`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `f3382f9-20261216` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/f3382f9-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/db00aa5-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
@@ -166,6 +166,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۰۰:۰۵ تا ۰۰:۰۸: انتشار `9b66ffe` روی production با همان آرتیفکت staging و تأیید فول‌سوییت.**
+  - تست: فول‌سوییت backend در Release با تمپلیت جدا `digibit_test_template_9b66ffe`: **۷۳۹/۷۳۹ سبز** (۲۹m۲۶s، صفر skip، صفر fail)؛ `dotnet build` سبز.
+  - کد `main`: `9b66ffe` شامل `374c21c` (یک سفارش باز برای هر کاربر و استفاده مجدد از سفارش منطبق)، `65134e9` (بررسی تراکنش زنده با inquiry قبل از لغو، قفل ردیف سفارش در Verify/StartAsync/checkout/لغو/وضعیت ادمین و استفاده مجدد از تلاش پرداخت باز) و `9b66ffe` (محدودکردن انتظار inquiry جایگزینی به `CheckoutInquiryTimeoutSeconds` پیش‌فرض ۴ ثانیه). بدون migration جدید.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/prod-20261217-pre-9b66ffe.sql.gz` (۹۲٬۰۰۰ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت همان `9b66ffe-20261216` staging است: حجم ۳۴٬۰۴۷٬۳۲۳ بایت، sha256 `7b17c542…`؛ هش `Digibit.Api.dll` تولید، staging و بیلد محلی یکی است (`58b32393…`). آپلود به `/tmp/digibit-api-9b66ffe-20261216.tar.gz` و `deploy-api.sh 9b66ffe-20261216` ← `traffic -> blue (8080)` و `healthy: 9b66ffe-20261216`.
+  - production: `current-blue`، `current-worker` و `last-known-good` روی `9b66ffe-20261216`؛ `current-green` روی `f3382f9-20261216` برای rollback؛ `StoreSettings.PaymentSandbox=false` (درگاه واقعی روی دامنه اصلی) و staging همچنان `true` (سندباکس). تأیید زنده: `/health/live` و `/health/ready` (۸۰۸۰ و ۸۰۸۲) و `/health/ready` staging همه سالم؛ `https://digibitshop.ir/`، `/login` و staging `/` همه ۲۰۰؛ هدر `/payment` تولید `Referrer-Policy: strict-origin-when-cross-origin` و `Cache-Control: no-store, no-cache`؛ چهار سرویس active؛ `journalctl -p err` پنج دقیقه اخیر برای blue/worker/staging خالی.
+  - rollback API تولید: `digibit-switch-api.sh green` ← `f3382f9-20261216` (worker: `ln -sfn /srv/digibit/api/releases/f3382f9-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging بدون تغییر: `ln -sfn /srv/digibit/staging/releases/db00aa5-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۲۳:۲۴ تا ۲۳:۲۹: انتشار `9b66ffe` روی staging و رفع خطای دامنهٔ زرین‌پال staging با سندباکس.**
   - کد `main`: `9b66ffe` روی `65134e9`، `374c21c` و `db00aa5` (پنج کامیت بعد از نسخهٔ staging قبلی). `65134e9` جایگزینی سفارش باز در checkout را در برابر پرداخت زنده محافظت می‌کند: تراکنش Pending/Verified قبل از لغو با inquiry بررسی می‌شود و پرداخت‌شده نهایی، ناموفق بسته و در بانک/نامشخص با 409 بدون لغو سفارش برمی‌گردد؛ قفل ردیف سفارش در Verify، StartAsync، checkout، لغو مشتری و تغییر وضعیت ادمین یکسان شد و `/payments/request` همان attempt باز را برمی‌گرداند. `9b66ffe` زمان انتظار inquiry مسیر جایگزینی را با `Payments:CheckoutInquiryTimeoutSeconds` (پیش‌فرض ۴ ثانیه) محدود می‌کند. `374c21c` حداکثر یک سفارش PendingPayment باز برای هر کاربر نگه می‌دارد و سفارش منطبق را با 200 برمی‌گرداند.
