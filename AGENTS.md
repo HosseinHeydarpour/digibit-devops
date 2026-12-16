@@ -13,8 +13,10 @@ Repository: `https://github.com/HosseinHeydarpour/digibit-devops` (private).
   `server.md` in the same task.
 - Secrets live only in `access.env` and `keys/` (both gitignored), or in a secret store
   once one exists. Never commit, echo or paste them into code, logs, tickets or chat.
-- Skipped or deferred work does not stay in chat. Record it under
-  `## کارهای باقی‌مانده` in `server.md` until the debt board has a `#devops` section.
+- Skipped or deferred work does not stay in chat. Record it with the debt board CLI
+  (`owner devops`) at
+  `D:\digibit-market\website\tasks and arc\company\memory\technical-debt\debt.mjs`; `server.md`
+  keeps server state, not the debt list.
 
 ## The rules
 
