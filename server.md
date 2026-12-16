@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۲۹):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۴۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `f3382f9-20261216` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `fc92313-20261216` | همان |
 | worker | `f3382f9-20261216` | همان |
-| staging | `f3382f9-20261216` | `/srv/digibit/staging/releases/` |
+| staging | `db00aa5-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh blue` ← `fc92313-20261216` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/fc92313-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/f3382f9-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۲۱:۴۶ تا ۲۱:۴۷: انتشار `db00aa5` (بازگشت پیش‌فرض بعد از ورود به صفحهٔ اصلی) روی staging.**
+  - کد `main`: `db00aa5` (`fix(auth): return customers home after login by default`) روی `be8aea0` (`fix(cart): clear purchased items only after payment succeeds`). در `Login.cshtml.cs` مقدار پیش‌فرض `SafeReturnUrl()` از `/profile` به `/` تغییر کرد و لینک «ویرایش شماره» در `Login.cshtml` هم برای نبود `returnUrl` روی `/` تنظیم شد؛ ورود از صفحهٔ محافظت‌شده همچنان به همان صفحه برمی‌گردد و `/profile` فقط وقتی باز می‌شود که صریحاً مقصد یا `returnUrl` باشد. بدون مایگریشن.
+  - تست: `dotnet build -c Release` سبز و ۲۰ تست مرتبط با ورود در `StorefrontTests` سبز (شامل `Existing_user_login_without_return_url_goes_home`، ورود با `returnUrl` معتبر و هشدار حساب مسدود). فول‌سوییت اجرا نشد.
+  - بکاپ پیش از انتشار staging با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/staging-20261216-pre-db00aa5.sql.gz` (۱۱۱٬۰۴۹ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `db00aa5-20261216` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۴۰٬۳۹۰ بایت، sha256 `403680a1085657645a9ec56f3cdaeab188c7dcf8e8b35f5fbff0930bfa471f86`. هش `Digibit.Api.dll` در بیلد لوکال و staging یکسان است (`fea10911…`).
+  - staging: `deploy-staging.sh db00aa5-20261216` ← `staging healthy`؛ `current` = `db00aa5-20261216`؛ `/health/ready` ۲۰۰ و `/login` ۲۰۰؛ سرویس active. production دست نخورد (`current-green` و worker و `last-known-good` روی `f3382f9-20261216`، `current-blue` روی `fc92313-20261216`).
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/f3382f9-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۲۱:۲۴ تا ۲۱:۲۹: اصلاح loopback فروشگاه در اسلات‌های blue/green تولید.**
   - علت: `Storefront__ApiBaseUrl` فقط در `.env` مشترک با مقدار ثابت `http://127.0.0.1:8080` بود و `web-green.env` آن را override نمی‌کرد. بعد از انتشار `f3382f9` روی green (پورت ۸۰۸۲)، صفحهٔ ورود green درخواست‌های داخلی Razor را به blue قدیمی (پورت ۸۰۸۰، نسخهٔ `fc92313`) می‌فرستاد؛ لاگ ۲۱:۲۲:۳۷ نشان داد `POST /login?handler=Verify` از green به `http://127.0.0.1:8080/api/v1/auth/otp/verify` رفت و پاسخ `200` گرفت، پس هشدار حساب مسدود نمایش داده نمی‌شد.
