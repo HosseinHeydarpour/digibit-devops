@@ -57,13 +57,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۰۰:۱۸):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۰:۱۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `1b30c3a-20261215` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `30e54f5-20261215` | همان |
-| worker | `1b30c3a-20261215` | همان |
+| api (blue، فعال) | `4fd794c-20261216` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `1b30c3a-20261215` | همان |
+| worker | `4fd794c-20261216` | همان |
 | staging | `4fd794c-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -71,10 +71,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage` و `20261215183305_AddCategoryFaqAndNoIndex`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `1b30c3a-20261215`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `30e54f5-20261215` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/30e54f5-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/9c7f41b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `4fd794c-20261216`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `1b30c3a-20261215` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/1b30c3a-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/173f4b0-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -173,6 +173,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - آرتیفکت از `4fd794c`: `dotnet publish -c Release -r linux-x64 --self-contained false`، بدون `jwt-keys.json`، حجم ۳۴٬۰۸۵٬۲۱۱ بایت، sha256 `1de22772…`؛ `deploy-staging.sh 4fd794c-20261216` ← healthy.
   - تأیید staging: `/` و `/product/…` با `public, max-age=0, must-revalidate` و بدون `Pragma`؛ `/cart` و `/login` با `no-store, no-cache`؛ `/css/storefront.css` و `/js/storefront.js` با `public,max-age=31536000,immutable`؛ swiper با `?v=`؛ TTFB محلی staging در ۵ اجرا ۰٫۰۶۸ تا ۰٫۱۲۴ ثانیه. production دست نخورد.
   - rollback staging: `ln -sfn /srv/digibit/staging/releases/1b30c3a-20261215 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - تکمیل production (۱۰:۱۵–۱۰:۱۸): بکاپ `/srv/digibit/backups/db/prod-20261216-pre-u14.sql.gz` (۸۴٬۵۳۴ بایت، ۴۵ جدول، ۶ کاربر، بازیابی آزمایشی سالم)؛ همان آرتیفکت staging از روی `/srv/digibit/staging/releases/4fd794c-20261216` در سرور بسته‌بندی شد (sha256 آرشیو `d37e3267…`) و `deploy-api.sh 4fd794c-20261216` ← `traffic -> blue (8080)` و `healthy: 4fd794c-20261216`؛ worker روی `4fd794c-20261216`، green روی `1b30c3a-20261215` برای rollback. تأیید زنده: خانه، محصول و `/category/mobile` با `public, max-age=0, must-revalidate` و بدون Pragma؛ `/cart` و `/login` با `no-store, no-cache`؛ CSS/JS/swiper با `public,max-age=31536000,immutable` و swiper نسخه‌دار؛ لینک دستهٔ موبایل و JSON-LD سالم؛ TTFB محلی تولید ۰٫۰۸۱ تا ۰٫۱۳۴ ثانیه (یک نمونه ۰٫۴۲۱)؛ `journalctl -p err` برای blue و worker خالی.
 
 - **۱۵ دسامبر ۲۰۲۶، ۲۳:۲۴–۲۳:۲۸ — تکمیل U-13 روی production: اعمال درخت دسته‌ها، متن و FAQ شش دسته، noindex و انتقال ۶۷ محصول؛ پنل هشدارهای مخفی/noindex.**
   - API تولید قبلاً در انتشار `23:14–23:24` روی `1b30c3a-20261215` (green) رفت و مایگریشن `AddCategoryFaqAndNoIndex` اعمال شد. در این مرحله دادهٔ محتوا روی دیتابیس `digibit` اجرا شد: بکاپ `/srv/digibit/backups/db/prod-20261215-pre-u13-category.sql.gz` (۶۶٬۳۲۴ بایت، ۴۵ جدول، ۵ کاربر، بازیابی آزمایشی سالم)؛ سپس `node DevOps/scripts/apply-u13-categories.mjs prod` و SQL حاصل روی `digibit` (۶۷ محصول، ۰ محصول یتیم).
