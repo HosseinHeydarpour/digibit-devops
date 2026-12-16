@@ -20,7 +20,7 @@ for slot in blue green worker; do
 done
 
 write_env() {
-  local file=$1 port=$2 workers=$3
+  local file=$1 port=$2 workers=$3 web=${4:-0}
   if [ ! -f "$file" ]; then
     cat > "$file" <<EOF
 ASPNETCORE_URLS=http://127.0.0.1:${port}
@@ -32,10 +32,18 @@ EOF
     chmod 0644 "$file"
     echo "wrote $file"
   fi
+  if [ "$web" = 1 ]; then
+    # Each slot's Razor storefront must call its own loopback API, not the other slot.
+    if grep -q '^Storefront__ApiBaseUrl=' "$file"; then
+      sed -i "s|^Storefront__ApiBaseUrl=.*|Storefront__ApiBaseUrl=http://127.0.0.1:${port}|" "$file"
+    else
+      printf 'Storefront__ApiBaseUrl=http://127.0.0.1:%s\n' "$port" >> "$file"
+    fi
+  fi
 }
-write_env "$root/web-blue.env" 8080 false
-write_env "$root/web-green.env" 8082 false
-write_env "$root/worker.env" 8083 true
+write_env "$root/web-blue.env" 8080 false 1
+write_env "$root/web-green.env" 8082 false 1
+write_env "$root/worker.env" 8083 true 0
 
 cat > /etc/systemd/system/digibit-web@.service <<'EOF'
 [Unit]

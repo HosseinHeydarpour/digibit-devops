@@ -57,7 +57,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۰۷):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۲۹):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -66,7 +66,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | worker | `f3382f9-20261216` | همان |
 | staging | `f3382f9-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
@@ -76,7 +76,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > نیاز: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/fc92313-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +166,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۲۱:۲۴ تا ۲۱:۲۹: اصلاح loopback فروشگاه در اسلات‌های blue/green تولید.**
+  - علت: `Storefront__ApiBaseUrl` فقط در `.env` مشترک با مقدار ثابت `http://127.0.0.1:8080` بود و `web-green.env` آن را override نمی‌کرد. بعد از انتشار `f3382f9` روی green (پورت ۸۰۸۲)، صفحهٔ ورود green درخواست‌های داخلی Razor را به blue قدیمی (پورت ۸۰۸۰، نسخهٔ `fc92313`) می‌فرستاد؛ لاگ ۲۱:۲۲:۳۷ نشان داد `POST /login?handler=Verify` از green به `http://127.0.0.1:8080/api/v1/auth/otp/verify` رفت و پاسخ `200` گرفت، پس هشدار حساب مسدود نمایش داده نمی‌شد.
+  - اصلاح: اسکریپت idempotent `scripts/sync-web-env.sh` اضافه شد و `scripts/setup-bluegreen.sh` برای نصب‌های بعدی هم به‌روز شد. `Storefront__ApiBaseUrl=http://127.0.0.1:8080` به `web-blue.env` و `Storefront__ApiBaseUrl=http://127.0.0.1:8082` به `web-green.env` اضافه شد؛ نسخهٔ قبلی هر دو فایل در `web-{blue,green}.env.pre-loopback.bak` است.
+  - اعمال بدون downtime: ترافیک موقتاً به blue (8080) رفت، `digibit-web@green` ری‌استارت شد، `/health/ready` روی ۸۰۸۲ سالم شد و env پروسهٔ green مقدار `Storefront__ApiBaseUrl=http://127.0.0.1:8082` را نشان داد، سپس ترافیک به green (8082) برگشت. تأیید: تست ورود ناموفق از صفحهٔ ورود تولید در ژورنال green به `http://127.0.0.1:8082/api/v1/auth/login` رفت (۴۰۱)، `/health/ready` پاسخ ۲۰۰ داد و سرویس‌ها active هستند. rollback: بازگرداندن `.pre-loopback.bak`ها و ری‌استارت green در بازهٔ توقف کوتاه.
+  - مستند `docs/DEPLOYMENT-MAP.md` دربارهٔ override شدن `Storefront__ApiBaseUrl` در `web-*.env` به‌روز شد.
+
+- **۱۶ دسامبر ۲۰۲۶، ۲۱:۲۵ تا ۲۱:۲۷: انتشار پنل staging با `ae78d4f` (همگام‌سازی سوییچ مسدودسازی).**
+  - کد `main` بک‌آفیس: `ae78d4f` (`fix(customers): sync block switch after confirmation`). بعد از تأیید دیالوگ مسدودسازی، `resetToggle` هم `writeValue` و هم `onModelChange` را صدا می‌زند تا `NgModel` مقدار قدیمی کلیک را نگه ندارد و اسلاید بدون رفرش خاموش شود.
+  - تست و ساخت: ۳۰/۳۰ تست `customer-list.spec.ts` سبز، `npm run build` و `npm run build-storybook` موفق، eslint و prettier بدون خطا.
+  - آرتیفکت `ae78d4f-20261216` از `dist/backoffice/browser`: حجم ۱٬۴۸۲٬۳۹۶ بایت، sha256 `490671bd35274572ca1fe3340b3e8392d4e25630f957cd27681c64717f1e98e5`. هش `main-BBGYVMNL.js` در بیلد لوکال و staging یکسان است (`deb43008…`).
+  - staging: `deploy-admin-staging.sh ae78d4f-20261216` ← `staging panel deployed: ae78d4f-20261216`؛ `current` روی `ae78d4f-20261216`، پاسخ HTTPS صفحه ۲۰۰ و فایل `main-BBGYVMNL.js` ۲۰۰ است. production پنل دست نخورد و روی `6c3842b-20261215` است.
+  - rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۲۰:۵۶ تا ۲۱:۰۷: انتشار `f3382f9` (هشدار حساب مسدود در صفحهٔ ورود) روی staging و production.**
   - کد `main`: `f3382f9` (`fix(auth): show blocked account alert on storefront login`). صفحهٔ ورود برای حساب مسدود پس از تأیید رمز یا کد پیامکی، هشدار «حساب کاربری شما توسط مدیر سایت مسدود شده است.» و لینک تماس با مدیر (`/contact`) نمایش می‌دهد. APIهای `/api/v1/auth/login` و `/api/v1/auth/otp/verify` برای حساب غیرفعال `403` با پیام مشخص برمی‌گردانند و توکن یا کوکی صادر نمی‌شود؛ Swagger و endpoint map به‌روز شدند. بدون مایگریشن.

@@ -141,7 +141,7 @@ UFW: `22, 80, 443`. بقیه بسته.
 | `Payments__PublicBaseUrl` | `https://digibitshop.ir` (staging: `https://staging.digibitshop.ir`) |
 | `Payments__SimulatorEnabled` | `false` (staging و production) |
 
-پورت و کلیدهای worker **در فایل‌های `web-*.env` و `worker.env`** override می‌شوند.
+پورت و کلیدهای worker **در فایل‌های `web-*.env` و `worker.env`** override می‌شوند. `Storefront__ApiBaseUrl` هم باید در `web-blue.env` روی `http://127.0.0.1:8080` و در `web-green.env` روی `http://127.0.0.1:8082` باشد تا فروشگاه هر اسلات API همان اسلات را صدا بزند (`scripts/sync-web-env.sh` این را idempotent تضمین می‌کند).
 
 ---
 
