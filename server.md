@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۲:۳۹):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۲:۴۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `4fd794c-20261216` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `1b30c3a-20261215` | همان |
 | worker | `4fd794c-20261216` | همان |
-| staging | `3925296-20261216` | `/srv/digibit/staging/releases/` |
+| staging | `3e8e5bf-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -165,6 +165,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۱۲:۴۰–۱۲:۴۸ — U-15 روی staging: ایندکس‌های ترکیبی لیست‌ها و noindex پارامترهای sort و ردیابی.**
+  - کد `main`: `3e8e5bf` — مایگریشن `20261216091322_AddSeoListIndexes` چهار ایندکس `IX_Products_CategoryId_Status_IsActive_CreatedAt`، `IX_Categories_ParentId_IsActive`، `IX_BlogPosts_CategoryId_Status_PublishedAtUtc` و `IX_ProductImages_ProductId_IsPrimary` را می‌سازد. در `ProductListingModel` هر صفحهٔ لیست با `?sort` یا پارامترهای ردیابی (`utm_*`، `gclid`، `fbclid`، `yclid`، `msclkid`، `ttclid`، `igshid`، `mc_cid`، `mc_eid`) `noindex, follow` می‌گیرد و canonical تمیز می‌ماند؛ `?page=` همچنان `index, follow` و self-canonical است.
+  - تست هدفمند: ۳۵ تست (`U15_*`، `ProductCategorySeoTests`، `SeoPhaseZeroTests`) سبز. فول‌سوییت backend برای این تغییر اجرا نشد.
+  - بکاپ پیش از مایگریشن staging: `/srv/digibit/backups/db/staging-20261216-pre-u15-indexes.sql.gz` (۱۰۹٬۲۳۱ بایت، ۴۵ جدول، ۶ کاربر، بازیابی آزمایشی سالم).
+  - آرتیفکت `3e8e5bf`: حجم ۳۴٬۰۸۲٬۷۴۸ بایت، sha256 `00c53005…`؛ `deploy-staging.sh 3e8e5bf-20261216` ← healthy؛ staging الان روی `3e8e5bf-20261216` است (جایگزین `3925296` شد). production دست نخورد.
+  - تأیید staging: هر چهار ایندکس در `pg_indexes` هستند؛ `EXPLAIN` با `enable_seqscan=off` روی لیست محصولات `IX_Products_CategoryId_Status_IsActive_CreatedAt` را با Bitmap Index Scan استفاده کرد؛ `/category/mobile?sort=cheapest`، `?utm_source=newsletter`، `?utm_campaign=x&utm_medium=y` و `?gclid=1` همه `noindex, follow` با canonical تمیز؛ `/category/mobile?page=2` با `index, follow` و canonical `?page=2`.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/4fd794c-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (ستون‌ها/ایندکس‌های تازه به نسخهٔ قدیم آسیبی نمی‌زنند).
 
 - **۱۶ دسامبر ۲۰۲۶، ۱۲:۳۷–۱۲:۳۹ — T01-1 روی staging: جایگزینی اسلایدر و هفت کاروسل صفحهٔ اصلی با موتور سبک scroll-snap و حذف کامل Swiper از صفحات.**
   - کد: کامیت `3925296` روی `origin/main` (`4fd794c`) در شاخهٔ `feat/T01-1-lightweight-carousels`؛ هنوز به main مرج یا روی production منتشر نشده است.
