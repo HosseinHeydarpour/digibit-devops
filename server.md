@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۱:۱۴):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۰۱:۲۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `4ee59e5-20261217` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `df34592-20261217` | همان |
-| worker | `4ee59e5-20261217` | همان |
-| staging | `4ee59e5-20261217` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `a57f782-20261217` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `4ee59e5-20261217` | همان |
+| worker | `a57f782-20261217` | همان |
+| staging | `a57f782-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `4ee59e5-20261217`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `df34592-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/df34592-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `a57f782-20261217`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `4ee59e5-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/4ee59e5-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/df34592-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/4ee59e5-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۰۱:۲۰ تا ۰۱:۲۸: انتشار `a57f782` (جایگزینی لورم ایپسوم بخش «چرا دیجی‌بیت شاپ؟») روی staging و production.**
+  - کد `main`: `a57f782` (`fix(home): replace features lorem ipsum with real store copy`). متن ساختگی `_SectionFeatures.cshtml` با دو جملهٔ واقعی دربارهٔ کالاهای دیجیتال و لوازم جانبی موبایل و کامپیوتر، قیمت مشخص و موجودی به‌روز، ارسال با پست پیشتاز و امکان مرجوعی جایگزین شد. در دیتابیس‌های staging و production هیچ متن لورم‌ایپسومی نبود (شمارش pg_dump صفر). بدون migration.
+  - تست: `dotnet build` سبز؛ جستجوی `لورم` در سورس صفر؛ پس از انتشار، HTML زندهٔ staging و production شامل متن جدید (۱) و بدون لورم (۰) است.
+  - بکاپ پیش از انتشار: staging `staging-20261217-pre-a57f782.sql.gz` (۱۱۲٬۸۴۷ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261217-pre-a57f782.sql.gz` (۹۲٬۷۳۰ بایت، ۴۵ جدول، ۶ کاربر)؛ بازیابی آزمایشی هر دو سالم.
+  - آرتیفکت `a57f782-20261217` از worktree تمیز: حجم ۳۴٬۰۴۶٬۱۴۶ بایت، sha256 `bb2b0dba…`؛ هش `Digibit.Api.dll` (`6242ebf3…`) در بیلد محلی، staging و production یکی است.
+  - staging: `deploy-staging.sh a57f782-20261217` ← `staging healthy`؛ `current` = `a57f782-20261217`؛ `/health/ready` ready و `/` ۲۰۰ و متن جدید در HTML.
+  - production: `deploy-api.sh a57f782-20261217` ← `traffic -> green (8082)` و `healthy: a57f782-20261217`؛ `current-green`، `current-worker` و `last-known-good` روی `a57f782-20261217`؛ `current-blue` روی `4ee59e5-20261217` برای rollback؛ `/health/ready` هر دو اسلات و staging و `/` staging و production ۲۰۰؛ HTML تولید بدون لورم و شامل متن جدید؛ چهار سرویس active؛ `journalctl -p err` پنج دقیقه اخیر green/worker/staging خالی.
+  - rollback API تولید: `digibit-switch-api.sh blue` ← `4ee59e5-20261217` (worker: `ln -sfn /srv/digibit/api/releases/4ee59e5-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/4ee59e5-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۰۱:۰۵ تا ۰۱:۱۴: انتشار `4ee59e5` (هم‌ترازی آیکون‌های موبایل و حذف زنگ) روی staging و production.**
   - کد `main`: `4ee59e5` (`fix(header): align mobile action icons and remove bell shortcut`). در `_HeaderArino.cshtml` لینک زنگ تیکت از حالت واردشده حذف شد و کلاس `header-theme` دور دکمه تم اضافه شد؛ در `_ProfileLayout.cshtml` لینک زنگ اعلان تیکت و fetch خوانش‌نشده‌ها حذف شد؛ در `storefront.css` برای زیر `lg` رَپر تم و دکمه `#dark-mode-toggle` فلکس و وسط‌چین شدند تا مرکز عمودی همه آیکون‌ها یکی شود. بدون migration.
