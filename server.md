@@ -57,26 +57,27 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۳:۵۶):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۵:۲۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `3e8e5bf-20261216` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `4fd794c-20261216` | همان |
-| worker | `3e8e5bf-20261216` | همان |
-| staging | `481c98a-20261216` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `62843e1-20261216` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `3e8e5bf-20261216` | همان |
+| worker | `62843e1-20261216` | همان |
+| staging | `62843e1-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `3e8e5bf-20261216`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `4fd794c-20261216` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/4fd794c-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `62843e1-20261216`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `3e8e5bf-20261216` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/3e8e5bf-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/5cb4e5d-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/481c98a-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
 در staging پیامک OTP فرستاده نمی‌شود (هزینه ندارد) و کد در پاسخ API برمی‌گردد
@@ -165,6 +166,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۶ دسامبر ۲۰۲۶، ۱۵:۱۰–۱۵:۲۵ — تکمیل U-11 (BE-013/BE-015/FE-005): آدرس‌های مطلق و srcset کارت‌ها، و backfill تصاویر موجود روی staging و production.**
+  - کد `main`: `0b6a749` و اصلاح UNIX `62843e1` (شامل `6826152` از main). `ProductDtoAsync`، جزئیات محصول، فهرست محصولات و کارت‌های کالکشن، `url`/`imageUrl`/`url400`/`url800` را با `Site:Url` مطلق می‌کنند (بدون وابستگی به Host در کش)؛ `AbsoluteUrl` فقط http/https را مطلق می‌شناسد تا `/media/...` روی لینوکس نسبی بماند. کارت‌های `_ArinoProductCard` و `_ArinoCarouselProductCard` حالا `srcset`/`sizes` دارند.
+  - endpoint ادمین `POST /api/v1/media/backfill` با dry-run پیش‌فرض و `apply=true` اضافه شد (فقط دیسک؛ S3 رد می‌شود) + اسکریپت `DevOps/scripts/backfill-media.mjs` و مستند OpenAPI. فول‌سوییت backend روی `0b6a749`: **۷۱۷/۷۱۷ سبز** (۳۱m۴۶s)؛ تست‌های هدفمند روی `62843e1`: ۸/۸ سبز.
+  - بکاپ‌ها: دیتابیس `staging-20261216-pre-u11-rest.sql.gz` (۱۰۹٬۳۲۲ بایت) و `prod-20261216-pre-be013.sql.gz` (۸۶٬۴۳۳ بایت)؛ رسانه‌ها `/srv/digibit/backups/media/staging-20261216-pre-be013.tar.gz` (۳٬۳۱۸٬۱۶۱ بایت) و `prod-20261216-pre-be013.tar.gz` (۲٬۳۴۲٬۰۴۷ بایت).
+  - staging: `deploy-staging.sh 62843e1-20261216` ← healthy. Backfill: ۴۶ پردازش، ۰ خطا؛ قبل ۱٬۵۴۶٬۱۷۸ بایت → اصلی ۱٬۵۲۳٬۸۹۲ بایت + کپی‌های ۴۰۰/۸۰۰ برابر ۱٬۱۶۹٬۸۶۰ بایت؛ اجرای دوباره ۰ پردازش (۷۷ skip). کارت‌ها/محصولات staging آدرس مطلق و `srcset` دارند.
+  - production: آرتیفکت staging در سرور بسته‌بندی شد (sha256 `f483d93e…`) و `deploy-api.sh 62843e1-20261216` ← `traffic -> blue (8080)` و healthy؛ worker روی `62843e1`، green روی `3e8e5bf` برای rollback. Backfill: ۴۷ پردازش، ۰ خطا؛ قبل ۱٬۵۸۳٬۱۰۸ بایت → اصلی ۱٬۵۶۰٬۳۱۰ بایت + کپی‌ها ۱٬۲۰۲٬۶۳۲ بایت؛ اجرای دوباره ۰ پردازش (۷۰ skip). تأیید زنده: `imageUrl/url400/url800` مطلق، فایل `-400.webp` با ۲۰۰ و `image/webp`، `srcset` مطلق در صفحهٔ محصول و کارت دسته، `health/ready` = ready.
+  - بدهی‌های `BE-013`، `BE-014`، `BE-015` و `FE-005` بسته شدند. `U-17` همچنان زمان‌بندی‌شده (حدود ۱۳–۱۵ ژانویه) است.
 
 - **۱۶ دسامبر ۲۰۲۶، ۱۲:۴۰–۱۲:۴۸ — U-15 روی staging: ایندکس‌های ترکیبی لیست‌ها و noindex پارامترهای sort و ردیابی.**
   - کد `main`: `3e8e5bf` — مایگریشن `20261216091322_AddSeoListIndexes` چهار ایندکس `IX_Products_CategoryId_Status_IsActive_CreatedAt`، `IX_Categories_ParentId_IsActive`، `IX_BlogPosts_CategoryId_Status_PublishedAtUtc` و `IX_ProductImages_ProductId_IsPrimary` را می‌سازد. در `ProductListingModel` هر صفحهٔ لیست با `?sort` یا پارامترهای ردیابی (`utm_*`، `gclid`، `fbclid`، `yclid`، `msclkid`، `ttclid`، `igshid`، `mc_cid`، `mc_eid`) `noindex, follow` می‌گیرد و canonical تمیز می‌ماند؛ `?page=` همچنان `index, follow` و self-canonical است.
