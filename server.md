@@ -57,13 +57,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۰:۵۹):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۲۱:۰۷):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `fc92313-20261216` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `d173ac4-20261216` | همان |
-| worker | `fc92313-20261216` | همان |
+| api (green، فعال) | `f3382f9-20261216` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `fc92313-20261216` | همان |
+| worker | `f3382f9-20261216` | همان |
 | staging | `f3382f9-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -71,9 +71,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `fc92313-20261216`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `d173ac4-20261216` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/d173ac4-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `f3382f9-20261216`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `fc92313-20261216` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/fc92313-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
@@ -167,13 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
-- **۱۶ دسامبر ۲۰۲۶، ۲۰:۵۶ تا ۲۰:۵۹: انتشار `f3382f9` (هشدار حساب مسدود در صفحهٔ ورود) روی staging.**
+- **۱۶ دسامبر ۲۰۲۶، ۲۰:۵۶ تا ۲۱:۰۷: انتشار `f3382f9` (هشدار حساب مسدود در صفحهٔ ورود) روی staging و production.**
   - کد `main`: `f3382f9` (`fix(auth): show blocked account alert on storefront login`). صفحهٔ ورود برای حساب مسدود پس از تأیید رمز یا کد پیامکی، هشدار «حساب کاربری شما توسط مدیر سایت مسدود شده است.» و لینک تماس با مدیر (`/contact`) نمایش می‌دهد. APIهای `/api/v1/auth/login` و `/api/v1/auth/otp/verify` برای حساب غیرفعال `403` با پیام مشخص برمی‌گردانند و توکن یا کوکی صادر نمی‌شود؛ Swagger و endpoint map به‌روز شدند. بدون مایگریشن.
   - تست: فول‌سوییت backend **۷۲۴/۷۲۴ سبز** (۲۹m۰۶s، صفر skip)؛ `dotnet build` سبز.
-  - بکاپ پیش از انتشار staging با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/staging-20261216-pre-f3382f9.sql.gz` (۱۱۰٬۱۴۹ بایت، ۴۵ جدول، ۶ کاربر).
-  - آرتیفکت `f3382f9-20261216` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۳۷٬۷۴۰ بایت، sha256 `25357c655b6015dfcce6937b0b516f0b9f2612ad2f6513ec23af12c4f582723c`. هش‌های `Digibit.Api.dll` (`e26a5399…`) و `storefront.css` (`ccf2570e…`) در بیلد لوکال و staging یکسان است.
-  - staging: `deploy-staging.sh f3382f9-20261216` ← `staging healthy`؛ `current` = `f3382f9-20261216`؛ `/health/ready` ۲۰۰؛ `/login` ۲۰۰ و CSS شامل `.auth-blocked`؛ `journalctl` خطای اجرایی تازه ندارد. production دست نخورد (`current-blue` و worker و `last-known-good` روی `fc92313-20261216`، green روی `d173ac4-20261216`).
-  - rollback staging: `ln -sfn /srv/digibit/staging/releases/fc92313-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261216-pre-f3382f9.sql.gz` (۱۱۰٬۱۴۹ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261216-pre-f3382f9.sql.gz` (۹۰٬۷۶۸ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `f3382f9-20261216` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۳۷٬۷۴۰ بایت، sha256 `25357c655b6015dfcce6937b0b516f0b9f2612ad2f6513ec23af12c4f582723c`. هش‌های `Digibit.Api.dll` (`e26a5399…`) و `storefront.css` (`ccf2570e…`) در بیلد لوکال، staging و production یکسان است.
+  - staging: `deploy-staging.sh f3382f9-20261216` ← `staging healthy`؛ `current` = `f3382f9-20261216`؛ `/health/ready` ۲۰۰؛ `/login` ۲۰۰ و CSS شامل `.auth-blocked`.
+  - production: همان فایل‌های staging در سرور بسته‌بندی شد (آرشیو ۳۴٬۱۰۸٬۰۸۸ بایت، sha256 `b21fd6f2…`)؛ `deploy-api.sh f3382f9-20261216` ← `traffic -> green (8082)` و `healthy: f3382f9-20261216`؛ `current-green` و `current-worker` و `last-known-good` روی `f3382f9-20261216`، `current-blue` روی `fc92313-20261216` برای rollback. تأیید زنده: `/health/ready` ۲۰۰، `/login` ۲۰۰، CSS شامل `.auth-blocked`، هر چهار سرویس active و خطای اجرایی تازه در ژورنال green/worker نبود.
+  - rollback API تولید: `digibit-switch-api.sh blue` ← `fc92313-20261216` (worker: `ln -sfn /srv/digibit/api/releases/fc92313-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/fc92313-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۶ دسامبر ۲۰۲۶، ۲۰:۰۷ تا ۲۰:۱۰: انتشار `fc92313` (ادغام T01-1، حذف توضیح دسته‌ها از صفحهٔ اصلی و همگام‌سازی AGENTS) روی staging و production.**
   - کد `main`: `fc92313` (merge commit روی `d173ac4` و `481c98a`). T01-1: موتور Swiper 11.2.4 ماژولار `swiper-custom.min.js` (۸۰٬۷۳۲ بایت) جای باندل ۱۵۳٬۳۸۰ بایتی، حذف `swiper-bundle.min.js/css`، دکمه‌های ناوبری `<button>` با `aria-label` فارسی و `defer` برای هر دو اسکریپت، نقطه‌های سفارشی `data-carousel-dot` با هدف لمسی ۲۴×۲۴ و نقطهٔ ۸px با فاصلهٔ ۱۶px (`--dot-shift`)، autoplay ۶ ثانیه‌ای با توقف روی hover/focus و reduced-motion، و حذف CSS بلااستفادهٔ `.swiper-pagination-bullet`. `dfcebe4`: حذف توضیحات کارت‌های دسته از صفحهٔ اصلی. `5a25d20`: به‌روزرسانی `backend/AGENTS.md` برای برد بدهی `debt.mjs`. اصلاحات a11y/کنتراست `origin/main` حفظ شدند. بدون مایگریشن تازه.
