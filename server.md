@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۳:۲۱):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۳:۳۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (green، فعال) | `3e8e5bf-20261216` | `/srv/digibit/api/releases/` |
 | api (blue، آماده rollback) | `4fd794c-20261216` | همان |
 | worker | `3e8e5bf-20261216` | همان |
-| staging | `fda4d72-20261216` | `/srv/digibit/staging/releases/` |
+| staging | `5cb4e5d-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh blue` ← `4fd794c-20261216` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/4fd794c-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/57b2243-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/fda4d72-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -175,16 +175,17 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - rollback staging: `ln -sfn /srv/digibit/staging/releases/4fd794c-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (ستون‌ها/ایندکس‌های تازه به نسخهٔ قدیم آسیبی نمی‌زنند).
   - تکمیل production (۱۳:۱۰–۱۳:۲۱): فول‌سوییت backend روی `3e8e5bf`: **۷۱۱/۷۱۱ سبز** (۲۷m۰۸s). بکاپ `/srv/digibit/backups/db/prod-20261216-pre-u15-indexes.sql.gz` (۸۶٬۰۱۷ بایت، ۴۵ جدول، ۶ کاربر، بازیابی آزمایشی سالم). چون نسخهٔ staging همان لحظه با انتشار موازی کاروسل جایگزین شده بود، آرتیفکت از worktree تمیز `3e8e5bf` ساخته شد: حجم ۳۴٬۰۸۲٬۶۱۰ بایت، sha256 `425c009d…`؛ `deploy-api.sh 3e8e5bf-20261216` ← `traffic -> green (8082)` و healthy؛ worker روی `3e8e5bf-20261216` و blue روی `4fd794c-20261216` برای rollback. تأیید production: هر چهار ایندکس در `pg_indexes` دیتابیس `digibit` ساخته شد و `EXPLAIN` با `enable_seqscan=off` از `IX_Products_CategoryId_Status_IsActive_CreatedAt` استفاده کرد؛ `/category/mobile?sort=cheapest`، `?utm_source=newsletter` و `?gclid=1` همه `noindex, follow` با canonical تمیز؛ `/category/mobile?page=2` با `index, follow` و canonical `?page=2`؛ هدرهای U-14 (HTML عمومی `public, max-age=0, must-revalidate`، CSS `immutable`، سبد `no-store`) سالم؛ `health/ready` = ready و لاگ خطای green/worker خالی.
 
-- **۱۶ دسامبر ۲۰۲۶، ۱۲:۳۷–۱۳:۱۹ — T01-1 روی staging: جایگزینی اسلایدر و هفت کاروسل صفحهٔ اصلی با موتور سبک scroll-snap، حذف کامل Swiper از صفحات و رفع باگ‌های اسلایدر و درگ موس.**
-  - کد: شاخهٔ `feat/T01-1-lightweight-carousels` (کامیت‌های `3925296`، `6bc15f8`، `054b7f1`، `f400dce`، `57b2243`، `fda4d72`) با merge commit `1651ecb` روی `origin/main` (`3e8e5bf`، شامل U-15) ادغام شد؛ هنوز به main مرج یا روی production منتشر نشده است.
+- **۱۶ دسامبر ۲۰۲۶، ۱۲:۳۷–۱۳:۳۴ — T01-1 روی staging: جایگزینی اسلایدر و هفت کاروسل صفحهٔ اصلی با موتور سبک scroll-snap، حذف کامل Swiper از صفحات و رفع باگ‌های اسلایدر و درگ موس.**
+  - کد: شاخهٔ `feat/T01-1-lightweight-carousels` (کامیت‌های `3925296`، `6bc15f8`، `054b7f1`، `f400dce`، `57b2243`، `fda4d72`، `5cb4e5d`) با merge commit `1651ecb` روی `origin/main` (`3e8e5bf`، شامل U-15) ادغام شد؛ هنوز به main مرج یا روی production منتشر نشده است.
   - تغییر اولیه: هر هشت بخش صفحهٔ اصلی (اسلایدر، شگفت‌انگیز، جدیدترین، محبوب‌ترین، پربازدید، کاروسل سفارشی، برندها، مقالات) به `data-carousel` منتقل شدند؛ `arino-carousels.js` پخش خودکار ۶ ثانیه‌ای اسلایدر، توقف با hover/focus، ناوبری کیبورد، RTL، `prefers-reduced-motion` و دکمه‌های واقعی با `aria-label` فارسی را پوشش می‌دهد؛ `swiper-bundle.min.css/js` از `_Layout.cshtml` حذف و `arino-carousels.js` با `defer` بارگذاری شد؛ لینک اسلایدها `rel="noopener noreferrer"` گرفت.
   - رفع باگ‌ها: اسلایدها دیگر از `scrollIntoView` استفاده نمی‌کنند تا با تغییر اسلاید صفحه به بالا برنگردد؛ اسلایدر اصلی با کلون اسلاید اول/آخر (`inert` و `aria-hidden`) حلقهٔ بی‌نهایت رفت‌وبرگشتی دارد؛ دکمهٔ توقف خودکار حذف شد (توقف روی hover/focus باقی است)؛ نقطه‌ها با همان ابعاد ۸px، فاصلهٔ ۱۶px و مرکز y=559 نسخهٔ Swiper برگشتند؛ مبنا در RTL برای اسکرول، لبهٔ راست (`rect.right - box.right`) شد.
-  - درگ موس مطابق خود `swiper-bundle.min.js`: `pointerdown` روی کانتینر با `preventDefault` (به‌جز کنترل‌های focusable مثل دکمه/ورودی) تا درگ بومی تصویر/متن شروع نشود؛ `pointermove`/`pointerup`/`pointercancel` روی `window`؛ آستانهٔ ۵px و بررسی زاویهٔ ۴۵° (درگ عمودی لغو می‌شود)؛ قوانین `shortSwipes`/`longSwipes` سوایپر: کشیدن کمتر از ۳۰۰ms در جهت حرکت اسلاید را عوض می‌کند و کشیدن طولانی‌تر فقط با جابه‌جایی حداقل ۵۰٪ عرض اسلاید؛ کلیک بعد از درگ با setTimeout(0) سرکوب و `preventDefault` روی pointerdown باعث می‌شود کلیک عادی لینک‌ها همچنان کار کند.
-  - تست: ۳۵ تست `StorefrontTests.Home_*` و تست کاروسل مقالات بلاگ پیش‌تر سبز شد؛ پس از رفع باگ‌ها ۶ تست هدفمند اسلایدر روی `1651ecb` سبز شد و رفتار staging با Playwright تأیید شد: درگ سریع ۳۰px روی تصویر محصول یک کارت جلو می‌برد، درگ آهسته ۴۰px (زیر نصف کارت) برمی‌گردد، درگ آهسته ۱۸۰px (بالای نصف کارت) جلو می‌برد، درگ عمودی نادیده گرفته می‌شود، اسلایدر اصلی در هر دو جهت و حلقه بدون تغییر `scrollY` کار می‌کند و کلیک عادی روی کارت محصول به صفحهٔ محصول می‌رود. کل مجموعه تست اجرا نشد.
-  - آرتیفکت نهایی: `fda4d72-20261216` (publish Release linux-x64 self-contained false، بدون `jwt-keys.json`؛ tar.gz حجم ۳۴٬۰۹۵٬۲۶۹ بایت، sha256 `1f9958629b4bc90fa116d8b67511c0e6630cf9c226212dd100427a33b3286606`). آرتیفکت‌های میانی `3925296`، `6bc15f8`، `054b7f1`، `1651ecb`، `f400dce` و `57b2243` هم روی staging آزمایش و سپس جایگزین شدند.
+  - درگ موس مطابق خود `swiper-bundle.min.js`: `pointerdown` روی کانتینر با `preventDefault` (به‌جز کنترل‌های focusable مثل دکمه/ورودی) تا درگ بومی تصویر/متن شروع نشود؛ `pointermove`/`pointerup`/`pointercancel` روی `window`؛ آستانهٔ ۵px و بررسی زاویهٔ ۴۵° (درگ عمودی لغو می‌شود)؛ قوانین `shortSwipes`/`longSwipes` سوایپر؛ کلیک بعد از درگ با setTimeout(0) سرکوب و کلیک عادی لینک‌ها حفظ می‌شود.
+  - رفع باگ درگ چندکارتی (پس از بررسی فیلم کاربر): مثل `onTouchEnd` سوایپر، اسنپ پایانی از روی `slidesGrid` تجمعی و موقعیت فعلی `translate` محاسبه می‌شود (`g` و `y=(h-grid[g])/v`)؛ برای کشیدن کوتاه‌تر از ۳۰۰ms مقصد `g±1` و برای کشیدن طولانی‌تر بر اساس آستانهٔ `0.5` اسلاید `g` یا `g±1` است. کد قبلی همیشه فقط `startPhysical±1` را هدف می‌گرفت و درگ طولانی چند اسلایدی بعد از رهاکردن به یک اسلاید بعد از شروع برمی‌گشت؛ الان نزدیک محل رهاکردن می‌نشیند و عرض متفاوت اسلایدها (مثل کارت 「مشاهده همه」 شگفت‌انگیز) هم در grid لحاظ می‌شود.
+  - تست: ۳۵ تست `StorefrontTests.Home_*` و تست کاروسل مقالات بلاگ پیش‌تر سبز شد؛ پس از رفع باگ‌ها ۶ تست هدفمند اسلایدر روی `1651ecb` سبز شد و تست‌های تعاملی Playwright اجرا شد: درگ ۱۰۴۸px آهسته روی شگفت‌انگیز در viewport 1920×860 از اسلاید ۰ به ۴ می‌رسد (قبلاً ۱ برمی‌گشت)، درگ برگشتی ۶۰۰px از ۴ به ۲ می‌رود، درگ سریع ۳۰px یک اسلاید جلو می‌رود، اسلایدر اصلی در هر دو جهت و حلقه بدون تغییر `scrollY` کار می‌کند و کلیک عادی روی کارت محصول به صفحهٔ محصول می‌رود. کل مجموعه تست اجرا نشد.
+  - آرتیفکت نهایی: `5cb4e5d-20261216` (publish Release linux-x64 self-contained false، بدون `jwt-keys.json`؛ tar.gz حجم ۳۴٬۰۹۵٬۲۶۸ بایت، sha256 `aff40d1685c6b723273907dc1620a30b0ebe19ae53926d8521d0ab73b971081b`). آرتیفکت‌های میانی `3925296`، `6bc15f8`، `054b7f1`، `1651ecb`، `f400dce`، `57b2243` و `fda4d72` هم روی staging آزمایش و سپس جایگزین شدند.
   - بکاپ پیش از استقرار: `staging-20261216-pre-t01-1.sql.gz` و `staging-20261216-pre-t01-1-fixes.sql.gz` (هر دو با بازیابی آزمایشی سالم؛ ۴۵ جدول، ۶ کاربر).
-  - استقرار: `deploy-staging.sh fda4d72-20261216` ← `staging healthy`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/57b2243-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. production دست نخورد.
-  - تأیید: `/health/ready` ۲۰۰ و ژورنال بدون خطا؛ Playwright نهایی روی staging: ۷ کاروسل `is-ready`، درگ‌های بالا روی شگفت‌انگیز/جدیدترین/محبوب‌ترین و اسلایدر اصلی درست، نقطه‌ها در `x=644/628, y=555` اندازهٔ ۸px (هم‌اندازهٔ production)، بدون دکمهٔ توقف و صفر تگ/درخواست Swiper، صفر خطای کنسول و صفر درخواست ناموفق، کلیک لینک محصول سالم. انتقال صفحهٔ اصلی همان ۱٬۶۲۳٬۳۸۲ بایت (۶۱٬۴۹۷ بایت کمتر از قبل) است.
+  - استقرار: `deploy-staging.sh 5cb4e5d-20261216` ← `staging healthy`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/fda4d72-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. production دست نخورد.
+  - تأیید: `/health/ready` ۲۰۰ و ژورنال بدون خطا؛ Playwright نهایی روی staging: ۷ کاروسل `is-ready`، درگ طولانی شگفت‌انگیز ۱۰۴۸px از ۰ به ۴ و برگشت ۶۰۰px از ۴ به ۲ (بدون پرش به اول)، درگ سریع ۳۰px یک اسلاید، ثابت‌ماندن `scrollY`، نقطه‌ها در `x=644/628, y=555` اندازهٔ ۸px، بدون دکمهٔ توقف و صفر تگ/درخواست Swiper، صفر خطای کنسول و صفر درخواست ناموفق. انتقال صفحهٔ اصلی همان ۱٬۶۲۳٬۳۸۲ بایت (۶۱٬۴۹۷ بایت کمتر از قبل) است.
 
 - **۱۶ دسامبر ۲۰۲۶، ۰۰:۱۰–۰۰:۱۸ — U-14 روی staging: سرعت صفحهٔ اصلی، کش دارایی‌ها و حذف no-store از HTML عمومی.**
   - کد `main`: `4fd794c` — درخواست‌های مستقل صفحهٔ اصلی (خانه، محصولات، برندها، بلاگ و کاروسل‌ها) با `Task.WhenAll` موازی شدند؛ احراز هویت `StorefrontApiClient` یک‌بار در هر درخواست انجام و کش می‌شود (و با ورود/ثبت‌نام همان درخواست باطل می‌شود) تا چند درخواست موازی روی DbContext تداخل نکنند. کش دادهٔ `/api/v1/home` (۶۰ ثانیه، نسخه‌دار با `StorefrontCache`) حفظ و با هر تغییر کاتالوگ/بنر/چیدمان خانه باطل می‌شود.
