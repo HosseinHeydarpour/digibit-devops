@@ -57,23 +57,23 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۳:۱۹):
+نسخه‌های مستقر (۱۶ دسامبر ۲۰۲۶، ۱۳:۲۱):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `4fd794c-20261216` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `1b30c3a-20261215` | همان |
-| worker | `4fd794c-20261216` | همان |
+| api (green، فعال) | `3e8e5bf-20261216` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `4fd794c-20261216` | همان |
+| worker | `3e8e5bf-20261216` | همان |
 | staging | `fda4d72-20261216` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `6c3842b-20261215` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال روی هر دو محیط وصل است: مرچنت واقعی در `StoreSettings`،
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env`، شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage` و `20261215183305_AddCategoryFaqAndNoIndex`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `4fd794c-20261216`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `1b30c3a-20261215` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/1b30c3a-20261215 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `3e8e5bf-20261216`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `4fd794c-20261216` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/4fd794c-20261216 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/57b2243-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ba96e23-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
@@ -173,6 +173,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - آرتیفکت `3e8e5bf`: حجم ۳۴٬۰۸۲٬۷۴۸ بایت، sha256 `00c53005…`؛ `deploy-staging.sh 3e8e5bf-20261216` ← healthy؛ staging الان روی `3e8e5bf-20261216` است (جایگزین `3925296` شد). production دست نخورد.
   - تأیید staging: هر چهار ایندکس در `pg_indexes` هستند؛ `EXPLAIN` با `enable_seqscan=off` روی لیست محصولات `IX_Products_CategoryId_Status_IsActive_CreatedAt` را با Bitmap Index Scan استفاده کرد؛ `/category/mobile?sort=cheapest`، `?utm_source=newsletter`، `?utm_campaign=x&utm_medium=y` و `?gclid=1` همه `noindex, follow` با canonical تمیز؛ `/category/mobile?page=2` با `index, follow` و canonical `?page=2`.
   - rollback staging: `ln -sfn /srv/digibit/staging/releases/4fd794c-20261216 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (ستون‌ها/ایندکس‌های تازه به نسخهٔ قدیم آسیبی نمی‌زنند).
+  - تکمیل production (۱۳:۱۰–۱۳:۲۱): فول‌سوییت backend روی `3e8e5bf`: **۷۱۱/۷۱۱ سبز** (۲۷m۰۸s). بکاپ `/srv/digibit/backups/db/prod-20261216-pre-u15-indexes.sql.gz` (۸۶٬۰۱۷ بایت، ۴۵ جدول، ۶ کاربر، بازیابی آزمایشی سالم). چون نسخهٔ staging همان لحظه با انتشار موازی کاروسل جایگزین شده بود، آرتیفکت از worktree تمیز `3e8e5bf` ساخته شد: حجم ۳۴٬۰۸۲٬۶۱۰ بایت، sha256 `425c009d…`؛ `deploy-api.sh 3e8e5bf-20261216` ← `traffic -> green (8082)` و healthy؛ worker روی `3e8e5bf-20261216` و blue روی `4fd794c-20261216` برای rollback. تأیید production: هر چهار ایندکس در `pg_indexes` دیتابیس `digibit` ساخته شد و `EXPLAIN` با `enable_seqscan=off` از `IX_Products_CategoryId_Status_IsActive_CreatedAt` استفاده کرد؛ `/category/mobile?sort=cheapest`، `?utm_source=newsletter` و `?gclid=1` همه `noindex, follow` با canonical تمیز؛ `/category/mobile?page=2` با `index, follow` و canonical `?page=2`؛ هدرهای U-14 (HTML عمومی `public, max-age=0, must-revalidate`، CSS `immutable`، سبد `no-store`) سالم؛ `health/ready` = ready و لاگ خطای green/worker خالی.
 
 - **۱۶ دسامبر ۲۰۲۶، ۱۲:۳۷–۱۳:۱۹ — T01-1 روی staging: جایگزینی اسلایدر و هفت کاروسل صفحهٔ اصلی با موتور سبک scroll-snap، حذف کامل Swiper از صفحات و رفع باگ‌های اسلایدر و درگ موس.**
   - کد: شاخهٔ `feat/T01-1-lightweight-carousels` (کامیت‌های `3925296`، `6bc15f8`، `054b7f1`، `f400dce`، `57b2243`، `fda4d72`) با merge commit `1651ecb` روی `origin/main` (`3e8e5bf`، شامل U-15) ادغام شد؛ هنوز به main مرج یا روی production منتشر نشده است.
