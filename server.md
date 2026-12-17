@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh blue` ← `2b75b89-20261217` و worker: `ln -sfn /srv/digibit/api/releases/2b75b89-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (مایگریشن‌ها فقط به جلو هستند و ستون‌های nullable جدید با کد قدیمی سازگارند؛ برای rollback داده از `prod-20261217-pre-chat.sql.gz` استفاده شود).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/dd8be06-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: API `ln -sfn /srv/digibit/staging/releases/8e67c07-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/4e45bc1-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
-> چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
+> چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. طبق درخواست مالک، پیوست‌ها فقط روی دیسک همین سرور می‌مانند (`Storage__Provider=local` در هر دو محیط) و از S3 استفاده نمی‌شود. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -165,6 +165,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۲۲:۳۰ تا ۲۳:۲۰: تکمیل کارهای باقی‌ماندهٔ فاز ۱ گفتگو (بدون تغییر کد production).**
+  - ذخیره‌سازی: طبق درخواست مالک فقط `Storage__Provider=local` در production و staging فعال است و پیوست‌ها روی دیسک همان سرور می‌مانند؛ مسیر S3 استفاده نمی‌شود (بدهی `BE-029` بسته شد).
+  - آیکون ویجت: فایل برند ۵۱۲×۵۱۲ `android-chrome-512x512.png` از طریق API پنل آپلود و sanitize شد؛ staging `/media/861f2817ca7643428d56535f1f5b5262.webp` و production `/media/97970452097a4e4681c0cb6ddf4730c2.webp`؛ هر دو با HTTP 200 و در `/api/v1/chat/widget` برگشتند (بدهی `BO-020` بسته شد).
+  - بازیابی بکاپ: یک فایل آزمایشی در `/srv/digibit/data/chat-uploads` ساخته شد، بکاپ گرفته و از tar استخراج و تأیید شد؛ سپس فایل آزمایشی پاک و بکاپ تمیز `2026-12-17.tar.gz` (۱۸۳ بایت) دوباره گرفته شد و در local mirror شد؛ پوشهٔ production صفر فایل دارد.
+  - Redis backplane: دو نمونهٔ محلی API از بیلد `68ff32c` روی پورت‌های 5072 و 5074 با Redis محلی و پیشوند `digibit-crosstest` اجرا شدند؛ پیام ارسالی به نمونهٔ اول در هاب ادمین نمونهٔ دوم دریافت شد (`cross-instance Redis backplane ok`). بدهی `OPS-008` بسته شد.
+  - مرورگرها و دسترس‌پذیری: جریان مهمان و پنل در Firefox، WebKit (Safari) و Chromium روی staging اجرا شد؛ axe روی ویجت و لیست پنل هیچ violation جدی/بحرانی نداشت؛ صفحه‌خوان واقعی همچنان تست نشده (بدهی `BO-021` باز است).
+  - E2E پنل: `e2e/chat.spec.ts` با API واقعی محلی و پنل اجرا شد؛ ۲ تست (setup + chat) سبز. مشاهدهٔ نتیجهٔ CI همچنان ممکن نشد (`BE-030` و `BO-022` باز هستند).
+  - داده‌های تست مرورگرها از staging پاک شدند؛ فقط گفتگوهای واقعی باقی ماندند.
 
 - **۱۷ دسامبر ۲۰۲۶، ۲۲:۲۵ تا ۲۲:۳۵: مدیریت منوها — جابه‌جایی منوی هدر با موس، شکل آیکون‌ها، متن‌های ثابت فوتر و ویرایش مستقیم متن فوتر در پیش‌نمایش؛ فقط staging.**
   - کد: بک‌اند `68ff32c` (`feat(menus): save editable footer texts and support inline editing`) روی main `8e67c07`؛ پنل `99f9618` (`feat(menus): reorder header items and edit footer texts inline`) روی main `956c997` (شامل چت `8e67c07` و پنل `4e45bc1` و اصلاحات چت `956c997`).
