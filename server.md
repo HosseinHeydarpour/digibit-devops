@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۴۵):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۴۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `7140913-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `2b75b89-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `c7dde17-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `7062178-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `7062178-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/6c3842b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/7140913-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/2b75b89-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ae78d4f-20261216 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۴:۴۶ تا ۱۴:۴۸: انتشار `c7dde17` (صفحهٔ جدید درباره ما) روی staging.**
+  - کد `main`: `c7dde17` (`feat(storefront): add designed about us page`) روی `2b75b89`. صفحه `/page/about` برای slug برابر `about` طرح اختصاصی می‌گیرد: بخش داستان ما با عکس هیرو، ماموریت و ارزش‌ها با سه کارت، چهار کارت آمار موقت با `[داده واقعی]` و دو کارت تیم با عکس و نام موقت. هدر و فوتر دست نخوردند؛ مسیرهای دیگر `Content.cshtml` همان صفحهٔ عمومی قبلی را نشان می‌دهند. بدون migration و بدون endpoint جدید.
+  - تست: `dotnet build Digibit.slnx` سبز (۰ خطا)؛ `AboutPageTests` و تست‌های محتوای `SeoUniqueMetaTests.U10_StaticPageUsesItsOwnTextWhenTheMetaFieldIsBlank`، `SeoPhaseZeroTests.U04_SeedDuplicatePagesRedirectToTheDedicatedRoutes` و `SeoPhaseZeroTests.U05_ContentPageSlugChange_RedirectsTheOldPage` همه سبز (۴/۴). Playwright روی محیط محلی در عرض‌های ۳۲۰ تا ۱۰۲۴ و حالت تاریک: بدون سرریز محتوای صفحه، بدون خطای کنسول، یک `h1`، کلیک CTA به بخش ارزش‌ها. فول‌سوییت اجرا نشد.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/staging-20261217-pre-c7dde17.sql.gz` (۱۳۶٬۱۸۴ بایت، ۴۵ جدول، ۱۲ کاربر).
+  - آرتیفکت `c7dde17-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۱۴۸٬۵۵۴ بایت، sha256 `75ec26ce…`؛ هش‌های `Digibit.Api.dll` (`13e41ec8…`)، `storefront.css` (`f61dd817…`) و `about-hero.webp` (`274098de…`). قبلی staging `2b75b89-20261217` بود.
+  - staging: `deploy-staging.sh c7dde17-20261217` ← `staging healthy: c7dde17-20261217`؛ `current` = `/srv/digibit/staging/releases/c7dde17-20261217`؛ سرویس active و `/health/ready` ۲۰۰؛ `/` و `/page/about` ۲۰۰؛ HTML صفحه شامل `about-page` و دو `about-team-card`؛ تصویر هیرو ۲۰۰ (۸۶٬۴۵۴ بایت)؛ `storefront.css` سروشده شامل قواعد `about-page`؛ `journalctl -p err` سه دقیقهٔ اخیر خالی.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/2b75b89-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۴:۲۵ تا ۱۴:۴۵: انتشار `2b75b89` (بک‌اند) و `7062178` (بک‌آفیس) برای رفع باگ حذف نشدن روش‌های ارسال روی staging و production.**
   - ریشهٔ باگ: `DELETE /api/v1/shipping-methods/{id}` اگر نام روش در سفارش‌ها بود آن را فقط غیرفعال می‌کرد و `{ deleted: false, method }` برمی‌گرداند؛ بک‌آفیس هم ردیف را با `includeInactive=true` دوباره نشان می‌داد و توست موفقیت می‌زد. چون سفارش‌ها نام و هزینهٔ ارسال را در خودشان (`ShippingMethodName`/`ShippingCost`) نگه می‌دارند و FK واقعی به `ShippingMethods` ندارند، حذف واقعی روش امن است. حالا API روش استفاده‌شده را هم واقعاً حذف می‌کند؛ روش پیش‌فرض و آخرین روش فعال همچنان با `409` محافظت می‌شوند. بک‌آفیس هم دکمهٔ حذف را با تایید و توست «روش ارسال حذف شد.» و بدون ردیف باقی‌مانده انجام می‌دهد و متن تایید/مستندات/Story به‌روز شد؛ بدون migration.
