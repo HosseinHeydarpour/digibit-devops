@@ -57,26 +57,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۱۱):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۴۵):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `7140913-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `06339b6-20261217` | همان |
-| worker | `7140913-20261217` | همان |
-| staging | `7140913-20261217` | `/srv/digibit/staging/releases/` |
-| پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
+| api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `7140913-20261217` | همان |
+| worker | `2b75b89-20261217` | همان |
+| staging | `2b75b89-20261217` | `/srv/digibit/staging/releases/` |
+| پنل | `7062178-20261217` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `7062178-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `7140913-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `06339b6-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/06339b6-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/06339b6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/6c3842b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/7140913-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ae78d4f-20261216 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +166,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۴:۲۵ تا ۱۴:۴۵: انتشار `2b75b89` (بک‌اند) و `7062178` (بک‌آفیس) برای رفع باگ حذف نشدن روش‌های ارسال روی staging و production.**
+  - ریشهٔ باگ: `DELETE /api/v1/shipping-methods/{id}` اگر نام روش در سفارش‌ها بود آن را فقط غیرفعال می‌کرد و `{ deleted: false, method }` برمی‌گرداند؛ بک‌آفیس هم ردیف را با `includeInactive=true` دوباره نشان می‌داد و توست موفقیت می‌زد. چون سفارش‌ها نام و هزینهٔ ارسال را در خودشان (`ShippingMethodName`/`ShippingCost`) نگه می‌دارند و FK واقعی به `ShippingMethods` ندارند، حذف واقعی روش امن است. حالا API روش استفاده‌شده را هم واقعاً حذف می‌کند؛ روش پیش‌فرض و آخرین روش فعال همچنان با `409` محافظت می‌شوند. بک‌آفیس هم دکمهٔ حذف را با تایید و توست «روش ارسال حذف شد.» و بدون ردیف باقی‌مانده انجام می‌دهد و متن تایید/مستندات/Story به‌روز شد؛ بدون migration.
+  - کد `main`: backend `2b75b89` (`fix(shipping): delete methods used by orders`) روی `7140913`؛ backoffice `7062178` (`fix(shipping): delete methods even when orders reference them`) روی `ae78d4f`. OpenAPI (`DELETE /api/v1/shipping-methods/{id}`) و `Shipping.mdx`/Storybook به‌روز شدند.
+  - تست: backend `AdminCommerceTests` **۸/۸ سبز** شامل تست جدید `ShippingMethod_Delete_RemovesMethodUsedByOrdersAndKeepsOrderSnapshot`؛ backoffice شپینگ **۳۸/۳۸ سبز** (۶ فایل spec)؛ `npm run build` و `npm run build-storybook` سبز؛ تست E2E روی staging با API (روش موقت + سفارش، `DELETE` با نتیجهٔ `{deleted:true}`، نبودن روش در لیست و حفظ `shippingMethodName` در سفارش) و تست Playwright روی پنل staging (کلیک حذف، تایید دیالوگ، توست موفقیت، حذف ردیف و نبودنش بعد از reload)؛ هر دو تست E2E سبز.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261217-pre-2b75b89.sql.gz` (۱۳۲٬۲۸۰ بایت، ۴۵ جدول، ۸ کاربر) و production `prod-20261217-pre-2b75b89.sql.gz` (۱۱۹٬۷۶۲ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت‌ها از worktree تمیز: API `2b75b89-20261217`، حجم ۳۴٬۰۴۸٬۸۳۶ بایت، sha256 `091f0bf0…`، هش `Digibit.Api.dll` (`c4719591…`، منطبق در بیلد محلی، staging و production)؛ پنل `7062178-20261217`، حجم ۱٬۴۸۳٬۳۳۶ بایت، sha256 `e32043ea…`، هش `main-K3TOBOOX.js` (`845e7c57…`) و ۹۶ فایل، منطبق روی staging و production. هر دو آرشیو قبل از استقرار با sha256 یکسان روی سرور تأیید شدند.
+  - staging: `deploy-staging.sh 2b75b89-20261217` ← `staging healthy`؛ `deploy-admin-staging.sh 7062178-20261217` ← `staging panel deployed`؛ `/health/ready` و پنل staging ۲۰۰.
+  - production: `deploy-api.sh 2b75b89-20261217` ← `traffic -> blue (8080)` و `healthy`؛ `current-blue`، `current-worker` و `last-known-good` روی `2b75b89-20261217`؛ `current-green` روی `7140913-20261217` برای rollback؛ `deploy-admin.sh 7062178-20261217` ← `admin deployed` و `current` پنل روی `7062178-20261217`. تأیید زنده: `/health/live` و `/health/ready` ۲۰۰، `/` و `/login` و پنل staging ۲۰۰، پنل production در بررسی سرور با هدر میزبان ۲۰۰، سه endpoint پورت ۸۰۸۰/۸۰۸۲/۸۰۸۱ ۲۰۰، هر پنج سرویس active، `journalctl -p err` هشت دقیقهٔ اخیر بدون خطا؛ فهرست عمومی روش‌های ارسال production بدون تغییر (پست پیشتاز فعال).
+  - rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/7140913-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/6c3842b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ae78d4f-20261216 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۴:۰۵ تا ۱۴:۱۱: انتشار `7140913` (نمایش درون‌صفحه‌ای خطاهای اعتبارسنجی تسویه‌حساب) روی staging و production.**
   - کد `main`: `7140913` (`fix(checkout): move server validation errors inline`) روی `9fda02d` (`fix(storefront): tidy footer link columns`) و `1ed6e85` (`fix(storefront): show inline Persian error for checkout terms`). چک‌باکس قوانین دیگر تولتیپ بومی مرورگر را نشان نمی‌دهد؛ با JS خطای فارسی کنار چک‌باکس نمایش داده و فوکوس می‌شود و با تیک زدن پاک می‌شود. خطاهای سمت سرور (قوانین، آدرس، روش ارسال، سفارش) از بالای صفحه به داخل همان بخش منتقل شدند و بنر بالای صفحه حذف شد؛ در مسیر بدون JS خطای قوانین با `TermsError`/`aria-invalid`/`aria-describedby`/`autofocus` کنار چک‌باکس رندر می‌شود. بدون migration.
