@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۲:۳۴):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۳:۲۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `779839e-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `672a258-20261217` | همان |
-| worker | `779839e-20261217` | همان |
-| staging | `779839e-20261217` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `06339b6-20261217` | `/srv/digibit/api/releases/` |
+| api (green، آماده rollback) | `779839e-20261217` | همان |
+| worker | `06339b6-20261217` | همان |
+| staging | `06339b6-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `779839e-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `672a258-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/672a258-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `06339b6-20261217`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `779839e-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/779839e-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/672a258-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/779839e-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۲:۵۰ تا ۱۳:۲۰: انتشار `06339b6` (ریدایرکت ۳۰۱ اسلاگ قدیمی محصول) و تکمیل سئوی ۶۴ محصول production.**
+  - کد `main` بک‌اند: `06339b6` (`fix(seo): redirect retired product slugs with 301`) روی `779839e`. صفحهٔ محصول قبل از این اصلاح برای اسلاگ قدیمی به‌جای ۳۰۱، با دنبال‌کردن ریدایرکت داخلی API، پاسخ ۲۰۰ می‌داد. `StorefrontInfo.ProductSlugRedirectAsync` اضافه شد (محصول زنده بر ریدایرکت کهنه مقدم است و فقط مقصد منتشرشده و فعال را می‌پذیرد) و `Product.cshtml.cs` قبل از صدا زدن API، ۳۰۱ دائمی به `/product/{newSlug}` با حفظ QueryString برمی‌گرداند. بدون migration و بدون endpoint جدید؛ XML doc اضافه شد.
+  - تست: `dotnet build -c Release` سبز (۲۲ warning، ۰ error)؛ ۱۵/۱۵ تست `ProductCategorySeoTests` سبز شامل تست جدید `U05_ProductPage_RedirectsRenamedSlugWithReal301_AndKeepsQuery`؛ فول‌سوییت اجرا نشد (بدهی `BE-026`).
+  - بکاپ‌ها (بازیابی آزمایشی همه سالم): staging `staging-20261217-pre-product-seo.sql.gz` (۱۱۳٬۵۷۹ بایت، ۴۵ جدول، ۶ کاربر)؛ production `prod-20261217-pre-06339b6.sql.gz` (۹۹٬۰۴۳ بایت، ۴۵ جدول، ۶ کاربر) و `prod-20261217-pre-product-seo.sql.gz` (۹۹٬۰۳۸ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `06339b6-20261217` از worktree تمیز: `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`، حجم ۳۴٬۰۴۶٬۰۰۳ بایت، sha256 `56db685e…`؛ هش `Digibit.Api.dll` (`ed51ddb3…`) در بیلد محلی، staging و production یکی است.
+  - staging: `deploy-staging.sh 06339b6-20261217` ← `staging healthy`؛ `/health/ready` ۲۰۰ و `/product/bnd-mvbayl?utm_source=x` ← ۳۰۱ `/product/mobile-strap?utm_source=x`.
+  - داده: `node scripts/apply-product-seo.mjs` + `product-seo-2026-12-17.json` (اسکریپت idempotent؛ dry-run پیش‌فرض). ابتدا یک محصول روی staging آزمایش شد و سپس ۶۶ محصول موجود staging اعمال/همسان شد (`planned=65 applied=65 unchanged=1 failed=0 missing=1`؛ کیبورد 8800G روی staging نیست، بدهی `OPS-006`). در production ابتدا preflight به سقف ۴۲۹ خورد و هیچ نوشتنی انجام نشد؛ اسکریپت به خواندن oldSlug-first و انتظار روی ۴۲۹ اصلاح شد و سپس `planned=64 applied=64 unchanged=0 failed=0 missing=3` اجرا شد. سه محصول `cd`، `dvd` و `dvd-2` در ۱۲:۴۷ همان روز توسط ادمین در پنل غیرفعال شده بودند و عمداً دست نخوردند و فعال نشدند. برای ۶۴ محصول عمومی: نام‌ها پاک‌سازی شد، اسلاگ ASCII زیر ۶۰ کاراکتر + ۳۰۱ یک‌مرحله‌ای تخت، توضیح plain text، `seoTitle`/`seoDescription` یکتا و alt تصویر برابر نام جدید؛ لینک‌های ۲ محصول در مقالهٔ `about-eldinio` هم به اسلاگ جدید به‌روز شد.
+  - production: `deploy-api.sh 06339b6-20261217` ← `traffic -> blue (8080)` و `healthy: 06339b6-20261217`؛ `current-blue`، `current-worker` و `last-known-good` روی `06339b6-20261217`؛ `current-green` روی `779839e-20261217` برای rollback؛ نسخهٔ staging هم `06339b6-20261217`.
+  - تأیید production: هر ۶۴ محصول عمومی ۲۰۰ با عنوان/توضیح متا/H1/canonical/robots درست، توضیح قابل مشاهده، JSON-LD معتبر `Product` + `offers` و `BreadcrumbList`، variantها/قیمت/موجودی و ابعاد تصاویر بدون تغییر نسبت به snapshot قبل از اجرا؛ هر ۶۴ آدرس قدیمی ۳۰۱ یک‌مرحله‌ای به آدرس جدید (نمونه با QueryString: `/product/kabl-sharzh-vryty-cb-3150-t-w?utm_source=test` ← ۳۰۱ `/product/verity-cb3150-tw-cable?utm_source=test`)؛ `sitemap.xml` ۸۱ loc و ۶۴ اسلاگ محصول جدید، بدون اسلاگ قدیمی/غیرفعال؛ مقالهٔ `about-eldinio` ۲ لینک جدید و صفر لینک قدیمی؛ اسکن صفحات sitemap صفر لینک داخلی به اسلاگ قدیمی؛ اجرای دوبارهٔ dry-run: `planned=0 unchanged=64 missing=3`؛ `/`، صفحه محصول و `/category/mobile` ۲۰۰؛ سرویس‌ها active و ژورنال ۱۵ دقیقهٔ اخیر بدون warning/error.
+  - rollback داده: بازیابی بکاپ `prod-20261217-pre-product-seo.sql.gz` (staging: `staging-20261217-pre-product-seo.sql.gz`). rollback کد: `digibit-switch-api.sh green` ← `779839e-20261217` (worker: `ln -sfn /srv/digibit/api/releases/779839e-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/779839e-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - یافته‌های باز برای صاحب کسب‌وکار: تصویر بسته‌بندی فلش Galexbit MicroBit ظرفیت ۱۶ گیگ را نشان می‌دهد ولی محصول/نام/اسلاگ ۳۲ گیگ ثبت شده؛ تصویر محصول MHL (`mhl-tv-adapter-cable`) مبدل HDMI به VGA است نه کابل MHL؛ پاسخ کش‌شدهٔ `GET /api/v1/products/{slug}` در cache hit با کلیدهای PascalCase برمی‌گردد (بدهی `BE-027`). توضیحات با AI از دادهٔ محصول/نام/بسته‌بندی تهیه شده و بازبینی انسانی می‌خواهد.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۲:۳۰ تا ۱۲:۳۴: انتشار `779839e` (حذف فاصله بین مگامنو و اسلایدر اصلی) روی staging و production.**
   - کد `main`: `779839e` (`fix(home): close gap between mega nav and hero slider`). در `storefront.css` ارتفاع `#headerSpacer` در `min-width: 80rem` از `5rem` به `calc(5rem - 0.75rem)` تغییر کرد؛ چون مگامنو ۰.۷۵rem روی ردیف بالای هدر می‌افتد و فقط ۴.۲۵rem زیر هدر امتداد دارد، حالا اسلایدر اصلی بدون فاصله به پایین مگامنو/هدر می‌چسبد. بدون migration.
