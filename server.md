@@ -64,9 +64,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده roll-forward) | `e4258c1-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `7eccbc8-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `b7128f0-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `fb462b9-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `ace6662-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
@@ -179,6 +179,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
   - E2E واقعی Playwright روی staging: در `/banners` پس از انتخاب سکشن features، تیتر داخل iframe دو span («چرا» و «دیجی‌بیت شاپ؟») دارد، `top=100` زیر هدر (`bottom=64`) است و دستهٔ جابه‌جایی (`bottom=92`) با تیتر هم‌پوشانی ندارد؛ تایپ مستقیم `!` با تأخیر ۳۰۰ms فوکوس و دو span را حفظ کرد. در `/footer` چهار ستون بار شد، تیتر ستون اول و عنوان منو ویرایش و مقصد به `/blog` تغییر کرد، ذخیره ۲۰۰ و پیام موفقیت آمد، API پنل و صفحهٔ عمومی staging مقدار جدید را نشان دادند؛ سپس همهٔ مقادیر از همان فرم به پیش‌فرض برگشت و `FooterJson` هم به NULL برگردانده شد؛ بدون خطای کنسول/صفحه.
   - rollback staging: API `ln -sfn /srv/digibit/staging/releases/e4258c1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/eb2886f-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. ستون nullable `FooterJson` در staging می‌ماند و کد قبلی آن را نادیده می‌گیرد.
   - production دست نخورد و روی نسخهٔ قبلی است: API blue `2b75b89-20261217`، green `e4258c1-20261217`، worker `2b75b89-20261217` و پنل `dd8be06-20261217`؛ نه بکاپ production گرفته شد و نه مایگریشن `AddFooterLayout` روی آن اجرا شد.
+  - هم‌افزایی هم‌زمان با شاخهٔ `feat/chat-phase1`: در ۲۰:۲۸ همان شب شاخهٔ چت روی staging مستقر شد (`b7128f0-20261217` API و `4d5ad8c-20261217` پنل). بک‌اند `b7128f0` روی `7eccbc8` ساخته شده و کامیت‌های ما را دارد، اما پنل `4d5ad8c` از `eb2886f` منشعب شده بود و صفحهٔ فوتر ما را نداشت. برای اینکه staging هر دو قابلیت را داشته باشد، از `4d5ad8c` یک پنل ترکیبی با cherry-pick `fb462b9` روی شاخهٔ موقت `integration/chat-footer` ساخته شد (`ace6662`، بدون تغییر شاخهٔ چت): حجم ۱٬۵۱۳٬۴۲۶ بایت، sha256 `1dff7839…`، ۱۰۰ فایل، هش `main-A7KRE2ON.js` (`58ef8acf…`). با `deploy-admin-staging.sh ace6662-20261217` روی staging مستقر شد و Playwright تأیید کرد `/footer` چهار ستون دارد، لینک «گفتگوی آنلاین» در منو هست و پیش‌نمایش تیتر features دو span سالم و بدون هم‌پوشانی با هدر/دسته دارد؛ بدون خطای کنسول/صفحه. هش `Digibit.Api.dll` فعال staging `23b171fa…` (نسخهٔ `b7128f0`) و `main-A7KRE2ON.js` (`58ef8acf…`) منطبق است. rollback پنل staging در این وضعیت: به `4d5ad8c-20261217` (چت بدون فوتر) یا `eb2886f-20261217` (قبل از هر دو)؛ rollback API staging: به `7eccbc8-20261217` (فوتر بدون چت) یا `e4258c1-20261217` (قبل از هر دو).
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۹:۳۴: برگشت درخواستی production به نسخهٔ قبلی (`2b75b89` API و `dd8be06` پنل)؛ staging دست نخورد.**
   - API production: `digibit-switch-api.sh blue` ← `2b75b89-20261217`؛ `current-worker` هم به `/srv/digibit/api/releases/2b75b89-20261217` برگشت و `digibit-worker` ری‌استارت شد؛ `last-known-good` روی `2b75b89-20261217` تنظیم شد. `current-green` روی `e4258c1-20261217` برای roll-forward باقی ماند.
