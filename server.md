@@ -58,22 +58,22 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۲:۳۰):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۳:۴۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `8e67c07-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `2b75b89-20261217` | همان |
-| worker | `8e67c07-20261217` | همان |
+| api (blue، فعال) | `68ff32c-20261217` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `8e67c07-20261217` | همان |
+| worker | `68ff32c-20261217` | همان |
 | staging | `68ff32c-20261217` | `/srv/digibit/staging/releases/` |
-| پنل | `4e45bc1-20261217` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `99f9618-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `99f9618-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261217172839_AddChatIdempotency` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu` و `AddChatIdempotency`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `8e67c07-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `2b75b89-20261217` و worker: `ln -sfn /srv/digibit/api/releases/2b75b89-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (مایگریشن‌ها فقط به جلو هستند و ستون‌های nullable جدید با کد قدیمی سازگارند؛ برای rollback داده از `prod-20261217-pre-chat.sql.gz` استفاده شود).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/dd8be06-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261217172839_AddChatIdempotency` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu` و `AddChatIdempotency`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `68ff32c-20261217`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `8e67c07-20261217` و worker: `ln -sfn /srv/digibit/api/releases/8e67c07-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (مایگریشن‌ها فقط به جلو هستند و ستون‌های nullable جدید با کد قدیمی سازگارند؛ کد `8e67c07` فیلد `texts` در `FooterJson` را نادیده می‌گیرد؛ برای rollback داده از `prod-20261217-pre-68ff32c.sql.gz` یا `prod-20261217-pre-chat.sql.gz` استفاده شود).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/4e45bc1-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: API `ln -sfn /srv/digibit/staging/releases/8e67c07-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/4e45bc1-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. طبق درخواست مالک، پیوست‌ها فقط روی دیسک همین سرور می‌مانند (`Storage__Provider=local` در هر دو محیط) و از S3 استفاده نمی‌شود. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
@@ -165,6 +165,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۲۳:۳۷ تا ۲۳:۴۰: استقرار مدیریت منوها روی production پس از اجرای کامل تست‌ها (`68ff32c-20261217` API و `99f9618-20261217` پنل؛ بدون مایگریشن جدید).**
+  - تست‌های پیش از استقرار: فول‌سوییت پنل **۱۸۶۳/۱۸۶۳** در ۲۰۳ فایل با coverage (statements ۸۴٫۵۱٪، branches ۷۹٫۶۵٪، functions ۷۲٫۱۶٪، lines ۸۶٫۵۵٪) و `npm install` همگام با lock؛ فول‌سوییت بک‌اند **۷۸۰/۷۸۰** در یک اجرای کامل با `-- xUnit.MaxParallelThreads=4` و تمپلیت جداگانهٔ `digibit_test_template_menus_full` (۴۵٫۳ دقیقه، بدون خطا؛ اجرای پیشین با موازی‌سازی کامل/تمپلیت مشترک به‌خاطر پر شدن اتصال‌های PostgreSQL کند شده بود). به `BE-028` دست نزدم؛ صاحب بدهی تصمیم می‌گیرد.
+  - بکاپ پیش از استقرار production با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `prod-20261217-pre-68ff32c.sql.gz` (۱۲۹٬۴۰۸ بایت، ۴۹ جدول، ۶ کاربر).
+  - آرتیفکت‌ها همان فایل‌های مستقرشده روی staging بودند (ارتقای همان بیلد بدون rebuild): آرشیو مجدد از releaseهای staging (`Digibit.Api.dll` هش `25e6df2a…`، `main-6HMBO3YS.js` هش `b2431137…`) و استقرار روی production؛ آرشیوهای `/tmp` پس از استقرار پاک شدند.
+  - استقرار API: `deploy-api.sh 68ff32c-20261217` ← اسلات idle یعنی blue روی پورت ۸۰۸۰ سالم شد، ترافیک به blue منتقل شد (`traffic -> blue (8080)`، `healthy: 68ff32c-20261217`)، `current-worker` به `68ff32c-20261217` رفت و `last-known-good` برابر `68ff32c-20261217` شد؛ green با `8e67c07-20261217` برای rollback ماند.
+  - استقرار پنل: `deploy-admin.sh 99f9618-20261217` ← `admin deployed: 99f9618-20261217`؛ `current` = `/srv/digibit/www/releases/backoffice/99f9618-20261217`.
+  - بررسی‌ها: `prod_ready=200`، `https://digibitshop.ir/` ۲۰۰، `https://admin.digibitshop.ir/` ۲۰۰؛ هش `Digibit.Api.dll` و `main-6HMBO3YS.js` روی سرور با استیجینگ یکی است؛ `digibit-web@blue`، `digibit-web@green`، `digibit-worker` و `digibit-api-staging` همه active؛ بالاترین مایگریشن همان `20261217172839_AddChatIdempotency` است و `StoreSettings` production همچنان `HeaderJson`/`FooterJson` NULL با نام فروشگاه «دیجی‌بیت مارکت»؛ smoke عمومی production: `data-footer-text="aboutBody"`، `data-footer-max="1000"` و `data-menu-region` هدر/فوتر در HTML، ارجاع پنل به `main-6HMBO3YS.js` با هش درست، `/api/v1/admin/menus` بدون احراز هویت ۴۰۱ و `/api/v1/chat/widget` ۲۰۰؛ `journalctl -p err/warning` پانزده دقیقهٔ اخیر برای blue و worker خالی.
+  - staging روی همان دو نسخه `68ff32c-20261217` / `99f9618-20261217` بود و دوباره تأیید شد (`staging_ready=200`، `staging.digibitshop.ir` ۲۰۰، `admin-staging.digibitshop.ir` ۲۰۰)؛ پنل staging همان `99f9618-20261217` است.
+  - rollback تولید: API `digibit-switch-api.sh green` ← `8e67c07-20261217` و worker `ln -sfn /srv/digibit/api/releases/8e67c07-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ پنل `ln -sfn /srv/digibit/www/releases/backoffice/4e45bc1-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`. rollback staging بدون تغییر: `8e67c07-20261217` / `4e45bc1-20261217`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۲۲:۳۰ تا ۲۳:۲۰: تکمیل کارهای باقی‌ماندهٔ فاز ۱ گفتگو (بدون تغییر کد production).**
   - ذخیره‌سازی: طبق درخواست مالک فقط `Storage__Provider=local` در production و staging فعال است و پیوست‌ها روی دیسک همان سرور می‌مانند؛ مسیر S3 استفاده نمی‌شود (بدهی `BE-029` بسته شد).
