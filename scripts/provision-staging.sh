@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Staging instance: its own database, media, logs, secrets and systemd unit on 127.0.0.1:8081.
-# Workers stay off so a rehearsal never sends SMS or emails.
+# Expiry and reconciliation workers stay on to mirror production; outbox workers stay off
+# so a rehearsal never sends SMS or emails.
 # Idempotent.
 set -euo pipefail
 
@@ -36,8 +37,8 @@ Storage__Provider=local
 Media__Root=$BASE/data/media
 Logging__File__Path=$BASE/data/logs/digibit-.log
 Redis__Connection=
-Orders__ExpiryWorkerEnabled=false
-Payments__ReconciliationWorkerEnabled=false
+Orders__ExpiryWorkerEnabled=true
+Payments__ReconciliationWorkerEnabled=true
 Payments__SimulatorEnabled=true
 Outbox__WorkerEnabled=false
 Outbox__CleanupWorkerEnabled=false
