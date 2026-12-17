@@ -57,26 +57,27 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۹:۳۴):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۰:۲۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده roll-forward) | `e4258c1-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `e4258c1-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `7eccbc8-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `eb2886f-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `fb462b9-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex`، `20261216091322_AddSeoListIndexes` و `20261217152311_AddHomeSectionSubtitle`
 > روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`. ستون nullable `Subtitle` در production باقی مانده و نسخهٔ فعال `2b75b89` با آن سازگار است.
+> مایگریشن `20261217163332_AddFooterLayout` (ستون nullable `FooterJson` با سقف ۸۰۰۰ در `StoreSettings` و مقدار پیش‌فرض NULL) فقط روی staging اعمال شده است.
 > roll-forward API تولید: `digibit-switch-api.sh green` ← `e4258c1-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/e4258c1-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > roll-forward پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/eb2886f-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/a769ea1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/dd8be06-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/e4258c1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/eb2886f-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +167,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۲۰:۰۵ تا ۲۰:۲۸: انتشار `c9cb3e3` (رفع نمایش تیترهای سکشن در ادیتور)، `7eccbc8` (ویرایشگر فوتر) و `fb462b9` (پنل فوتر) فقط روی staging.**
+  - ریشهٔ خرابی staging/ادیتور: `applyField` در `editor-bridge.js` مقدار `textContent` خام را با متن پیش‌فرض مقایسه می‌کرد و چون بین دو `<span>` فضای خالی بود، تیترهای دوستونه (مانند «چرا» + «دیجی‌بیت شاپ؟») را با یک متن ساده بازنویسی می‌کرد؛ علاوه بر آن `scrollIntoView` سکشن را زیر هدر چسبان می‌برد و دستهٔ «جابه‌جایی» روی تیتر می‌افتاد. در `c9cb3e3` مقایسه با متن نرمال‌شده انجام می‌شود، شکل دو span حفظ و از قالب اولیه بازسازی می‌شود، تیتر سفارشی همهٔ سکشن‌های دوستونه با `SplitLastWord`/`SplitFirstWord` دو رنگ خود را نگه می‌دارد، `aria-label` متن کامل را دارد، `scroll-margin-top: 5rem` اضافه شد و دسته کمی بالاتر از محتوای سکشن قرار گرفت. `Home_custom_features_title_keeps_the_two_part_badge` اضافه شد.
+  - فوتر: `StoreSettings.FooterJson` (nullable، سقف ۸۰۰۰) با مایگریشن `20261217163332_AddFooterLayout`؛ `GET/PUT /api/v1/admin/footer` چهار ستون را با اعتبارسنجی ساختاری (تیتر/عنوان ۱ تا ۸۰ کاراکتر، حداکثر ۱۲ منو در هر ستون) و اعتبارسنجی زندهٔ مقصد با `BannerLinkTarget` ذخیره/برمی‌گرداند؛ `GET /api/v1/admin/banners/link-targets` حالا مسیرهای سبد خرید، ورود، ثبت‌نام، پروفایل، پیگیری سفارش و علاقه‌مندی‌ها را هم می‌دهد؛ `_FooterArino.cshtml` ستون‌ها و لینک‌ها را از `StorefrontInfo.FooterAsync()` رندر می‌کند و نبود/خرابی JSON به پیش‌فرض چهارستونه برمی‌گردد. توضیح OpenAPI دو endpoint و link-targets به‌روز شد.
+  - پنل: صفحهٔ `/footer` زیر منوی «محتوا» با چهار کارت ستون، ویرایش تیتر ستون و عنوان منو، انتخاب صفحهٔ مقصد از فهرست زندهٔ سایت، افزودن/حذف منو تا سقف ۱۲، اعتبارسنجی هم‌راستا با سرور، نمایش خطاهای فیلد سرور زیر همان فیلد و حالت‌های loading/empty/error/read-only؛ `Footer.mdx` و Storybook (`Features/Footer`) اضافه شد و scope `footer` به `commitlint.config.mjs` و آیتم «فوتر» به منوی کنار اضافه شد.
+  - تست: backend **۵۵/۵۵** (`FooterLayoutTests`، `HomeLayoutTests`، `HomeLayoutValidationTests`، `EditorSecurityTests`، `U04_BannerTargetMustResolveToALivePage`) و تست تیتر دوستونهٔ features سبز؛ `node --check editor-bridge.js` سبز. backoffice **۵۰/۵۰** (`features/footer` و `layout/sidebar`)، `tsc` app/spec، `npm run lint`، `npm run build` و `npm run build-storybook` سبز.
+  - بکاپ staging پیش از مایگریشن با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `staging-20261217-pre-7eccbc8.sql.gz` (۱۴۳٬۶۲۰ بایت، ۴۵ جدول، ۱۲ کاربر).
+  - آرتیفکت API `7eccbc8-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۱۸۷٬۸۶۶ بایت، sha256 `de817d53…`، هش `Digibit.Api.dll` (`e72f609f…`). آرتیفکت پنل `fb462b9-20261217`: حجم ۱٬۴۸۳٬۳۴۵ بایت، sha256 `69f25c52…`، هش `main-4UMKEKQY.js` (`8228195b…`)، ۹۷ فایل؛ هش‌ها در آپلود staging منطبق شد.
+  - staging: `deploy-staging.sh 7eccbc8-20261217` ← `staging healthy: 7eccbc8-20261217`؛ `deploy-admin-staging.sh fb462b9-20261217` ← `staging panel deployed`؛ مایگریشن `20261217163332_AddFooterLayout` اعمال و ستون `FooterJson` ساخته شد؛ `staging` = `/srv/digibit/staging/releases/7eccbc8-20261217`، پنل staging = `/srv/digibit/staging/www/backoffice/releases/fb462b9-20261217`؛ `/health/ready` ۲۰۰، صفحهٔ اصلی چهار عنوان پیش‌فرض فوتر و ۷ مارکر `data-section-subtitle` دارد و `journalctl -p err` پنج دقیقهٔ اخیر خالی است.
+  - E2E واقعی Playwright روی staging: در `/banners` پس از انتخاب سکشن features، تیتر داخل iframe دو span («چرا» و «دیجی‌بیت شاپ؟») دارد، `top=100` زیر هدر (`bottom=64`) است و دستهٔ جابه‌جایی (`bottom=92`) با تیتر هم‌پوشانی ندارد؛ تایپ مستقیم `!` با تأخیر ۳۰۰ms فوکوس و دو span را حفظ کرد. در `/footer` چهار ستون بار شد، تیتر ستون اول و عنوان منو ویرایش و مقصد به `/blog` تغییر کرد، ذخیره ۲۰۰ و پیام موفقیت آمد، API پنل و صفحهٔ عمومی staging مقدار جدید را نشان دادند؛ سپس همهٔ مقادیر از همان فرم به پیش‌فرض برگشت و `FooterJson` هم به NULL برگردانده شد؛ بدون خطای کنسول/صفحه.
+  - rollback staging: API `ln -sfn /srv/digibit/staging/releases/e4258c1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/eb2886f-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. ستون nullable `FooterJson` در staging می‌ماند و کد قبلی آن را نادیده می‌گیرد.
+  - production دست نخورد و روی نسخهٔ قبلی است: API blue `2b75b89-20261217`، green `e4258c1-20261217`، worker `2b75b89-20261217` و پنل `dd8be06-20261217`؛ نه بکاپ production گرفته شد و نه مایگریشن `AddFooterLayout` روی آن اجرا شد.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۹:۳۴: برگشت درخواستی production به نسخهٔ قبلی (`2b75b89` API و `dd8be06` پنل)؛ staging دست نخورد.**
   - API production: `digibit-switch-api.sh blue` ← `2b75b89-20261217`؛ `current-worker` هم به `/srv/digibit/api/releases/2b75b89-20261217` برگشت و `digibit-worker` ری‌استارت شد؛ `last-known-good` روی `2b75b89-20261217` تنظیم شد. `current-green` روی `e4258c1-20261217` برای roll-forward باقی ماند.
