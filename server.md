@@ -57,7 +57,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۴۸):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۵:۱۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -65,8 +65,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، آماده rollback) | `7140913-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
 | staging | `c7dde17-20261217` | `/srv/digibit/staging/releases/` |
-| پنل | `7062178-20261217` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `7062178-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `dd8be06-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
@@ -74,9 +74,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`.
 > rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/6c3842b-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/7062178-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/2b75b89-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/ae78d4f-20261216 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/7062178-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +166,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۵:۰۰ تا ۱۵:۱۴: رفع صفحهٔ «چیدمان سایت» پنل staging و انتشار پنل `dd8be06` روی staging و production.**
+  - ریشهٔ ۴۰۳: پوشهٔ `public/banners/` (سه تصویر راهنمای فرم بنر) در بیلد پنل پوشهٔ `/banners/` می‌ساخت؛ nginx مسیر `/banners` را به `/banners/` ریدایرکت و چون ایندکس نداشت ۴۰۳ می‌داد. پوشه به `public/banner-guides/` منتقل شد و ارجاع‌های `banner-form.ts`، `Banners.mdx` و `shopify-editor-qa.md` به‌روز شد (`55243bd`).
+  - ریشهٔ پیش‌نمایش staging: بیلد production مقدار `SITE_URL` را ثابت `https://digibitshop.ir` داشت، پس قاب پیش‌نمایش پنل staging فروشگاه production را باز می‌کرد و CSP آن (`frame-ancestors https://admin.dibitshop.ir`) بلاک می‌کرد؛ `BackofficeOrigin` staging هم روی `https://staging.digibitshop.ir` بود نه origin پنل. `resolveSiteUrl` در `src/environments/site-url.ts` اضافه شد تا در بیلد production آدرس فروشگاه از نام میزبان پنل مشتق شود (`admin` → `digibitshop.ir`، `admin-staging` → `staging.digibitshop.ir`)، و `environment.prod.ts` از آن استفاده می‌کند (`dd8be06`). `scripts/provision-staging.sh` به `BackofficeOrigin=https://admin-staging.digibitshop.ir` اصلاح شد؛ در سرور هم `/srv/digibit/staging/api.env` با نسخهٔ پشتیبان `api.env.pre-backoffice-origin-20261217` به همان مقدار تغییر کرد و `digibit-api-staging` ری‌استارت شد. CSP staging حالا `frame-ancestors https://admin-staging.digibitshop.ir` و CSP production بدون تغییر `frame-ancestors https://admin.dibitshop.ir` است.
+  - تست: `node --check` لازم نبود (فقط Angular)؛ تست‌های بنرها **۱۴۹/۱۴۹ سبز** (۱۸ فایل spec)؛ تست `site-url.spec.ts` **۳/۳ سبز**؛ `npm run build` (production) و `npm run build-storybook` سبز؛ Playwright روی staging پس از `dd8be06`: `/banners` ۲۰۰، ۱۱ سکشن، دکمه‌های افزودن/ذخیره، `iframe` با `src=https://staging.digibitshop.ir/?v=0&preview=1` و محتوای فروشگاه staging داخل قاب، بدون خطای کنسول/صفحه و بدون پاسخ ۴xx.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261217-pre-55243bd.sql.gz` (۱۳۶٬۴۸۹ بایت، ۴۵ جدول، ۱۲ کاربر)، `staging-20261217-pre-dd8be06.sql.gz` (۱۳۶٬۸۴۰ بایت، ۴۵ جدول، ۱۲ کاربر) و production `prod-20261217-pre-dd8be06.sql.gz` (۱۲۲٬۴۱۱ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت میانی staging `55243bd-20261217`: حجم ۱٬۴۸۳٬۳۵۱ بایت، sha256 `af86b464…`. آرتیفکت نهایی `dd8be06-20261217` از `main` تمیز: حجم ۱٬۴۸۱٬۸۴۸ بایت، sha256 `e3fde93a…`، هش `main-DKH44OCQ.js` (`83028b7d…`)، ۹۶ فایل، بدون پوشهٔ `banners` و با `banner-guides`؛ هش‌ها روی staging و production یکی است.
+  - staging: `deploy-admin-staging.sh dd8be06-20261217` ← `staging panel deployed`؛ `current` = `dd8be06-20261217`؛ `/banners`، `/banners/` و `/banner-guides/position-slider.png` همه ۲۰۰؛ `/health/ready` ۲۰۰.
+  - production: `deploy-admin.sh dd8be06-20261217` ← `admin deployed`؛ `current` = `dd8be06-20261217`؛ بررسی سرور: `/banners`، `/banners/` و `/banner-guides/position-slider.png` همه ۲۰۰؛ CSP production `frame-ancestors https://admin.dibitshop.ir`؛ پنج سرویس active و `journalctl -p err` ده دقیقهٔ اخیر بدون خطا. ورود مرورگری پنل production با `PROD_ADMIN_PASSWORD` در `access.env` پاسخ ۴۰۱ داد (`OPS-007` ثبت شد)، بنابراین بررسی production با تطابق هش فایل‌ها، وضعیت HTTP مسیرها و CSP انجام شد.
+  - rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/7062178-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`. rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/7062178-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. rollback env staging (در صورت نیاز): `cp -a /srv/digibit/staging/api.env.pre-backoffice-origin-20261217 /srv/digibit/staging/api.env && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۴:۴۶ تا ۱۴:۴۸: انتشار `c7dde17` (صفحهٔ جدید درباره ما) روی staging.**
   - کد `main`: `c7dde17` (`feat(storefront): add designed about us page`) روی `2b75b89`. صفحه `/page/about` برای slug برابر `about` طرح اختصاصی می‌گیرد: بخش داستان ما با عکس هیرو، ماموریت و ارزش‌ها با سه کارت، چهار کارت آمار موقت با `[داده واقعی]` و دو کارت تیم با عکس و نام موقت. هدر و فوتر دست نخوردند؛ مسیرهای دیگر `Content.cshtml` همان صفحهٔ عمومی قبلی را نشان می‌دهند. بدون migration و بدون endpoint جدید.
