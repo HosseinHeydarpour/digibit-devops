@@ -57,25 +57,25 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۳:۲۰):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۴:۱۱):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `06339b6-20261217` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `779839e-20261217` | همان |
-| worker | `06339b6-20261217` | همان |
-| staging | `06339b6-20261217` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `7140913-20261217` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `06339b6-20261217` | همان |
+| worker | `7140913-20261217` | همان |
+| staging | `7140913-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `6c3842b-20261215` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `ae78d4f-20261216` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `06339b6-20261217`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `779839e-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/779839e-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `7140913-20261217`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `06339b6-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/06339b6-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/27890b0-20261215 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/779839e-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/06339b6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/6c3842b-20261215 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۴:۰۵ تا ۱۴:۱۱: انتشار `7140913` (نمایش درون‌صفحه‌ای خطاهای اعتبارسنجی تسویه‌حساب) روی staging و production.**
+  - کد `main`: `7140913` (`fix(checkout): move server validation errors inline`) روی `9fda02d` (`fix(storefront): tidy footer link columns`) و `1ed6e85` (`fix(storefront): show inline Persian error for checkout terms`). چک‌باکس قوانین دیگر تولتیپ بومی مرورگر را نشان نمی‌دهد؛ با JS خطای فارسی کنار چک‌باکس نمایش داده و فوکوس می‌شود و با تیک زدن پاک می‌شود. خطاهای سمت سرور (قوانین، آدرس، روش ارسال، سفارش) از بالای صفحه به داخل همان بخش منتقل شدند و بنر بالای صفحه حذف شد؛ در مسیر بدون JS خطای قوانین با `TermsError`/`aria-invalid`/`aria-describedby`/`autofocus` کنار چک‌باکس رندر می‌شود. بدون migration.
+  - تست: `node --check src/Digibit.Api/wwwroot/js/storefront.js` سبز؛ فول‌سوییت backend **۷۴۱/۷۴۱ سبز** (۲۷m، صفر skip/fail، تمپلیت `digibit_test_template_checkout`)؛ تست جدید `Checkout_explains_unaccepted_terms_inline_and_keeps_server_validation` و ۲۸/۲۸ تست Checkout سبز؛ تست تعامل Chrome با `storefront.js` واقعی برای هر دو مسیر خطای کلاینت و خطای سرور-رندر؛ تست E2E واقعی روی staging با ورود OTP، افزودن محصول به سبد، ارسال `/checkout` بدون `terms` و تأیید رندر خطای درون‌صفحه‌ای بدون بنر بالا. بیلد انتشار از `main` شامل `9fda02d` هم بود.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261217-pre-7140913.sql.gz` (۱۳۱٬۴۹۰ بایت، ۴۵ جدول، ۶ کاربر) و production `prod-20261217-pre-7140913.sql.gz` (۱۱۸٬۷۷۵ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت `7140913-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۰۴۷٬۲۶۰ بایت، sha256 `eef8177e…`؛ هش `Digibit.Api.dll` (`8d45957f…`) و `storefront.js` (`60dbec37…`). همان بایت‌ها (sha256 `eef8177e…`) روی staging و production آپلود و استفاده شد.
+  - staging: `deploy-staging.sh 7140913-20261217` ← `staging healthy: 7140913-20261217`؛ `current` = `7140913-20261217`؛ `/health/ready` ۲۰۰، `/` و `/login` ۲۰۰، `/checkout` ۳۰۲ به `/login?ReturnUrl=%2Fcheckout`، `storefront.js` سروشده شامل `showTermsError` (۳)؛ تست E2E سرویس واقعی: `error_tag_visible=true`، `error_text=true`، `aria_invalid=true`، `aria_describedby=true`، `autofocus=true`، `top_banner_gone=true`.
+  - production: `deploy-api.sh 7140913-20261217` ← `traffic -> green (8082)` و `healthy: 7140913-20261217`؛ `current-green`، `current-worker` و `last-known-good` روی `7140913-20261217`؛ `current-blue` روی `06339b6-20261217` برای rollback؛ هر سه `/health/ready` (۸۰۸۰، ۸۰۸۲، ۸۰۸۱) ۲۰۰؛ `https://digibitshop.ir/`، `/login` ۲۰۰ و `/checkout` ۳۰۲؛ `storefront.js` سروشده شامل `showTermsError` (۳) و `#checkout-terms-error`؛ فوتر زندهٔ هر دو محیط `9fda02d` را نشان می‌دهد (`قوانین و پرسش‌ها`)؛ پنج سرویس active؛ `journalctl -p err` ۱۰ دقیقهٔ اخیر green/worker/staging خالی.
+  - rollback API تولید: `digibit-switch-api.sh blue` ← `06339b6-20261217` (worker: `ln -sfn /srv/digibit/api/releases/06339b6-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/06339b6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۲:۵۰ تا ۱۳:۲۰: انتشار `06339b6` (ریدایرکت ۳۰۱ اسلاگ قدیمی محصول) و تکمیل سئوی ۶۴ محصول production.**
   - کد `main` بک‌اند: `06339b6` (`fix(seo): redirect retired product slugs with 301`) روی `779839e`. صفحهٔ محصول قبل از این اصلاح برای اسلاگ قدیمی به‌جای ۳۰۱، با دنبال‌کردن ریدایرکت داخلی API، پاسخ ۲۰۰ می‌داد. `StorefrontInfo.ProductSlugRedirectAsync` اضافه شد (محصول زنده بر ریدایرکت کهنه مقدم است و فقط مقصد منتشرشده و فعال را می‌پذیرد) و `Product.cshtml.cs` قبل از صدا زدن API، ۳۰۱ دائمی به `/product/{newSlug}` با حفظ QueryString برمی‌گرداند. بدون migration و بدون endpoint جدید؛ XML doc اضافه شد.
