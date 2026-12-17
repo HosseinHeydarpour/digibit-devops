@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۵:۱۴):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۵:۳۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده rollback) | `7140913-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `c7dde17-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `a769ea1-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `dd8be06-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -75,7 +75,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/7062178-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/2b75b89-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/c7dde17-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/7062178-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -166,6 +166,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۵:۳۰ تا ۱۵:۳۶: انتشار `a769ea1` (صفحهٔ طراحی‌شدهٔ قوانین و مقررات) فقط روی staging.**
+  - کد `main`: `a769ea1` (`feat(storefront): add designed terms and conditions page`) روی `c7dde17`. مسیر `/page/terms` حالا با `_TermsPage.cshtml` رندر می‌شود: ۱۴ بخش کارتی با فهرست مطالب لینک‌دار، کارت تماس با تلفن، ایمیل، نشانی و ساعات کاری، و کارت تایید با دکمه‌های «تایید و ادامه» و «انصراف»؛ متن جایگزین `شرایط خرید` دیگر نمایش داده نمی‌شود. توضیح متای صفحه در صورت خالی بودن فیلد CMS جایگزین شد. هدر و فوتر دست نخوردند؛ بدون migration و بدون endpoint جدید.
+  - تست: `dotnet build Digibit.slnx` سبز (۰ خطا)؛ تست‌های `TermsPageTests` (۲ تست)، `AboutPageTests`، `SeoUniqueMetaTests` و `SeoPhaseZeroTests` جمعاً **۴۰/۴۰ سبز**؛ Playwright روی محیط محلی در عرض‌های ۳۲۰ تا ۱۴۴۰: بدون سرریز محتوای `main`، هر ۱۴ لینک فهرست به بخش درست با فاصله از هدر ثابت می‌روند، لینک‌های لمسی موبایل ۴۴ پیکسل، حالت تاریک سالم، بدون خطای کنسول و دکمه‌ها به صفحهٔ اصلی می‌روند. فول‌سوییت اجرا نشد.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `/srv/digibit/backups/db/staging-20261217-pre-a769ea1.sql.gz` (۱۳۷٬۱۸۹ بایت، ۴۵ جدول، ۱۲ کاربر).
+  - آرتیفکت `a769ea1-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۱۶۸٬۴۸۳ بایت، sha256 `11c5e6b5…`؛ هش‌های `Digibit.Api.dll` (`f6bceb53…`) و `storefront.css` (`ad1658d2…`، ۸۶٬۱۲۲ بایت). قبلی staging `c7dde17-20261217` بود.
+  - staging: `deploy-staging.sh a769ea1-20261217` ← `staging healthy: a769ea1-20261217`؛ `current` = `/srv/digibit/staging/releases/a769ea1-20261217`؛ سرویس active و `/health/ready` ۲۰۰؛ `/page/terms` و `storefront.css` ۲۰۰؛ HTML صفحه شامل `terms-page`، ۱۴ بخش، ۱۴ لینک فهرست و ۴ آیتم تماس، بدون متن جایگزین `شرایط خرید` و همراه توضیح متای جدید؛ CSS سروشده شامل قواعد `terms-page`؛ Playwright زنده بدون خطا و بدون سرریز `main`؛ `journalctl -p err` سه دقیقهٔ اخیر خالی.
+  - production دست نخورد و روی نسخهٔ قبلی است: `/page/terms` همچنان بدون `terms-page` و با متن جایگزین `شرایط خرید` پاسخ می‌دهد.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/c7dde17-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۵:۰۰ تا ۱۵:۱۴: رفع صفحهٔ «چیدمان سایت» پنل staging و انتشار پنل `dd8be06` روی staging و production.**
   - ریشهٔ ۴۰۳: پوشهٔ `public/banners/` (سه تصویر راهنمای فرم بنر) در بیلد پنل پوشهٔ `/banners/` می‌ساخت؛ nginx مسیر `/banners` را به `/banners/` ریدایرکت و چون ایندکس نداشت ۴۰۳ می‌داد. پوشه به `public/banner-guides/` منتقل شد و ارجاع‌های `banner-form.ts`، `Banners.mdx` و `shopify-editor-qa.md` به‌روز شد (`55243bd`).
