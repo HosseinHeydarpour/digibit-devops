@@ -57,26 +57,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۵:۳۶):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۹:۰۹):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
-| api (green، آماده rollback) | `7140913-20261217` | همان |
-| worker | `2b75b89-20261217` | همان |
-| staging | `a769ea1-20261217` | `/srv/digibit/staging/releases/` |
-| پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `dd8be06-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
+| api (green، فعال) | `e4258c1-20261217` | `/srv/digibit/api/releases/` |
+| api (blue، آماده rollback) | `2b75b89-20261217` | همان |
+| worker | `e4258c1-20261217` | همان |
+| staging | `e4258c1-20261217` | `/srv/digibit/staging/releases/` |
+| پنل | `eb2886f-20261217` | `/srv/digibit/www/releases/backoffice/` |
+| پنل staging | `eb2886f-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex` و `20261216091322_AddSeoListIndexes`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `7140913-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/7140913-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/7062178-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/c7dde17-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/7062178-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex`، `20261216091322_AddSeoListIndexes` و `20261217152311_AddHomeSectionSubtitle`
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `e4258c1-20261217`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `2b75b89-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/2b75b89-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/dd8be06-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: `ln -sfn /srv/digibit/staging/releases/a769ea1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/dd8be06-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +166,17 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۹:۰۳ تا ۱۹:۰۹: انتشار `e4258c1` (زیرتیتر و ویرایش تیتر/زیرتیتر سکشن‌ها) و `eb2886f` (پنل) روی staging و production.**
+  - مدل و API: `HomeSection.Subtitle` (nullable، حداکثر ۲۰۰ کاراکتر) با مایگریشن `20261217152311_AddHomeSectionSubtitle` اضافه شد؛ `GET/PUT /api/v1/home/layout` و `GET /api/v1/home` فیلد `subtitle` را برمی‌گردانند، اعتبارسنجی سقف ۲۰۰ کاراکتر را با خطای `sections[i].subtitle` برمی‌گرداند و reset آن را پاک می‌کند. توضیح OpenAPI `PUT /api/v1/home/layout` به‌روز شد.
+  - استورفرانت: تیتر و زیرتیتر سکشن‌های `features`، `categories`، `newest`، `product-list`، `popular`، `brands`، `blog` و کاروسل سفارشی (زیرتیتر اختیاری) با `data-section-title`/`data-section-subtitle` و متن پیش‌فرض پارشال رندر می‌شوند؛ بخش «چرا دیجی‌بیت شاپ؟» حالا تیتر و زیرتیتر قابل‌ویرایش دارد. `editor-bridge.js` هر دو فیلد را `contenteditable` می‌کند، پیام `subtitle` را جابه‌جا می‌کند و `layout` فقط وقتی ترتیب واقعاً عوض شده باشد DOM را جابه‌جا می‌کند تا فوکوس و مکان‌نما هنگام تایپ نپرد.
+  - پنل: فیلد «زیرتیتر سکشن» با سقف ۲۰۰ کاراکتر به تنظیمات اضافه شد، `HomeLayoutStore.setSubtitle`، اعتبارسنجی و payload کامل شد و پیام‌های `title`/`subtitle` در `PreviewBridgeService` و `HomeSectionList` رد و بدل می‌شوند؛ مستندات `Banners.mdx` و Storybook به‌روز شدند.
+  - تست: `node --check editor-bridge.js` سبز؛ `HomeLayoutTests`/`HomeLayoutValidationTests`/`EditorSecurityTests` **۴۹/۴۹ سبز** و ۹ تست Home در `StorefrontTests` سبز (شامل `Put_AcceptsASubtitleOverrideForAFixedSection_AndResetClearsIt` و `Subtitle_IsBoundedOnEverySection`)؛ backoffice `tsc` app/spec، تست‌های بنرها **۱۵۱/۱۵۱ سبز**، `npm run build` و `npm run build-storybook` سبز؛ Playwright روی staging: تایپ زیرتیتر در پنل با فوکوس حفظ‌شده، تایپ داخل پیش‌نمایش در تیتر و زیرتیتر با تأخیر ۳۵۰ms بدون گم‌شدن فوکوس، ذخیره و observe در API و برگرداندن مقادیر baseline بدون خطای کنسول/صفحه.
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): staging `staging-20261217-pre-e4258c1.sql.gz` (۱۳۹٬۴۴۲ بایت، ۴۵ جدول، ۱۲ کاربر) و production `prod-20261217-pre-e4258c1.sql.gz` (۱۲۵٬۳۹۴ بایت، ۴۵ جدول، ۶ کاربر).
+  - آرتیفکت API `e4258c1-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۱۷۶٬۱۱۵ بایت، sha256 `b5acfe1a…`، هش `Digibit.Api.dll` (`aa58a166…`) منطبق در local، staging و production. آرتیفکت پنل `eb2886f-20261217`: حجم ۱٬۴۸۲٬۱۲۰ بایت، sha256 `0d32476c…`، هش `main-66QONBS3.js` (`b8977d87…`) و ۹۶ فایل، منطبق در staging و production.
+  - staging: `deploy-staging.sh e4258c1-20261217` ← `staging healthy` و مایگریشن اعمال شد؛ `deploy-admin-staging.sh eb2886f-20261217` ← `staging panel deployed`؛ سه health endpoint ۲۰۰؛ E2E بالا روی staging سبز و مقادیر سکشن features به baseline برگشت.
+  - production: `deploy-api.sh e4258c1-20261217` ← `traffic -> green (8082)` و `healthy`؛ `current-green`، `current-worker` و `last-known-good` روی `e4258c1-20261217`؛ `current-blue` روی `2b75b89-20261217` برای rollback؛ `deploy-admin.sh eb2886f-20261217` ← `admin deployed`. تأیید زنده: هر سه health ۲۰۰، هش DLL و JS منطبق، صفحه اصلی production ۷ مارکر `data-section-subtitle` دارد، `/api/v1/home?preview=1` ۱۱ فیلد `subtitle` دارد، پنل public production ۲۰۰، پنج سرویس active و `journalctl -p err` پنج دقیقهٔ اخیر خالی؛ ورود مرورگری پنل production همچنان به‌خاطر `OPS-007` بررسی نشد.
+  - rollback API تولید: `digibit-switch-api.sh blue` ← `2b75b89-20261217` (worker: `ln -sfn /srv/digibit/api/releases/2b75b89-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`). rollback staging: `ln -sfn /srv/digibit/staging/releases/a769ea1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. rollback پنل تولید/استیجینگ به `dd8be06-20261217` (فایل‌های آن در هر دو مسیر ریلیز موجودند). ستون `Subtitle` nullable است؛ برگشت کد قدیمی بدون بازگشت مایگریشن بی‌خطر است.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۵:۳۰ تا ۱۵:۳۶: انتشار `a769ea1` (صفحهٔ طراحی‌شدهٔ قوانین و مقررات) فقط روی staging.**
   - کد `main`: `a769ea1` (`feat(storefront): add designed terms and conditions page`) روی `c7dde17`. مسیر `/page/terms` حالا با `_TermsPage.cshtml` رندر می‌شود: ۱۴ بخش کارتی با فهرست مطالب لینک‌دار، کارت تماس با تلفن، ایمیل، نشانی و ساعات کاری، و کارت تایید با دکمه‌های «تایید و ادامه» و «انصراف»؛ متن جایگزین `شرایط خرید` دیگر نمایش داده نمی‌شود. توضیح متای صفحه در صورت خالی بودن فیلد CMS جایگزین شد. هدر و فوتر دست نخوردند؛ بدون migration و بدون endpoint جدید.
