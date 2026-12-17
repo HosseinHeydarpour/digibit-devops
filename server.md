@@ -57,14 +57,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۱:۲۰):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۱:۴۸):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده roll-forward) | `e4258c1-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `d005d0b-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `339e224-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `33090d4-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -76,7 +76,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 > roll-forward API تولید: `digibit-switch-api.sh green` ← `e4258c1-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/e4258c1-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > roll-forward پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/eb2886f-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging (برگشت به چت بدون مدیریت منو): API `ln -sfn /srv/digibit/staging/releases/b295cf6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/0507799-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. برگشت کامل پیش از چت: API `e4258c1-20261217` و پنل `eb2886f-20261217` (فایل‌هایشان موجود است).
+> rollback staging: API `ln -sfn /srv/digibit/staging/releases/d005d0b-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل staging روی `33090d4-20261217` بدون تغییر است. برگشت کامل‌تر: API `b295cf6-20261217` و پنل `0507799-20261217`؛ پیش از چت: API `e4258c1-20261217` و پنل `eb2886f-20261217` (فایل‌هایشان موجود است).
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -166,6 +166,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۲۱:۴۳ تا ۲۱:۴۷: انتشار اصلاح رنگ نارنجی صفحه درباره ما روی staging (فقط CSS).**
+  - کد: `339e224` (`fix(storefront): use brand orange across about page`) روی `d005d0b`؛ همان تغییر `ce4954b` روی main با cherry-pick روی بیلد فعلی staging. همهٔ نارنجی‌های صفحه درباره ما (متن کارت‌های آمار، هاور دکمه و آمار حالت تاریک) به `var(--color-primary)` برابر `#FF8229` یکدست شد و هاور دکمه به‌جای تیره‌شدن با `filter: brightness(1.05)` روشن‌تر می‌شود. هدر و فوتر و قابلیت‌های فعلی staging (منوها و چت) دست نخوردند؛ بدون migration و بدون endpoint جدید.
+  - تست: `dotnet publish -c Release` سبز و `AboutPageTests` پاس شد. آرتیفکت `339e224-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`: حجم ۳۴٬۳۴۱٬۳۵۴ بایت، sha256 `5b045fb4…`؛ هش‌های `Digibit.Api.dll` (`fabd4443…`) و `storefront.css` (`837d4024…`).
+  - بکاپ پیش از انتشار با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `staging-20261217-pre-339e224.sql.gz` (۱۵۰٬۲۷۵ بایت، ۴۹ جدول، ۱۲ کاربر).
+  - staging: `deploy-staging.sh 339e224-20261217` ← `staging healthy: 339e224-20261217`؛ `current` = `/srv/digibit/staging/releases/339e224-20261217`؛ سرویس active و `/health/ready` ۲۰۰؛ `/` و `/page/about` ۲۰۰؛ HTML صفحه شامل یک `h1` و دو `about-team-card`؛ تصویر هیرو ۲۰۰ (۸۶٬۴۵۴ بایت)؛ CSS سروشده با هش `837d4024…` منطبق است و `.about-stat-value` برابر `var(--color-primary)` و هاور دکمه `filter: brightness(1.05)` است و `#d95f0e` در آن نیست؛ `journalctl -p err` سه دقیقهٔ اخیر خالی.
+  - production دست نخورد. rollback staging: `ln -sfn /srv/digibit/staging/releases/d005d0b-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۲۱:۲۵ تا ۲۱:۳۰: فعال‌سازی worker انقضا و reconcile در staging؛ آزادشدن ۵ سفارش پرداخت‌نشده.**
   - ریشه: `provision-staging.sh` همهٔ workerها را برای جلوگیری از ارسال پیامک/ایمیل خاموش کرده بود، از جمله `Orders__ExpiryWorkerEnabled=false` و `Payments__ReconciliationWorkerEnabled=false`؛ staging worker جدا ندارد، پس هیچ سفارش `PendingPayment`ی منقضی نمی‌شد و موجودی رزروشده (مثلاً ۶ عدد کابل شارژ `OF-mu9ng3q6r8ji4`) قفل می‌ماند.
