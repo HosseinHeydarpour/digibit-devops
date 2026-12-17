@@ -57,27 +57,26 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۰:۲۸):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۱:۲۰):
 
 | جزء | تگ | مسیر |
 |---|---|---|
 | api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
 | api (green، آماده roll-forward) | `e4258c1-20261217` | همان |
 | worker | `2b75b89-20261217` | همان |
-| staging | `b7128f0-20261217` | `/srv/digibit/staging/releases/` |
+| staging | `d005d0b-20261217` | `/srv/digibit/staging/releases/` |
 | پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `ace6662-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `33090d4-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex`، `20261216091322_AddSeoListIndexes` و `20261217152311_AddHomeSectionSubtitle`
 > روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`. ستون nullable `Subtitle` در production باقی مانده و نسخهٔ فعال `2b75b89` با آن سازگار است.
-> مایگریشن `20261217163332_AddFooterLayout` (ستون nullable `FooterJson` با سقف ۸۰۰۰ در `StoreSettings` و مقدار پیش‌فرض NULL) فقط روی staging اعمال شده است.
+> مایگریشن `20261217163332_AddFooterLayout` (ستون nullable `FooterJson` با سقف ۸۰۰۰ در `StoreSettings` و مقدار پیش‌فرض NULL)، `20261217171628_AddHeaderMenu` (ستون nullable `HeaderJson` با سقف ۴۰۰۰) و `20261217164551_AddLiveChat` فقط روی staging اعمال شده‌اند؛ production هنوز فقط تا `AddHomeSectionSubtitle` را دارد و کد فعالش ستون‌های تازه را نمی‌شناسد.
 > roll-forward API تولید: `digibit-switch-api.sh green` ← `e4258c1-20261217` (worker هم در صورت
 > نیاز: `ln -sfn /srv/digibit/api/releases/e4258c1-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
 > roll-forward پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/eb2886f-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: `ln -sfn /srv/digibit/staging/releases/e4258c1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
-> rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/eb2886f-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback staging (برگشت به چت بدون مدیریت منو): API `ln -sfn /srv/digibit/staging/releases/b295cf6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/0507799-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. برگشت کامل پیش از چت: API `e4258c1-20261217` و پنل `eb2886f-20261217` (فایل‌هایشان موجود است).
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
 
@@ -167,6 +166,18 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۲۱:۰۰ تا ۲۱:۲۰: مدیریت منوهای هدر و فوتر، ریدایرکت `/banners` به `/editor` و کنترل هدر/فوتر در ادیتور؛ فقط روی staging.**
+  - بک‌اند: `4583085` (`feat(menus): manage header and footer menus from one API`) و `0f0745f` (`fix(editor): make the header clickable when the nav row is hidden`). `HeaderLayout`/`MenusLayout` با `StoreSettings.HeaderJson` (nullable، سقف ۴۰۰۰) و مایگریشن `20261217171628_AddHeaderMenu`، endpointهای واحد `GET/PUT /api/v1/admin/menus` با اعتبارسنجی ساختاری و زندهٔ هر مقصد، `GET/PUT /admin/footer` قبلی حفظ شد. هدر دسکتاپ و منوی موبایل آیتم‌های ذخیره‌شده را با آیکون‌ها و نشان تیکت رندر می‌کنند؛ مسیرهای صفحات پروفایل (از جمله `/profile/tickets`) به `link-targets` اضافه شدند. `_Layout` برای هر صفحهٔ عمومی با `?preview=1` متا و `editor-bridge.js` را تزریق می‌کند (صفحات خصوصی همچنان بسته‌اند) و کلیک روی هدر/فوتر در پیش‌نمایش پیام `selectMenu` می‌فرستد.
+  - پنل: `b43adc6` (`feat(menus): manage header and footer menus and add editor drawer`). صفحهٔ `/footer` قبلی به `/menus` با عنوان «مدیریت منوها» تبدیل شد (`/footer` ریدایرکت می‌شود) و ویرایشگر مشترک `MenuManager` در `shared` دو تب هدر و فوتر دارد: ویرایش عنوان، صفحهٔ مقصد و آیکون آیتم‌های هدر (حداکثر ۱۰) و تیتر/منوهای چهار ستون فوتر (حداکثر ۱۲ لینک)، با اعتبارسنجی هم‌راستا با سرور، نگاشت خطای فیلد و حالت‌های loading/empty/error/read-only. مسیر چیدمان سایت به `/editor` منتقل و `/banners` به آن ریدایرکت شد؛ دکمهٔ «منوها» در نوار بالا و کلیک روی منوی هدر یا فوتر داخل پیش‌نمایش همان drawer را روی تب درست باز می‌کند و با ذخیرهٔ موفق پیش‌نمایش تازه می‌شود. `previewUrl` برای همهٔ صفحه‌های پیش‌نمایش `preview=1` می‌گذارد. مستندات `Footer.mdx`، `Banners.mdx`، `Core/MenusService` و `SharedModels` و Storybook به‌روز شدند.
+  - تست: بک‌اند `MenusLayoutTests` **۷/۷** روی بیلد ترکیبی و `EditorSecurityTests`+`MenusLayoutTests` **۱۵/۱۵** سبز؛ `node --check editor-bridge.js` سبز. پنل تست‌های هدفمند `features/footer`، `features/banners`، `layout/sidebar`، `shared/components/menu-manager`، `shared/utils/menu-layout` و `shared/services/menus` **۲۰۷/۲۰۷** سبز؛ `tsc` app/spec، `npm run lint`، `npm run build` (development و production) و `npm run build-storybook` سبز.
+  - هم‌افزایی هم‌زمان با شاخهٔ `feat/chat-phase1`: staging قبلاً `b295cf6-20261217` API (چت) و `0507799-20261217` پنل (چت) بود. بک‌اند ترکیبی `d005d0b-20261217` از `b295cf6` + `4583085` + `0f0745f` و پنل ترکیبی `33090d4-20261217` از `0507799` + `fb462b9` + `b43adc6` ساخته شد تا چت فعلی staging حفظ شود. (شاخهٔ چت بعداً `41adb8d` را هم کامیت کرد که در این بیلد نیست و توسط صاحب همان شاخه مستقر می‌شود.)
+  - بکاپ پیش از مایگریشن staging با `backup-db-verify.sh` (بازیابی آزمایشی سالم): `staging-20261217-pre-b01bc59.sql.gz` (۱۴۷٬۷۱۰ بایت، ۴۹ جدول، ۱۲ کاربر).
+  - آرتیفکت‌ها: API `d005d0b-20261217` از worktree تمیز، `dotnet publish -c Release -r linux-x64 --self-contained false` بدون `jwt-keys.json`، حجم ۳۴٬۳۴۱٬۳۵۲ بایت، sha256 `a98c3e2f…`، هش `Digibit.Api.dll` (`3b6fda60…`)؛ پنل `33090d4-20261217` حجم ۱٬۵۱۶٬۷۷۹ بایت، sha256 `b3a6aaca…`، هش `main-LPXIGB2B.js` (`4a18ebb6…`)، ۱۰۱ فایل. هر دو در آپلود staging با هش یکسان تأیید شدند.
+  - استقرار staging: `deploy-staging.sh d005d0b-20261217` ← `staging healthy`؛ `deploy-admin-staging.sh 33090d4-20261217` ← `staging panel deployed`؛ مایگریشن `20261217171628_AddHeaderMenu` اعمال شد؛ `staging` = `/srv/digibit/staging/releases/d005d0b-20261217` و پنل staging = `/srv/digibit/staging/www/backoffice/releases/33090d4-20261217`.
+  - E2E واقعی Playwright روی staging: `/banners` به `/editor` ریدایرکت شد؛ کلیک روی هدر داخل پیش‌نمایش drawer را با ۵ آیتم تب هدر باز کرد و کلیک روی فوتر همان drawer را با ۴ ستون تب فوتر باز کرد؛ در `/menus` عنوان و مقصد آیتم اول هدر و تیتر ستون اول فوتر ویرایش شد، ذخیره ۲۰۰ و پیام «منوها ذخیره شد.» آمد، `GET /api/v1/admin/menus` و HTML عمومی staging (دیکدشده) عنوان/لینک جدید را نشان دادند، `/products?preview=1` اسکریپت پل را دارد و `/products` عادی ندارد؛ سپس `HeaderJson` و `FooterJson` به NULL برگشتند و هدر/فوتر پیش‌فرض تأیید شد؛ بدون خطای کنسول یا صفحه.
+  - production دست نخورد: API blue `2b75b89-20261217`، green `e4258c1-20261217`، worker `2b75b89-20261217` و پنل `dd8be06-20261217`؛ نه بکاپ production گرفته شد و نه مایگریشن‌های `AddHeaderMenu`/`AddLiveChat`/`AddFooterLayout` روی آن اجرا شدند.
+  - rollback staging: API `ln -sfn /srv/digibit/staging/releases/b295cf6-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/0507799-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`. ستون nullable `HeaderJson` می‌ماند و کد قبلی آن را نادیده می‌گیرد.
 
 - **۱۷ دسامبر ۲۰۲۶، ۲۰:۲۸ تا ۲۰:۴۵: انتشار فاز ۱ گفتگوی آنلاین روی staging (`b295cf6-20261217` API و `0507799-20261217` پنل؛ شاخهٔ `feat/chat-phase1`).**
   - API و استورفرانت: چهار جدول `ChatConversations`، `ChatMessages`، `ChatAttachments`، `ChatAgentPresence` و ستون `StoreSettings.ChatIconUrl` با مایگریشن `20261217164551_AddLiveChat`؛ endpointهای ویجت، مکالمه، ارسال متن و پیوست، خواندن، حضور/Heartbeat، مدیریت گفتگوها، شمارنده خوانده‌نشده و آپلود/حذف آیکون؛ هاب‌های SignalR `/hubs/chat` و `/api/v1/hubs/admin` (احراز هویت کوکی دفتر یا Bearer/`access_token`)؛ Worker انقضای حضور و پاک‌سازی مهمان؛ ذخیره‌سازی خصوصی پیوست‌ها. ویجت چت (Razor partial، CSS و JS با SignalR، صدای پاپ یک‌بار در Session، وضعیت آنلاین/آفلاین زنده، ارسال عکس/فایل، تاریخچه و پیام زنده) در Layout استورفرانت اضافه شد و در `/checkout`، `/payment`، `/chat` و `?preview=1` نمایش داده نمی‌شود.
