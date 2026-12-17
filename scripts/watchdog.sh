@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Every five minutes: is the active slot answering, is the disk sane, is the
-# backup fresh? Problems go to the journal and to an optional webhook.
+# Every five minutes: is the active slot answering, is the disk sane, are the
+# backups fresh, and is live chat healthy? Problems go to the journal and to an
+# optional webhook.
 set -uo pipefail
 
 problems=()
@@ -23,8 +24,30 @@ else
   [ "$age" -gt 36 ] && problems+=("backup is ${age}h old")
 fi
 
+chat_dir=/srv/digibit/data/chat-uploads
+if [ ! -d "$chat_dir" ]; then
+  problems+=("chat uploads directory missing")
+else
+  chat_mb=$(du -sm "$chat_dir" 2>/dev/null | awk '{print $1}')
+  [ "${chat_mb:-0}" -gt "${CHAT_MAX_MB:-2048}" ] && problems+=("chat uploads ${chat_mb}MB")
+fi
+
+latest_chat=$(ls -1t /srv/digibit/backups/chat/*.tar.gz 2>/dev/null | head -1 || true)
+if [ -z "$latest_chat" ]; then
+  problems+=("no chat backup")
+else
+  age=$(( ( $(date +%s) - $(stat -c %Y "$latest_chat") ) / 3600 ))
+  [ "$age" -gt 36 ] && problems+=("chat backup is ${age}h old")
+fi
+
 for unit in digibit-web@blue digibit-web@green digibit-worker; do
   systemctl is-active --quiet "$unit" || problems+=("${unit} is down")
+done
+
+for unit in digibit-web@blue digibit-web@green; do
+  if journalctl -u "$unit" --since "15 min ago" --no-pager -o cat 2>/dev/null | grep -q 'Chat realtime broadcast failed'; then
+    problems+=("${unit} chat realtime broadcast failed")
+  fi
 done
 
 [ ${#problems[@]} -eq 0 ] && exit 0

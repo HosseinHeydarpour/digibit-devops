@@ -1,44 +1,59 @@
-"""Mirror database dumps from the server to this machine.
+"""Mirror database and chat attachment backups from the server to this machine.
 
-Run it from Task Scheduler daily. Downloads any *.sql.gz that is not here yet,
-verifies the gzip stream, and leaves the server's retention alone.
+Run it from Task Scheduler daily. Downloads any *.sql.gz / *.tar.gz that is not
+here yet, verifies the archive, and leaves the server's retention alone.
 """
 import gzip
 import os
 import sys
+import tarfile
 
 from remote import connect, load_access
 
-REMOTE_DIR = "/srv/digibit/backups/db"
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEST = os.path.join(BASE, "backups", "db")
+DESTINATIONS = [
+    ("/srv/digibit/backups/db", os.path.join(BASE, "backups", "db"), ".sql.gz"),
+    ("/srv/digibit/backups/chat", os.path.join(BASE, "backups", "chat"), ".tar.gz"),
+]
 
 
-def main():
-    os.makedirs(DEST, exist_ok=True)
+def verify(path: str, suffix: str) -> None:
+    if suffix == ".sql.gz":
+        with gzip.open(path, "rb") as fh:
+            fh.read(1024)
+        return
+
+    with tarfile.open(path, "r:gz") as archive:
+        archive.getmembers()
+
+
+def main() -> int:
     client = connect(load_access())
     pulled = 0
     try:
         sftp = client.open_sftp()
         try:
-            names = sorted(sftp.listdir(REMOTE_DIR))
-        except FileNotFoundError:
-            print(f"{REMOTE_DIR} does not exist on the server")
-            return 1
-        for name in names:
-            if not name.endswith(".sql.gz"):
-                continue
-            local = os.path.join(DEST, name)
-            if os.path.exists(local) and os.path.getsize(local) > 0:
-                continue
-            tmp = local + ".part"
-            sftp.get(f"{REMOTE_DIR}/{name}", tmp)
-            with gzip.open(tmp, "rb") as fh:
-                fh.read(1024)
-            os.replace(tmp, local)
-            pulled += 1
-            print(f"pulled {name} ({os.path.getsize(local)} bytes)")
-        sftp.close()
+            for remote_dir, dest, suffix in DESTINATIONS:
+                os.makedirs(dest, exist_ok=True)
+                try:
+                    names = sorted(sftp.listdir(remote_dir))
+                except FileNotFoundError:
+                    print(f"{remote_dir} does not exist on the server")
+                    continue
+                for name in names:
+                    if not name.endswith(suffix):
+                        continue
+                    local = os.path.join(dest, name)
+                    if os.path.exists(local) and os.path.getsize(local) > 0:
+                        continue
+                    tmp = local + ".part"
+                    sftp.get(f"{remote_dir}/{name}", tmp)
+                    verify(tmp, suffix)
+                    os.replace(tmp, local)
+                    pulled += 1
+                    print(f"pulled {remote_dir}/{name} ({os.path.getsize(local)} bytes)")
+        finally:
+            sftp.close()
     finally:
         client.close()
     if not pulled:
