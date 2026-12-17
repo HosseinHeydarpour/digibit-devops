@@ -57,24 +57,24 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | `netdata` | فعال | `127.0.0.1:19999` |
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۹:۰۹):
+نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۱۹:۳۴):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `e4258c1-20261217` | `/srv/digibit/api/releases/` |
-| api (blue، آماده rollback) | `2b75b89-20261217` | همان |
-| worker | `e4258c1-20261217` | همان |
+| api (blue، فعال) | `2b75b89-20261217` | `/srv/digibit/api/releases/` |
+| api (green، آماده roll-forward) | `e4258c1-20261217` | همان |
+| worker | `2b75b89-20261217` | همان |
 | staging | `e4258c1-20261217` | `/srv/digibit/staging/releases/` |
-| پنل | `eb2886f-20261217` | `/srv/digibit/www/releases/backoffice/` |
+| پنل | `dd8be06-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `eb2886f-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening`، `20261214202746_AddTicketAttachmentMessage`، `20261215183305_AddCategoryFaqAndNoIndex`، `20261216091322_AddSeoListIndexes` و `20261217152311_AddHomeSectionSubtitle`
-> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `e4258c1-20261217`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `2b75b89-20261217` (worker هم در صورت
-> نیاز: `ln -sfn /srv/digibit/api/releases/2b75b89-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/dd8be06-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> روی هر دو دیتابیس اعمال شده‌اند. `last-known-good` تولید = `2b75b89-20261217`. ستون nullable `Subtitle` در production باقی مانده و نسخهٔ فعال `2b75b89` با آن سازگار است.
+> roll-forward API تولید: `digibit-switch-api.sh green` ← `e4258c1-20261217` (worker هم در صورت
+> نیاز: `ln -sfn /srv/digibit/api/releases/e4258c1-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`).
+> roll-forward پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/eb2886f-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: `ln -sfn /srv/digibit/staging/releases/a769ea1-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 > rollback پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/dd8be06-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
@@ -166,6 +166,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۷ دسامبر ۲۰۲۶، ۱۹:۳۴: برگشت درخواستی production به نسخهٔ قبلی (`2b75b89` API و `dd8be06` پنل)؛ staging دست نخورد.**
+  - API production: `digibit-switch-api.sh blue` ← `2b75b89-20261217`؛ `current-worker` هم به `/srv/digibit/api/releases/2b75b89-20261217` برگشت و `digibit-worker` ری‌استارت شد؛ `last-known-good` روی `2b75b89-20261217` تنظیم شد. `current-green` روی `e4258c1-20261217` برای roll-forward باقی ماند.
+  - پنل production: `ln -sfn /srv/digibit/www/releases/backoffice/dd8be06-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`. پنل staging روی `eb2886f-20261217` و API staging روی `e4258c1-20261217` بدون تغییر ماندند.
+  - داده و مایگریشن دست نخوردند: ستون nullable `Subtitle` در دیتابیس production باقی است و `2b75b89` آن را نادیده می‌گیرد؛ هیچ restore دیتابیس یا migration rollback انجام نشد.
+  - تأیید: upstream روی `127.0.0.1:8080` (blue)؛ هش `Digibit.Api.dll` فعال production `c4719591…` (نسخهٔ `2b75b89`) و green/staging `aa58a166…` (`e4258c1`)؛ هش `main` پنل production `83028b7d…` (`main-DKH44OCQ.js`) و staging `b8977d87…` (`main-66QONBS3.js`)؛ هر سه health ۲۰۰؛ صفحهٔ production بدون `data-section-subtitle` (۰ مارکر) و API preview بدون فیلد `subtitle` و `/page/terms` بدون `terms-page`؛ staging همچنان ۷ مارکر زیرتیتر دارد؛ پنج سرویس active و `journalctl -p err` پنج دقیقهٔ اخیر خالی.
+  - برای برگشت دوباره به نسخهٔ زیرتیتر: API `digibit-switch-api.sh green` و worker `ln -sfn /srv/digibit/api/releases/e4258c1-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ پنل `ln -sfn /srv/digibit/www/releases/backoffice/eb2886f-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 
 - **۱۷ دسامبر ۲۰۲۶، ۱۹:۰۳ تا ۱۹:۰۹: انتشار `e4258c1` (زیرتیتر و ویرایش تیتر/زیرتیتر سکشن‌ها) و `eb2886f` (پنل) روی staging و production.**
   - مدل و API: `HomeSection.Subtitle` (nullable، حداکثر ۲۰۰ کاراکتر) با مایگریشن `20261217152311_AddHomeSectionSubtitle` اضافه شد؛ `GET/PUT /api/v1/home/layout` و `GET /api/v1/home` فیلد `subtitle` را برمی‌گردانند، اعتبارسنجی سقف ۲۰۰ کاراکتر را با خطای `sections[i].subtitle` برمی‌گرداند و reset آن را پاک می‌کند. توضیح OpenAPI `PUT /api/v1/home/layout` به‌روز شد.
