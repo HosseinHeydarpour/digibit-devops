@@ -1,0 +1,96 @@
+# انتشار و امضای اپلیکیشن اندروید پشتیبانی دیجی‌بیت
+
+> تسک مرتبط: `OPS-CH2-01` و `AND-CH2-19` · تاریخ ایجاد: ۱۸ دسامبر ۲۰۲۶
+> ریپوی اپ: `D:\digibit-market\website\android` · ریپوی گیت‌هاب: `HosseinHeydarpour/digibit-android`
+> این راهنما هیچ رمز یا کلید خصوصی ندارد؛ آن‌ها فقط در `DevOps/access.env` و `DevOps/keys/` هستند.
+
+## کلیدها و محل نگهداری
+
+| مورد | مقدار |
+|---|---|
+| Keystore | `D:\digibit-market\website\DevOps\keys\digibit-android-release.jks` |
+| پشتیبان keystore | `D:\digibit-market\website\DevOps\keys\backups\digibit-android-release-20261218.jks` |
+| Alias | `digibit-release` |
+| الگوریتم | RSA 4096، PKCS12، اعتبار ۱۰٬۰۰۰ روز |
+| اثر انگشت SHA-256 گواهی | `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97` |
+| رمزها | در `access.env` زیر کلیدهای `ANDROID_KEYSTORE_PASSWORD` و `ANDROID_KEY_PASSWORD` |
+
+- هر دو پوشه `keys/` و فایل `access.env` در `.gitignore` ریپوی DevOps هستند و نباید در گیت، چت، لاگ یا آرتیفکت اپ بروند.
+- رمز فعلی برای keystore و کلید یکی است (PKCS12 رمز جدا برای کلید نگه نمی‌دارد).
+- پشتیبان در این ماشین (جدا از سرور production) نگهداری می‌شود؛ برای قاعده بکاپ، یک نسخه از آن را در محل خارج از این ماشین هم نگه دارید.
+
+## آماده‌سازی محیط بیلد (ویندوز)
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
+# مقادیر را از access.env بخوانید بدون اینکه در خروجی چاپ شوند
+Get-Content "D:\digibit-market\website\DevOps\access.env" | ForEach-Object {
+  if ($_ -match '^(ANDROID_[A-Z_]+)=(.*)$') { Set-Item -Path ("Env:" + $Matches[1]) -Value $Matches[2] }
+}
+```
+
+کلیدهای لازم برای امضای بیلد release:
+
+- `ANDROID_KEYSTORE_PATH`
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+هیچ‌کدام در `local.properties`، `build.gradle.kts` یا ریپو ذخیره نمی‌شوند؛ بیلد از متغیرهای محیطی می‌خواند. اگر متغیرها نباشند، بیلد release بدون امضا می‌ماند و نباید توزیع شود.
+
+## ساخت و بررسی
+
+```powershell
+cd D:\digibit-market\website\android
+.\gradlew.bat test --no-daemon
+.\gradlew.bat assembleDebug --no-daemon
+.\gradlew.bat assembleProdRelease --no-daemon
+.\gradlew.bat assembleStagingRelease --no-daemon
+```
+
+- خروجی release: `app\build\outputs\apk\prod\release\app-prod-release.apk` و `...\staging\release\app-staging-release.apk`.
+- بررسی امضا با `apksigner` از build-tools 36:
+
+```powershell
+& "C:\Users\User\AppData\Local\Android\Sdk\build-tools\36.0.0\apksigner.bat" verify --print-certs app\build\outputs\apk\prod\release\app-prod-release.apk
+```
+
+اثر انگشت SHA-256 چاپ‌شده باید با اثر انگشت جدول بالا یکی باشد.
+
+## نسخه‌گذاری
+
+- `versionCode` و `versionName` در `android/app/build.gradle.kts` تنظیم می‌شوند؛ هر انتشار باید `versionCode` بزرگ‌تر و changelog کوتاه در `android/README.md` داشته باشد.
+- نام آرتیفکت آرشیو توزیع: `digibit-android-<versionName>-<yyyymmdd>.apk` (بدون `latest`).
+- بیلد staging برای تست داخلی با همان امضا ساخته می‌شود؛ APK قدیمی قبل از انتشار جدید در `DevOps/backups/android/` (خارج از گیت) نگه داشته شود.
+
+## نصب و توزیع (APK مستقیم)
+
+1. تست روی امولاتور یا گوشی: `adb install -r <apk>`؛ روی LDPlayer یا گوشی واقعی هر دو فاز ورود و پیام تست شود.
+2. انتشار مستقیم: فایل امضاشده روی دامنه/رسانه امن قرار می‌گیرد و لینک مستقیم به ادمین‌ها داده می‌شود؛ نسخه staging فقط برای تست داخلی است.
+3. اگر نسخه در بازار/مایکت منتشر شد، همین keystore استفاده می‌شود و متن زیر برای توضیح مجوزها آماده است:
+   - `FOREGROUND_SERVICE_SPECIAL_USE`: «اپلیکیشن پشتیبانی دیجی‌بیت برای دریافت اعلان لحظه‌ای پیام‌های مشتریان و رویدادهای فروشگاه (تیکت، سفارش، تماس و ثبت‌نام) بدون سرویس FCM به اتصال پایدار پس‌زمینه نیاز دارد. سرویس فقط وقتی کاربر وارد شده و اعلان‌ها را فعال کرده اجرا می‌شود و با نوتیفیکیشن دائمی قابل قطع است.»
+   - `POST_NOTIFICATIONS`: «برای نمایش اعلان پیام‌های جدید و رویدادهای فروشگاه با صدا و کلیک روی اعلان.»
+4. وقتی اعلان‌ها یا سرویس توسط کاربر قطع شود، اپ همچنان در پیش‌زمینه کار می‌کند و اتصال سرویس از صفحه تنظیمات دوباره روشن می‌شود.
+
+## بازیابی keystore از پشتیبان
+
+1. مسیر `ANDROID_KEYSTORE_BACKUP_PATH` را در `access.env` بخوانید.
+2. یک کپی موقت از پشتیبان بگیرید و اثر انگشت را بررسی کنید:
+
+```powershell
+$env:KS_PASS = (Get-Content "D:\digibit-market\website\DevOps\access.env" | Where-Object { $_ -match '^ANDROID_KEYSTORE_PASSWORD=' } | Select-Object -First 1) -replace '^ANDROID_KEYSTORE_PASSWORD=', ''
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -list -v -keystore "D:\digibit-market\website\DevOps\keys\backups\digibit-android-release-20261218.jks" -alias digibit-release -storepass:env KS_PASS
+```
+
+3. اثر انگشت SHA-256 باید با جدول یکی باشد (آزمایش بازیابی ۱۸ دسامبر ۲۰۲۶ روی کپی موقت انجام شد و یکی بود).
+4. اگر keystore اصلی از بین رفت، فایل پشتیبان را در مسیر `ANDROID_KEYSTORE_PATH` کپی کنید و با آن بیلد release بگیرید؛ بعد از هر بازیابی، `assembleProdRelease` و `apksigner verify --print-certs` را اجرا کنید.
+5. اگر پشتیبان هم از بین برود، دیگر نمی‌توان نسخه به‌روزرسانی روی نصب‌های قبلی منتشر کرد (تفاوت امضا باعث خطای نصب می‌شود)؛ فقط نصب تازه با کلید جدید ممکن است. پس هیچ‌وقت keystore را بازتولید یا جایگزین نکنید.
+
+## rollback
+
+- اپ: نسخه قبلی APK را نصب کنید (`adb install -r <previous_apk>`) یا لینک دانلود قبلی را برگردانید؛ نشست‌ها/توکن‌ها ممکن است بخواهند دوباره وارد شوند ولی داده چت روی سرور دست‌نخورده است.
+- سرور: برای rollback بک‌اند/مایگریشن‌ها طبق `DevOps/server.md` عمل کنید؛ این راهنما فقط بخش اپ و امضاست.
+
+## سابقه
+
+- **۱۸ دسامبر ۲۰۲۶:** ساخت keystore و پشتیبان (اثر انگشت بالا)، ذخیره رمزها در `access.env`، تست بازیابی کپی پشتیبان با `keytool -list -v` و تطابق اثر انگشت. بیلد امضاشده و `apksigner` پس از تکمیل پیکربندی امضای اپ در `AND-CH2-19` بررسی می‌شود.
