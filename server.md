@@ -46,8 +46,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | سرویس | وضعیت | مسیر |
 |---|---|---|
-| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (فعال) |
-| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (آماده rollback) |
+| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (آماده rollback) |
+| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (فعال) |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
 | پنل staging | فعال | `admin-staging.digibitshop.ir` (عمومی، بدون Basic Auth) |
@@ -62,19 +62,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `160d866-20261219` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `a31c035-20261219` | همان |
-| worker | `160d866-20261219` | همان |
-| staging | `160d866-20261219` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `df10575-20261219` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `160d866-20261219` | همان |
+| worker | `df10575-20261219` | همان |
+| staging | `df10575-20261219` | `/srv/digibit/staging/releases/` |
 | پنل | `bbf34d1-20261219` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `bbf34d1-20261219` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261218074217_AddAdminEventIndexes` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency` و `AddAdminEventIndexes`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `160d866-20261219`. تغییر `160d866` بدون مایگریشن جدید است.
-> rollback API تولید: `digibit-switch-api.sh green` ← `a31c035-20261219` و worker: `ln -sfn /srv/digibit/api/releases/a31c035-20261219 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن جدید؛ در صورت نیاز داده از `prod-20261219-pre-160d866-20261219.sql.gz` بازیابی شود).
+> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261218074217_AddAdminEventIndexes` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency` و `AddAdminEventIndexes`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `df10575-20261219`. تغییرهای `160d866` و `df10575` بدون مایگریشن جدید هستند.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `160d866-20261219` و worker: `ln -sfn /srv/digibit/api/releases/160d866-20261219 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن جدید؛ در صورت نیاز داده از `prod-20261219-pre-df10575-20261219.sql.gz` بازیابی شود).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/0737c34-20261219 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: API `ln -sfn /srv/digibit/staging/releases/a31c035-20261219 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/0737c34-20261219 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: API `ln -sfn /srv/digibit/staging/releases/160d866-20261219 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/0737c34-20261219 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > ورود خودکار SuperAdmin از production به staging: `Auth__StagingHandoff__Secret` مشترک در `/srv/digibit/api/.env` و `/srv/digibit/staging/api.env` (مقدار در `access.env` با کلید `STAGING_HANDOFF_SECRET`)؛ در production فقط `Auth__StagingHandoff__IssueEnabled=true` و `AcceptEnabled=false`، در staging فقط `IssueEnabled=false` و `AcceptEnabled=true`؛ توکن HMAC ۱۲۰ ثانیه‌ای و یک‌بارمصرف با کش توزیع‌شده؛ بکاپ envها `/root/api.env.bak-handoff-20261219-135512` و `/root/staging-api.env.bak-handoff-20261219-135512`.
 > اپ اندروید (نسخه ۱٫۲٫۰، main اپ `74235c0`): APK امضاشده production در `DevOps/backups/android/digibit-android-1.2.0-20261219.apk` (SHA-256 `6194E8AE95AD7761ED338F465EAC0BF430ED248C39218A1C8E2858DBE3CA4165`) و staging در `digibit-android-staging-1.2.0-20261219.apk` (SHA-256 `7AF26F9CB65B24A46B27BE2C9A0FB9C4008FAA2FD66E6FDCF809AA52D62C36E4`) (خارج از گیت)؛ APKهای نسخه‌های ۱٫۰٫۰ و ۱٫۱٫۰ برای rollback باقی مانده‌اند؛ توزیع مستقیم APK؛ اثر انگشت گواهی `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97`؛ راهنما `docs/runbooks/android-release.md`. APK فعلی هر دو محیط (نسخه ۱٫۲٫۰، versionCode ۳) روی مسیر `/downloads/android/digibit-android-latest.apk` هر پنل (prod و staging) منتشر شده و از صفحه ورود و نوار بالای پنل قابل دانلود است؛ به‌روزرسانی بعدی با `scripts/publish-android-apk.py` بدون بیلد دوباره پنل انجام می‌شود.
 > چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. طبق درخواست مالک، پیوست‌ها فقط روی دیسک همین سرور می‌مانند (`Storage__Provider=local` در هر دو محیط) و از S3 استفاده نمی‌شود. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
@@ -167,6 +167,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۹ دسامبر ۲۰۲۶: پیام دعوت و صدای پاپ بالای آیکون چت استورفرانت (`df10575-20261219`).**
+  - کد بک‌اند: `78b6b5d` (`feat(chat): add storefront chat teaser prompt and unlockable pop sound`) و اصلاح چیدمان `df10575` (`fix(chat): keep storefront prompt bubble inside narrow and wide viewports`) روی main؛ `_ChatWidget.cshtml` دکمه `#chat-prompt` را بالای لانچر اضافه کرد، CSS آن را در دسکتاپ/موبایل/دارک‌مود داخل کادر نگه می‌دارد و JS متن پیام را بر اساس آنلاین/آفلاین بودن («سلام! سوالی دارید؟ همین‌جا پیام بدهید» / «پیام بدهید؛ در اولین فرصت پاسخ می‌دهیم») نشان می‌دهد، با کلیک پنل باز می‌شود و پنل باز شدن پیام را پنهان و پس از بستن دوباره نمایش می‌دهد. صدای پاپ Web Audio یک بار در هر Session با ورود پیام پخش می‌شود و اگر مرورگر Autoplay را تا اولین لمس/کلیک/کلید مسدود کند، همان اولین تعامل آن را آزاد و پخش می‌کند. هیچ endpoint، مایگریشن یا تغییر Swagger/XML جدیدی ندارد.
+  - آزمون‌ها: `ChatHardeningTests.Storefront_chat_proxy_cookie_antiforgery_and_hidden_pages` **۱/۱** سبز (وجود `chat-prompt`، متن پیش‌فرض و نشانه‌های CSS/JS)، `node --check` روی `chat-widget.js` سبز. بررسی زنده staging و production با Playwright در دسکتاپ ۱۲۸۰×۸۰۰ و موبایل ۳۹۰×۸۴۴: پیام بالای آیکون و داخل کادر است، متن آفلاین درست نمایش داده شد و متن آنلاین با پاسخ Config آنلاین تأیید شد؛ کلیک روی آن پنل را باز و پیام را پنهان می‌کند، بعد از بستن پنل پیام برمی‌گردد و صدا دو اسیلاتور (پاپ) را اجرا می‌کند؛ دارک‌مود هم بررسی شد؛ خطای صفحه صفر. اسکرین‌شات‌ها: `tasks and arc/chat/qa/storefront-chat-prompt-prod-desktop.png` و `storefront-chat-prompt-prod-mobile.png`.
+  - استقرار: staging با `deploy-staging.sh 78b6b5d-20261219` و سپس `df10575-20261219` (هر دو healthy)؛ production با بکاپ بازیابی‌شده `prod-20261219-pre-df10575-20261219.sql.gz` (۱۴۳٬۷۷۳ بایت، ۴۹ جدول، ۶ کاربر) و `deploy-api.sh df10575-20261219` ← `traffic -> green (8082)` و `healthy: df10575-20261219`؛ `current-green`، `current-worker` و `staging/current` روی `df10575-20261219` و `current-blue` روی `160d866-20261219`؛ `last-known-good` = `df10575-20261219`؛ `/health/ready` هر دو دامنه ready و `journalctl -p err` برای سرویس‌های وب خطای اپ ندارد (تنها خطای ثبت‌شده sshd مربوط به قطع اتصال است).
+  - rollback: API تولید `digibit-switch-api.sh blue` ← `160d866-20261219` و worker `ln -sfn /srv/digibit/api/releases/160d866-20261219 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ staging `ln -sfn /srv/digibit/staging/releases/160d866-20261219 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ بدون مایگریشن.
 
 - **۱۹ دسامبر ۲۰۲۶: انتقال خودکار SuperAdmin از production به staging (`160d866-20261219`) و انتشار اپ اندروید ۱٫۲٫۰.**
   - بک‌اند: کامیت `160d866` روی main بک‌اند (`feat(auth): add production-to-staging SuperAdmin handoff`) دو مسیر `POST /api/v1/auth/admin/staging-handoff` (فقط production، نیازمند ادمین فعال با مجوز `*`) و `POST /api/v1/auth/admin/staging-handoff-login` (فقط staging) را اضافه کرد؛ توکن HMAC-SHA256 با عمر ۱۲۰ ثانیه، audience `digibit-staging` و JTI یک‌بارمصرف در کش توزیع‌شده، ثبت رویدادهای audit، و مستندسازی Swagger/نقشه endpointها. تست‌ها: `StagingHandoffTests` **۶/۶** و `AuthTests` **۱۱/۱۱** سبز.
