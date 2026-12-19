@@ -93,4 +93,5 @@ $env:KS_PASS = (Get-Content "D:\digibit-market\website\DevOps\access.env" | Wher
 
 ## سابقه
 
-- **۱۸ دسامبر ۲۰۲۶:** ساخت keystore و پشتیبان (اثر انگشت بالا)، ذخیره رمزها در `access.env`، تست بازیابی کپی پشتیبان با `keytool -list -v` و تطابق اثر انگشت. بیلد امضاشده و `apksigner` پس از تکمیل پیکربندی امضای اپ در `AND-CH2-19` بررسی می‌شود.
+- **۱۸ دسامبر ۲۰۲۶:** ساخت keystore و پشتیبان (اثر انگشت بالا)، ذخیره رمزها در `access.env`، تست بازیابی کپی پشتیبان با `keytool -list -v` و تطابق اثر انگشت.
+- **۱۹ دسامبر ۲۰۲۶:** بیلد امضاشده `assembleProdRelease` و `assembleStagingRelease` از اپ (`main` ریپوی اندروید در `fca6f33`) با موفقیت ساخته شد؛ `apksigner verify --print-certs` اثر انگشت SHA-256 را `855b0e7b10838fadaf8713a19e171a0d53d1118f5663a14c7a180491df8e5f97` نشان داد که با اثر انگشت جدول یکی است. APK نهایی در `DevOps/backups/android/digibit-android-1.0.0-20261219.apk` و نسخه staging در `digibit-android-staging-1.0.0-20261219.apk` نگهداری می‌شود؛ روی LDPlayer اندروید ۹ نصب شد و صفحه ورود بدون خطا باز شد.
