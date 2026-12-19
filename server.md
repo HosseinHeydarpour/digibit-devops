@@ -58,23 +58,24 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
 
-نسخه‌های مستقر (۱۷ دسامبر ۲۰۲۶، ۲۳:۴۰):
+نسخه‌های مستقر (۱۹ دسامبر ۲۰۲۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `68ff32c-20261217` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `8e67c07-20261217` | همان |
-| worker | `68ff32c-20261217` | همان |
-| staging | `68ff32c-20261217` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `a31c035-20261219` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `68ff32c-20261217` | همان |
+| worker | `a31c035-20261219` | همان |
+| staging | `a31c035-20261219` | `/srv/digibit/staging/releases/` |
 | پنل | `99f9618-20261217` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `99f9618-20261217` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261217172839_AddChatIdempotency` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu` و `AddChatIdempotency`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `68ff32c-20261217`.
-> rollback API تولید: `digibit-switch-api.sh green` ← `8e67c07-20261217` و worker: `ln -sfn /srv/digibit/api/releases/8e67c07-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (مایگریشن‌ها فقط به جلو هستند و ستون‌های nullable جدید با کد قدیمی سازگارند؛ کد `8e67c07` فیلد `texts` در `FooterJson` را نادیده می‌گیرد؛ برای rollback داده از `prod-20261217-pre-68ff32c.sql.gz` یا `prod-20261217-pre-chat.sql.gz` استفاده شود).
+> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261218074217_AddAdminEventIndexes` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency` و `AddAdminEventIndexes`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `a31c035-20261219`.
+> rollback API تولید: `digibit-switch-api.sh blue` ← `68ff32c-20261217` و worker: `ln -sfn /srv/digibit/api/releases/68ff32c-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (مایگریشن `AddAdminEventIndexes` فقط ۵ ایندکس `CreatedAt` افزودنی است و با کد قدیمی سازگار است؛ داده در صورت نیاز از `prod-20261219-pre-a31c035-20261219.sql.gz` بازیابی شود).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/4e45bc1-20261217 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: API `ln -sfn /srv/digibit/staging/releases/8e67c07-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/4e45bc1-20261217 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: API `ln -sfn /srv/digibit/staging/releases/68ff32c-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل staging بدون تغییر `99f9618-20261217` است.
+> اپ اندروید فاز ۲ (نسخه ۱٫۰٫۰): APK امضاشده production در `DevOps/backups/android/digibit-android-1.0.0-20261219.apk` و staging در `digibit-android-staging-1.0.0-20261219.apk` (خارج از گیت)؛ توزیع مستقیم APK؛ اثر انگشت گواهی `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97`؛ راهنما `docs/runbooks/android-release.md`.
 > چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. طبق درخواست مالک، پیوست‌ها فقط روی دیسک همین سرور می‌مانند (`Storage__Provider=local` در هر دو محیط) و از S3 استفاده نمی‌شود. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
 > بکاپ‌های backfill تصاویر (BE-013): دیتابیس `prod-20261216-pre-be013.sql.gz` و `staging-20261216-pre-u11-rest.sql.gz`؛ رسانه‌ها `/srv/digibit/backups/media/prod-20261216-pre-be013.tar.gz` و `staging-20261216-pre-be013.tar.gz`.
 > کوکی‌های قدیمی فروشگاه که مهر امنیتی ندارند در اولین درخواست باطل می‌شوند و کاربر یک بار دوباره وارد می‌شود (BE-026).
@@ -165,6 +166,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۱۹ دسامبر ۲۰۲۶: OPS-CH2-02 استقرار بک‌اند فاز ۲ روی staging و production و انتشار اپ اندروید ۱٫۰٫۰.**
+  - بکاپ staging با بازیابی آزمایشی سالم: `staging-20261219-pre-a31c035-20261219.sql.gz` (۱۵۴٬۷۲۰ بایت، ۴۹ جدول، ۱۲ کاربر). استقرار staging با همان آرتیفکت `a31c035-20261219` ← healthy؛ مایگریشن `20261218074217_AddAdminEventIndexes` اعمال و ۵ ایندکس `CreatedAt` ساخته شد؛ اسموک API: login/refresh/events با ادمین staging همه ۲۰۰، `Cache-Control: no-store`، `since` نامعتبر ۴۲۲، `events` بدون احراز هویت ۴۰۱؛ ثبت یک فرم تماس آزمایشی رویداد `contact.created` را در فید آورد و رکورد آزمایشی بعداً حذف شد.
+  - بکاپ production با بازیابی آزمایشی سالم: `prod-20261219-pre-a31c035-20261219.sql.gz` (۱۳۰٬۱۰۹ بایت، ۴۹ جدول، ۶ کاربر). استقرار API با همان آرتیفکت `a31c035-20261219`: `deploy-api.sh` اسلات idle یعنی green (8082) را سالم کرد و ترافیک را به green برد (`traffic -> green (8082)`، `healthy: a31c035-20261219`)؛ blue با `68ff32c-20261217` برای rollback ماند؛ worker به `a31c035-20261219` رفت؛ `last-known-good` = `a31c035-20261219`. مایگریشن `AddAdminEventIndexes` اعمال و ۵ ایندکس ساخته شد؛ `https://digibitshop.ir/`، `/health/ready` و `admin.digibitshop.ir` همه ۲۰۰؛ لاگ خطای green و worker ده دقیقه اول خالی؛ اسموک رویدادها با ادمین production: login/refresh/events همه ۲۰۰، `no-store`، `since` نامعتبر ۴۲۲ و بدون احراز هویت ۴۰۱.
+  - اپ اندروید: بیلدهای ریلیز prod و staging امضا شدند و اثر انگشت با گواهی keystore یکی بود؛ اسموک روی LDPlayer اندروید ۹: نسخه staging ورود، لیست گفتگوها، سرویس foreground و نوتیفیکیشن رویداد تماس (کانال `digibit_events`) را نشان داد؛ نسخه production ورود، لیست گفتگوها، سرویس foreground و خروج از حساب با دیالوگ تایید و توقف سرویس را با موفقیت طی کرد. اسکرین‌شات‌ها در `tasks and arc/chat/qa/android-staging-smoke.png` و `android-prod-smoke.png`.
+  - آزمون‌ها: `AdminEventTests` ۵۹/۵۹ و تست‌های هدفمند ترکیبی ۸۶/۸۶ و پرداخت ۸۴/۸۴ سبز؛ دو تست زمان‌بندی `AdminEventTests` در اجرای موازی اولیه با افزایش مهلت‌ها اصلاح شدند (`eb4a7ce`) و فول‌سوییت بک‌اند دوباره اجرا شد. اپ اندروید ۳۵۴/۳۵۴ JVM و ۲۲/۲۲ Instrumentation روی LDPlayer API 28 سبز. ماتریس دستگاه واقعی/API 26 و 36 در بدهی `QA-002` ثبت شد.
+  - rollback API تولید: `digibit-switch-api.sh blue` ← `68ff32c-20261217` و `ln -sfn /srv/digibit/api/releases/68ff32c-20261217 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/68ff32c-20261217 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل‌ها بدون تغییر `99f9618-20261217`؛ اپ: نسخه قبلی APK نصب شود یا نسخه فعلی حذف و نسخه قبلی نصب شود.
 
 - **۱۸ دسامبر ۲۰۲۶: OPS-CH2-01 کلید امضای اپ اندروید و راهنمای انتشار.**
   - keystore در `DevOps/keys/digibit-android-release.jks` (PKCS12، RSA 4096، alias `digibit-release`، اعتبار ۱۰٬۰۰۰ روز، اثر انگشت SHA-256 `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97`); پشتیبان `keys/backups/digibit-android-release-20261218.jks`؛ رمزها فقط زیر کلیدهای `ANDROID_*` در `access.env`.
