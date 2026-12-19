@@ -57,6 +57,21 @@ cd D:\digibit-market\website\android
 
 اثر انگشت SHA-256 چاپ‌شده باید با اثر انگشت جدول بالا یکی باشد.
 
+## انتشار در پنل مدیریت (دانلود مستقیم برای ادمین‌ها)
+
+صفحه ورود پنل و نوار بالای پنل (در هر دو محیط production و staging) دکمه یا آیکون «دانلود اپلیکیشن اندروید» دارند. لینک همیشه به آدرس ثابت `/downloads/android/digibit-android-latest.apk` وصل است و نسخه را از `/downloads/android/latest.json` می‌خواند؛ بنابراین هر بار APK جدید منتشر شود، پنل بدون بیلد دوباره همان نسخه جدید را نشان می‌دهد.
+
+پس از ساخت APKهای امضاشده، هر دو محیط را با یک فرمان به‌روز کنید:
+
+```powershell
+cd D:\digibit-market\website\DevOps
+python scripts\publish-android-apk.py --prod backups\android\digibit-android-1.1.0-20261219.apk --staging backups\android\digibit-android-staging-1.1.0-20261219.apk
+```
+
+- اسکریپت نسخه و `versionCode` را با `aapt2` از APK می‌خواند (در صورت نبودن، مسیر را با `ANDROID_AAPT2` بدهید)، SHA-256 و حجم را در `latest.json` می‌نویسد و فایل‌ها را به‌صورت اتمیک در `/srv/digibit/downloads/android/prod/` و `/srv/digibit/downloads/android/staging/` جایگزین می‌کند.
+- مسیرهای nginx این دو فایل در `nginx/digibit-admin.conf` و `nginx/digibit-admin-staging.conf` تعریف شده‌اند و فقط همین دو فایل را سرو می‌کنند (`Cache-Control: no-store` و برای APK هدر `Content-Disposition: attachment`).
+- بررسی انتشار: `https://admin.digibitshop.ir/downloads/android/latest.json` و `https://admin.digibitshop.ir/downloads/android/digibit-android-latest.apk` (و همان دو مسیر روی `https://admin-staging.digibitshop.ir`). هش SHA-256 دانلودشده باید با `Get-FileHash` فایل APK یکی باشد.
+
 ## نسخه‌گذاری
 
 - `versionCode` و `versionName` در `android/app/build.gradle.kts` تنظیم می‌شوند؛ هر انتشار باید `versionCode` بزرگ‌تر و changelog کوتاه در `android/README.md` داشته باشد.
@@ -95,4 +110,5 @@ $env:KS_PASS = (Get-Content "D:\digibit-market\website\DevOps\access.env" | Wher
 
 - **۱۸ دسامبر ۲۰۲۶:** ساخت keystore و پشتیبان (اثر انگشت بالا)، ذخیره رمزها در `access.env`، تست بازیابی کپی پشتیبان با `keytool -list -v` و تطابق اثر انگشت.
 - **۱۹ دسامبر ۲۰۲۶:** بیلد امضاشده `assembleProdRelease` و `assembleStagingRelease` از اپ (`main` ریپوی اندروید در `fca6f33`) با موفقیت ساخته شد؛ `apksigner verify --print-certs` اثر انگشت SHA-256 را `855b0e7b10838fadaf8713a19e171a0d53d1118f5663a14c7a180491df8e5f97` نشان داد که با اثر انگشت جدول یکی است. APK نهایی در `DevOps/backups/android/digibit-android-1.0.0-20261219.apk` و نسخه staging در `digibit-android-staging-1.0.0-20261219.apk` نگهداری می‌شود؛ روی LDPlayer اندروید ۹ نصب شد و صفحه ورود بدون خطا باز شد.
+- **۱۹ دسامبر ۲۰۲۶ (انتشار در پنل، `bbf34d1-20261219`):** دانلود اپلیکیشن اندروید به صفحه ورود و نوار بالای پنل اضافه شد؛ مسیرهای `/downloads/android/latest.json` و `/downloads/android/digibit-android-latest.apk` در nginx هر دو پنل ساخته شدند و اسکریپت `scripts/publish-android-apk.py` نسخه ۱٫۱٫۰ را برای prod و staging منتشر کرد. از این به بعد هر انتشار APK فقط با اجرای همان اسکریپت در پنل هر دو محیط به‌روز می‌شود و نیازی به بیلد دوباره پنل نیست.
 - **۱۹ دسامبر ۲۰۲۶ (نسخه ۱٫۱٫۰):** بیلدهای امضاشده prod و staging از main ریپوی اندروید `1995213` (versionName `1.1.0`، versionCode `2`) ساخته شدند؛ `apksigner` همان اثر انگشت گواهی `85:5b:0e:7b:10:83:8f:ad:af:87:13:a1:9e:17:1a:0d:53:d1:11:8f:56:63:a1:4c:7a:18:04:91:df:8e:5f:97` را تأیید کرد. APKها در `DevOps/backups/android/digibit-android-1.1.0-20261219.apk` (SHA-256 `27692AB7C8871FB65640F7AF286FB490B19BE355BAC9A09B8CC74BB7C289D377`) و `digibit-android-staging-1.1.0-20261219.apk` (SHA-256 `326D0A40EC0A1712FF2CFFC2C6A1AB14EE9A9BE56FFD8773ED5261175400B582`) نگهداری می‌شوند و APKهای ۱٫۰٫۰ برای rollback باقی مانده‌اند. روی LDPlayer اندروید ۹: اسموک staging شامل ورود، گفتگوها، لیست و جزئیات تیکت، پاسخ واقعی تیکت و حالت خالی تماس‌ها، و روی production باز شدن صفحه ورود با برچسب محیط تولید تأیید شد؛ JVM **۴۴۰/۴۴۰** و Instrumentation **۲۶/۲۶** سبز بود. تست حسگر واقعی اثر انگشت و برنامه ایمیل/شماره‌گیر در `QA-003` ثبت شد.
