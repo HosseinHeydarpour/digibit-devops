@@ -62,9 +62,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `e0030f8-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `9a71fd7-20261221` | همان |
-| worker | `e0030f8-20261221` | همان |
+| api (green، فعال) | `19974e9-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `e0030f8-20261221` | همان |
+| worker | `19974e9-20261221` | همان |
 | staging | `19974e9-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -168,13 +168,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
-- **۲۱ دسامبر ۲۰۲۶: صفحهٔ «رویه بازگرداندن کالا» با قالب صفحهٔ قوانین در staging و اصلاح مهلت ۷ روز کاری (`19974e9-20261221`، فقط staging).**
+- **۲۱ دسامبر ۲۰۲۶: صفحهٔ «رویه بازگرداندن کالا» با قالب صفحهٔ قوانین و اصلاح مهلت ۷ روز کاری (`19974e9-20261221`، staging و production).**
   - کد `main`: کامیت `19974e9` (`feat(content): add designed return-procedure page and align terms window`): پارشال `_ReturnProcedurePage.cshtml` با همان کلاس‌ها/قالب `terms-page` صفحهٔ قوانین (سربرگ، فهرست مطالب، کارت‌های بخش، کارت تماس مشترک در `_ContentContact.cshtml` و دکمه‌های تیکت/تماس)؛ `Content.cshtml` اسلاگ `return-procedure` را به همین پارشال می‌دهد؛ `ContentModel` برای این صفحه توضیح متای مستقل می‌سازد؛ در `_TermsPage.cshtml` بند ۷ و خط پایانی به «۷ روز کاری» تغییر کرد و تاریخ به ۳۰ آذر ۱۴۰۵ رسید؛ متن FAQ و seed هم با «۷ روز کاری» هماهنگ شد. طبق تصمیم مالک، بازگشت وجه «در اولین فرصت کاری» است و گزینهٔ «تعویض» در متن نیامده؛ بند هندزفری/هدفون داخل‌گوشی و بند «استفاده متعارف مانع بررسی نیست» حفظ شد.
   - تست‌ها: `dotnet test --filter FullyQualifiedName~TermsPageTests` **۴/۴** سبز؛ `dotnet publish -c Release -r linux-x64 --self-contained false` سبز.
   - آرتیفکت: `digibit-staging-19974e9-20261221.tar.gz` ۳۴٬۸۲۰٬۳۱۴ بایت، sha256 `80125316d166a8cd293b05c0a3bc15a439ca703c063266a4ce94b6a2a317ad70`، `Digibit.Api.dll` sha256 `fc3f89d78f83095432d72269ece0aecd9890caf4ba47a9a19496bc3613054fb7` (۵٬۰۹۰٬۸۱۶ بایت)، بدون `jwt-keys.json`.
-  - استقرار: `deploy-staging.sh 19974e9-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `19974e9-20261221` (نسخهٔ قبلی `e0030f8-20261221` برای rollback موجود است). production دست‌نخورده و هنوز روی `e0030f8-20261221` (blue روی ۸۰۸۰، green `9a71fd7-20261221`) است تا پس از تأیید مالک همان آرتیفکت به production برود.
+  - استقرار staging: `deploy-staging.sh 19974e9-20261221` ← `staging healthy`؛ `/srv/digibit/staging/current` = `19974e9-20261221` (نسخهٔ قبلی `e0030f8-20261221` برای rollback موجود است).
+  - استقرار production (پس از تأیید مالک): بکاپ دیتابیس `prod-20261221-pre-19974e9-20261221.sql.gz` (۱۸۳٬۰۵۶ بایت؛ کپی محلی در `DevOps/backups/db/`) با `gzip -t` سالم و `restore-test.sh` ← `restore ok: 2s tables=49 users=5`؛ همان آرتیفکت staging روی `/tmp/digibit-api-19974e9-20261221.tar.gz` آپلود و sha256 آن تأیید شد؛ `deploy-api.sh 19974e9-20261221` ← `traffic -> green (8082)` و `healthy: 19974e9-20261221`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `19974e9-20261221` و `current-blue` = `e0030f8-20261221` (rollback).
   - تأیید staging: `https://staging.digibitshop.ir/page/return-procedure` و `/page/terms` هر دو ۲۰۰؛ Playwright در دسکتاپ ۱۲۷۲ و موبایل ۳۹۰ نشان داد هر ۱۰ لینک فهرست به بخش خودش می‌رسد، کارت‌ها و پس‌زمینه `rgb(246, 250, 251)` مثل صفحهٔ قوانین است، سرریز افقی صفر و لینک‌های فهرست در موبایل حداقل ۴۴px هستند؛ `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
-  - rollback staging: `ln -sfn /srv/digibit/staging/releases/e0030f8-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`. rollback production (در صورت نیاز پس از استقرار): `digibit-switch-api.sh green` ← `9a71fd7-20261221` و `ln -sfn /srv/digibit/api/releases/9a71fd7-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`.
+  - تأیید production: `/health/ready` سبز؛ `https://digibitshop.ir/page/return-procedure` و `/page/terms#terms-returns` هر دو ۲۰۰؛ Playwright نشان داد صفحهٔ بازگشت با کلاس `terms-page` و پس‌زمینه و ساختار یکسان رندر می‌شود، «۷ روز کاری» و «در اولین فرصت کاری» دارد، «۳ روز کاری» و «تعویض» ندارد، بند هندزفری/هدفون داخل‌گوشی و بند «استفاده متعارف مانع بررسی نیست» هست، تاریخ هر دو صفحه ۳۰ آذر ۱۴۰۵ و متای توضیح مستقل است؛ سرریز افقی صفر؛ `journalctl -u digibit-web@green -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh blue` ← `e0030f8-20261221` و `ln -sfn /srv/digibit/api/releases/e0030f8-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن؛ محتوای دیتابیس تغییری نکرد). rollback staging: `ln -sfn /srv/digibit/staging/releases/e0030f8-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: نمایش ویجت چت در همهٔ صفحات استورفرانت (`e0030f8-20261221`).**
   - علت نبودن ویجت در بعضی صفحات: `_Layout.cshtml` مسیرهای `/checkout` و `/payment` را عمداً از `showChat` کنار می‌گذاشت و صفحه‌های مستقل `/login`، `/register` و `/404` هم `Layout = null` دارند و ویجت و فایل‌های CSS/JS آن را شامل نمی‌شدند.
