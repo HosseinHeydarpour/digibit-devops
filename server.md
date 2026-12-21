@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (blue، فعال) | `656c765-20261221` | `/srv/digibit/api/releases/` |
 | api (green، نسخهٔ rollback) | `03c3ad8-20261221` | همان |
 | worker | `656c765-20261221` | همان |
-| staging | `656c765-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `1b2a00b-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: بازطراحی صفحه «شرایط و رویه بازگرداندن کالا» شبیه رفرنس Arino (`1b2a00b-20261221`، فقط staging).**
+  - کد `main`: کامیت `1b2a00b` (`feat(content): restyle return procedure page after Arino reference`): `_ReturnProcedurePage.cshtml` با ساختار سه‌کارتی بازنویسی شد (کارت «مراحل بازگرداندن کالا» با ۴ گام شماره‌دار، کارت «شرایط بازگرداندن کالا» با ۶ مورد چک‌لیست، کارت «راه‌های ارتباطی» با گرید ۲×۲ تلفن/ایمیل/آدرس/چت آنلاین و دکمه نارنجی «شروع فرآیند بازگرداندن کالا» به `/profile/tickets`)؛ عنوان صفحه «شرایط و رویه بازگرداندن کالا» و زیرعنوان مربوط به رفرنس است. تلفن، ایمیل و آدرس از `StoreSettings` (از طریق `ShopAsync`) خوانده می‌شوند و لینک `tel:`/`mailto:`/`/?chat=open` دارند. استایل‌های `.rp-*` با کانتینر `80rem`، حالت تاریک و چیدمان تک‌ستونه موبایل به `wwwroot/css/storefront.css` اضافه شد؛ `TermsPageTests` به‌روز و **۵/۵** سبز شد.
+  - داده staging: برای هماهنگی پیش‌نمایش با production، `StoreEmail` و `StoreAddress` در `digibit_staging` به `digibitshop.ir@gmail.com` و `فارس، شیراز، خیابان حاج مکتبی ۱، فروشگاه دیجی بیت` به‌روزرسانی شد (`StorePhone` از قبل `09399201684` بود).
+  - آرتیفکت: `digibit-staging-1b2a00b-20261221.tar.gz` ۳۴٬۸۳۳٬۵۶۱ بایت، sha256 `19fa2cb3e821a728de0b9082a638f9498c2d4acabdbcffdb72e67a2dd9ee3263`، `Digibit.Api.dll` sha256 `65ed0b15216f7fa0282343ffb1239837718a0233552c6570d7deea8d9617b539` (۵٬۰۸۲٬۶۲۴ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh 1b2a00b-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `1b2a00b-20261221` (نسخهٔ قبلی `656c765-20261221` برای rollback موجود است). production دست‌نخورده روی `656c765-20261221` (blue) است.
+  - تأیید staging با Playwright دسکتاپ ۱۴۴۰ و موبایل ۳۹۰ روی `https://staging.digibitshop.ir/page/return-procedure`: عنوان و زیرعنوان درست، ۳ کارت، ۴ گام، ۶ چک‌لیست، کارت تماس با تلفن `۰۹۳۹۹۲۰۱۶۸۴` و `tel:09399201684`، ایمیل `digibitshop.ir@gmail.com`، آدرس شیراز و لینک چت `/?chat=open`؛ دکمه CTA متن «شروع فرآیند بازگرداندن کالا» و لینک `/profile/tickets`؛ کانتینر `1280px` و کارت `1256px`؛ سرریز افقی صفر در هر دو اندازه؛ شمارهٔ قدیمی دیده نشد؛ `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/656c765-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: بازطراحی صفحه محصول شبیه رفرنس Arino بدون بخش «دیگر فروشندگان» (`656c765-20261221`، staging و production).**
   - کد `main`: کامیت‌های `0074dd5` و `656c765`: `Pages/Product.cshtml` با ساختار جدید `.pdp-*` بازنویسی شد (کارت اصلی سه‌ستونه با گالری راست، اطلاعات وسط و جعبه خرید چپ؛ نوار ۵ خدمت تمام‌عرض با «پرداخت امن آنلاین» به‌جای «پرداخت در محل» چون فروشگاه پرداخت در محل ندارد؛ نوار تب‌های خاکستری با تب‌های توضیحات/مشخصات/نظرات/پرسش و پاسخ؛ نشان دایره‌ای تخفیف، لوگوی برند، دکمه‌های علاقه‌مندی/کپی لینک/بزرگ‌نمایی، گالری با thumbnail، انتخاب واریانت، تعداد و افزودن به سبد، فرم نظرات و بخش کالاهای مشابه حفظ شد). استایل‌های scoped در `wwwroot/css/storefront.css` اضافه شد و کانتینر صفحه محصول به `80rem` محدود شد تا تناسب ستون‌ها به رفرنس نزدیک باشد. در `storefront.js` نشان تخفیف، برچسب رنگ، SKU بدون تکرار «کد کالا:» و کلاس وضعیت موجودی هنگام تغییر واریانت به‌روز می‌شوند.
