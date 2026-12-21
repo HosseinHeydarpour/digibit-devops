@@ -36,7 +36,9 @@ Proxy__KnownProxies__0=127.0.0.1
 Storage__Provider=local
 Media__Root=$BASE/data/media
 Logging__File__Path=$BASE/data/logs/digibit-.log
-Redis__Connection=
+# Separate Redis database from production's db 0 so storefront caches,
+# rate-limit counters and idempotency keys never cross environments.
+Redis__Connection=127.0.0.1:6379,defaultDatabase=1,abortConnect=false
 Orders__ExpiryWorkerEnabled=true
 Payments__ReconciliationWorkerEnabled=true
 Payments__SimulatorEnabled=true
