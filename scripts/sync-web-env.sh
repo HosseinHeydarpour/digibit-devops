@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Repair an existing blue/green install so each web slot calls its own loopback API.
-# Idempotent; keeps a one-time backup beside each env file.
+# Repair an existing blue/green install so each web slot calls its own loopback API
+# and each process has its own log path. Idempotent; keeps a one-time backup.
 set -euo pipefail
 
 root=/srv/digibit/api
 
-for pair in blue:8080 green:8082; do
-  slot=${pair%%:*}
-  port=${pair##*:}
+for pair in blue:8080:web-blue green:8082:web-green; do
+  IFS=: read -r slot port name <<< "$pair"
   file="$root/web-${slot}.env"
   [ -f "$file" ] || { echo "missing $file" >&2; exit 1; }
   backup="$file.pre-loopback.bak"
@@ -17,5 +16,22 @@ for pair in blue:8080 green:8082; do
   else
     printf 'Storefront__ApiBaseUrl=http://127.0.0.1:%s\n' "$port" >> "$file"
   fi
-  echo "$slot Storefront__ApiBaseUrl=http://127.0.0.1:$port"
+  log="/srv/digibit/data/logs/digibit-${name}-.log"
+  if grep -q '^Logging__File__Path=' "$file"; then
+    sed -i "s|^Logging__File__Path=.*|Logging__File__Path=${log}|" "$file"
+  else
+    printf 'Logging__File__Path=%s\n' "$log" >> "$file"
+  fi
+  echo "$slot Storefront__ApiBaseUrl=http://127.0.0.1:$port Logging__File__Path=$log"
 done
+
+file="$root/worker.env"
+if [ -f "$file" ]; then
+  log="/srv/digibit/data/logs/digibit-worker-.log"
+  if grep -q '^Logging__File__Path=' "$file"; then
+    sed -i "s|^Logging__File__Path=.*|Logging__File__Path=${log}|" "$file"
+  else
+    printf 'Logging__File__Path=%s\n' "$log" >> "$file"
+  fi
+  echo "worker Logging__File__Path=$log"
+fi

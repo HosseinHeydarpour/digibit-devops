@@ -20,7 +20,7 @@ for slot in blue green worker; do
 done
 
 write_env() {
-  local file=$1 port=$2 workers=$3 web=${4:-0}
+  local file=$1 port=$2 workers=$3 web=${4:-0} name=${5:?name required}
   if [ ! -f "$file" ]; then
     cat > "$file" <<EOF
 ASPNETCORE_URLS=http://127.0.0.1:${port}
@@ -40,10 +40,17 @@ EOF
       printf 'Storefront__ApiBaseUrl=http://127.0.0.1:%s\n' "$port" >> "$file"
     fi
   fi
+  # One log file per process: sharing one path across blue/green/worker loses lines.
+  local log="/srv/digibit/data/logs/digibit-${name}-.log"
+  if grep -q '^Logging__File__Path=' "$file"; then
+    sed -i "s|^Logging__File__Path=.*|Logging__File__Path=${log}|" "$file"
+  else
+    printf 'Logging__File__Path=%s\n' "$log" >> "$file"
+  fi
 }
-write_env "$root/web-blue.env" 8080 false 1
-write_env "$root/web-green.env" 8082 false 1
-write_env "$root/worker.env" 8083 true 0
+write_env "$root/web-blue.env" 8080 false 1 blue
+write_env "$root/web-green.env" 8082 false 1 green
+write_env "$root/worker.env" 8083 true 0 worker
 
 cat > /etc/systemd/system/digibit-web@.service <<'EOF'
 [Unit]
