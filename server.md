@@ -62,9 +62,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
-| worker | `97d970e-20261221` | همان |
+| api (blue، فعال) | `ce6df92-20261221` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `97d970e-20261221` | همان |
+| worker | `ce6df92-20261221` | همان |
 | staging | `ce6df92-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: استقرار production همهٔ تغییرات استورفرانت از جمله Nice Select، فاکتور و پرداخت (`ce6df92-20261221`، فقط API production).**
+  - کد `main` تا `ce6df92`: شامل `5baab9b` (بارگذاری Nice Select 2 در FAQ/جستجو/تیکت‌ها)، `674537e` و `8ad4b5b` (صفحهٔ فاکتور و حذف تکرار شهر)، `b9d93ce` (برداشتن ریت‌لیمیت/کول‌داون فقط در Staging؛ در production بی‌اثر است چون شرط `IsStaging` است)، `d51cc7d` (وسط‌چین‌شدن متن سلکت‌ها)، `c922dea` (حذف فاصلهٔ خالی لیبل تا سلکت) و `ce6df92` (لینک «چاپ فاکتور» در صفحهٔ پرداخت موفق). بدون مایگریشن جدید.
+  - بکاپ پیش از استقرار: `prod-20261221-pre-ce6df92-20261221.sql.gz` ۱۸۶٬۶۵۷ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=5`؛ کپی محلی در `DevOps/backups/db/`.
+  - آرتیفکت: همان آرتیفکت تأییدشدهٔ staging با نام `digibit-staging-ce6df92-20261221.tar.gz` (۳۵٬۱۸۱٬۸۶۲ بایت، sha256 `69cd6581acdf784f18fd65aa0559479dfa63b88540d8363c6f61a8b38f8aa6b9`، `Digibit.Api.dll` sha256 `9b76c6f48cd3a95d72b4bc8606f9bb6f26cacd768b1c5018ae30b4c09e64b597` با ۵٬۱۳۷٬۹۲۰ بایت، بدون `jwt-keys.json`) به `/tmp/digibit-api-ce6df92-20261221.tar.gz` آپلود شد و sha256 روی سرور قبل از استقرار تأیید شد.
+  - استقرار production: `digibit-deploy-api.sh ce6df92-20261221` ← `traffic -> blue (8080)` و `healthy: ce6df92-20261221`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `ce6df92-20261221` و `current-green` = `97d970e-20261221` (rollback). پنل production دست‌نخورده روی `e09c7c2-20261221` است؛ پنل staging روی `32cedde-20261221`.
+  - تأیید production: `/health/ready` روی هر دو پورت `8080` و `8082` و دامنه `200`؛ `/faq` و `/products` شامل `nice-select2.js` و CSS سروشده شامل قواعد `nice-select.nice-select` و `select.hidden-select`؛ `journalctl -u digibit-web@blue -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh green` ← `97d970e-20261221` و `ln -sfn /srv/digibit/api/releases/97d970e-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن).
 
 - **۲۱ دسامبر ۲۰۲۶: دکمهٔ «چاپ فاکتور» در صفحهٔ پرداخت موفق و چاپ تک‌صفحه‌ای فاکتور پنل ادمین (`ce6df92-20261221` API و `32cedde-20261221` پنل، فقط staging).**
   - بک‌اند (`main`: `ce6df92` روی `c922dea`): در `Pages/Payment/Callback.cshtml` دکمهٔ `onclick="window.print()"` با متن «چاپ رسید» حذف و با لینک «چاپ فاکتور» به `/orders/{ReceiptOrderId}/invoice` در تب جدید جایگزین شد؛ زیرعنوان موفقیت «فاکتور سفارش شما آماده است.» شد. خلاصهٔ پرداخت (شمارهٔ سفارش، مبلغ، تاریخ، کد پیگیری بانکی، درگاه و وضعیت) سر جایش ماند. تست‌های `Receipt_is_printable_and_carries_the_key_figures` و `Callback_verified_renders_a_receipt_for_an_anonymous_device` به‌روزرسانی شدند.
