@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `383d6fa-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `dbac967-20261221` | همان |
-| worker | `383d6fa-20261221` | همان |
-| staging | `383d6fa-20261221` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `d0a4c6c-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `383d6fa-20261221` | همان |
+| worker | `d0a4c6c-20261221` | همان |
+| staging | `d0a4c6c-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `32cedde-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: قابل‌ویرایش‌شدن متن بنر «تخفیف ویژه» از چیدمان سایت با ارقام فارسی ۶۰٪ (`d0a4c6c-20261221` API در staging و production).**
+  - علت: در بخش «تخفیف ویژه» فقط تیتر «تخفیف ویژه» در ویرایشگر چیدمان سایت با کلیک قابل ویرایش بود؛ متن قرص نارنجی «تا 60% تخفیف تا پایان هفته» و دکمهٔ «بیش از 40 کالا» ثابت و با ارقام لاتین بودند. سکشن از قبل فیلد `subtitle` را در مدل چیدمان داشت ولی partial آن را استفاده نمی‌کرد.
+  - کد `main`: کامیت `d0a4c6c` (`feat(storefront): make incredible discount badge editable in layout editor`): در `Pages/Shared/Sections/_SectionIncredible.cshtml` متن قرص نارنجی داخل `<span data-section-subtitle data-subtitle-default="تا ۶۰٪ تخفیف تا پایان هفته">@subtitle</span>` قرار گرفت و `subtitle = chrome.ResolveSubtitle("تا ۶۰٪ تخفیف تا پایان هفته")` اضافه شد؛ Alt تصویر از تیتر و زیرتیتر ساخته می‌شود (`@title، @subtitle`) و متن و aria-label دکمه به ارقام فارسی «بیش از ۴۰ کالا» تغییر کرد. ویرایش درجا با کلیک در پیش‌نمایش و فیلد «زیرتیتر سکشن» پنل از همین زیرتیتر استفاده می‌کند؛ بدون تغییر در بک‌آفیس یا مایگریشن.
+  - تست‌ها: تست‌های هدفمند `Home_incredible_discount_badge_is_editable_with_persian_default`، `Home_incredible_discount_badge_uses_the_custom_subtitle`، `Home_sections_expose_the_editor_markers` و `Home_renders_a_custom_title` **۴/۴** سبز؛ `dotnet publish -c Release -r linux-x64 --self-contained false` سبز.
+  - آرتیفکت: `digibit-api-d0a4c6c-20261221.tar.gz` ۳۵٬۱۸۳٬۸۱۳ بایت، sha256 `ed7d67529452d69508cdc3447f5dcdff024b5889dbc6f5c1e57a10bc1c3d2de8`، `Digibit.Api.dll` sha256 `c286c7ee671f93d32093225efbdda23212c70b1eb3336a42fdccc7dc6dd3adf4` (۵٬۱۴۶٬۱۱۲ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `digibit-deploy-staging.sh d0a4c6c-20261221` ← `staging healthy: d0a4c6c-20261221`؛ اکنون `/srv/digibit/staging/current` = `/srv/digibit/staging/releases/d0a4c6c-20261221` (قبلی `383d6fa-20261221`)؛ HTML سکشن `incredible` شامل `data-section-subtitle`، مقدار پیش‌فرض «تا ۶۰٪ تخفیف تا پایان هفته»، دکمهٔ «بیش از ۴۰ کالا» و alt تازه است و متن `تا 60% تخفیف` حذف شده؛ `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی.
+  - استقرار production: بکاپ `prod-20261221-pre-d0a4c6c-20261221.sql.gz` ۱۹۴٬۹۰۴ بایت، sha256 `f5621eff71f184d31d2f847bd1793628d7536e08287d51f49c136f7dc5ea188a`؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh d0a4c6c-20261221` ← `traffic -> green (8082)` و `healthy: d0a4c6c-20261221`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `d0a4c6c-20261221` و `current-blue` = `383d6fa-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - تأیید production: `/health/ready` روی 8080، 8082 و `https://digibitshop.ir/health/ready` کد `200`؛ `/` کد `200`؛ سکشن `incredible` دارای مارکرهای `data-section-title` و `data-section-subtitle` (id `11111111-1111-1111-1111-111111111105`)، متن پیش‌فرض «تا ۶۰٪ تخفیف تا پایان هفته»، دکمهٔ «بیش از ۴۰ کالا» و alt «تخفیف ویژه، تا ۶۰٪ تخفیف تا پایان هفته»؛ اسکرین‌شات Playwright بدون خطای کنسول؛ هش `Digibit.Api.dll` در staging، green و worker برابر `c286c7ee...`؛ `journalctl -u digibit-web@green -u digibit-worker -p err` سه دقیقهٔ اخیر خالی.
+  - rollback production: `digibit-switch-api.sh blue` ← `383d6fa-20261221` و `ln -sfn /srv/digibit/api/releases/383d6fa-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن).
 
 - **۲۱ دسامبر ۲۰۲۶: جداسازی کش Redis استیجینگ از production و رفع برگشت داده‌های قدیمی استیجینگ روی پروداکشن (تغییر infra؛ بدون تغییر کد یا مایگریشن).**
   - علت: هر دو محیط با `Redis__Connection=127.0.0.1:6379,abortConnect=false` روی دیتابیس ۰ Redis و بدون `InstanceName`/prefix به یک Redis وصل بودند؛ کلیدهای `StorefrontCache` (`storefront:version`، `storefront:v{ver}:chrome:categories`، `:home`، `:chrome:*`، `:collection-products:*`) بین هر دو مشترک بودند. عکس‌های قدیمی اسکرین‌شات دقیقاً مقادیر دیتابیس استیجینگ بودند (`personal.png`/`headset.png`/`digitall.png`) ولی `staging.digibitshop.ir` کش production (`/media/*.webp`) را نشان می‌داد و برعکس، وقتی استیجینگ (در جریان تست/دیپلوی) کش را گرم می‌کرد production تا ۶۰ ثانیه عکس‌های قدیمی را سرو می‌کرد.
