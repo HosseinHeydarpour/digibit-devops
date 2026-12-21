@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `d0b539c-20261221` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `aa3bd11-20261221` | همان |
-| worker | `d0b539c-20261221` | همان |
-| staging | `d0b539c-20261221` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `a9c2e0a-20261221` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `d0b539c-20261221` | همان |
+| worker | `a9c2e0a-20261221` | همان |
+| staging | `a9c2e0a-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `32cedde-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: ارسال پیامک ثبت سفارش از مسیر متن آزاد SMS.ir به‌جای قالب و بازگرداندن پیامک سفارش `ORD-20261221-100011` به صف (`a9c2e0a-20261221` API در staging و production).**
+  - علت: ردیف `order-sms` سفارش `ORD-20261221-100011` در مسیر قالب‌دار SMS.ir (`/v1/send/verify` با `templateId=535763`) پنج بار `400 Bad Request` گرفت و `DeadLetter` شد؛ پیامک عودت همان سفارش از مسیر `send/bulk` با خط فرستنده موفق بود.
+  - کد `main`: کامیت `a9c2e0a` (`fix(sms): send order-placed sms through the bulk path like refunds`): `SmsGateway.SendOrderPlacedAsync` متن `OrderSmsNotifier.DefaultTemplate` را رندر می‌کند و از همان مسیر `SendAsync` می‌فرستد (SMS.ir → `POST /v1/send/bulk` با خط فرستنده، Kavenegar → `send`)؛ مسیر قالب `Sms:OrderTemplateId` و پارامتر `orderId` از `ISmsSender.SendOrderPlacedAsync` حذف شدند؛ مستندات XML `ISmsSender` و `OrderSmsNotifier.DefaultTemplate` به‌روز شد. کلید `Sms__OrderTemplateId=535763` در `/srv/digibit/api/.env` برای rollback بی‌اثر باقی ماند. بدون مایگریشن.
+  - تست‌ها: `dotnet build` سبز؛ تست‌های هدفمند `SmsGateway`/`OrderTests`/`PaymentReconciliationTests` **۲۸/۲۸** و تست هدفمند `SmsGateway_SendsOrderSmsViaSmsIrBulkAndKavenegar` **۱/۱** سبز.
+  - آرتیفکت: `digibit-api-a9c2e0a-20261221.tar.gz` ۳۵٬۱۸۸٬۹۸۶ بایت، sha256 `9af161d39ed9d4ef9525f1dadc3d86fe37bc4762eee34b2a0167a294d1114fdc`، `Digibit.Api.dll` sha256 `5861bc7612f38014aafa8b974156d8d990573fd9412e38abf06802d7286f1d9e` (۵٬۱۴۵٬۶۰۰ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh a9c2e0a-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `a9c2e0a-20261221` (قبلی `d0b539c-20261221`).
+  - استقرار production: بکاپ `prod-20261221-pre-a9c2e0a-20261221.sql.gz` ۱۹۲٬۰۹۳ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh a9c2e0a-20261221` ← `traffic -> blue (8080)` و `healthy: a9c2e0a-20261221`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `a9c2e0a-20261221` و `current-green` = `d0b539c-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - requeue و تأیید production: ردیف `order-sms` سفارش `ORD-20261221-100011` (`c97bb023-2155-4c83-8a9e-37fa2d8c135f`) از `DeadLetter` به `Pending` با `Attempts=0` برگشت و در ۲۲:۱۰:۴۲ به `Sent` با خطای خالی رفت؛ هش `Digibit.Api.dll` در بیلد محلی، staging و هر دو اسلات/worker production یکی است؛ `/health/ready` روی ۸۰۸۰، ۸۰۸۲، ۸۰۸۱ و `https://digibitshop.ir/health/ready` کد ۲۰۰؛ `journalctl -p err` سرویس‌ها پنج دقیقهٔ اخیر خالی.
+  - rollback production: `digibit-switch-api.sh green` ← `d0b539c-20261221` و `ln -sfn /srv/digibit/api/releases/d0b539c-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (کلید `Sms__OrderTemplateId` در `.env` برای کد قبلی معتبر است).
 
 - **۲۱ دسامبر ۲۰۲۶: استقرار production پنل ادمین با فاکتور بازطراحی‌شده و چاپ تک‌صفحه‌ای (`32cedde-20261221`، فقط پنل production).**
   - کد `main` پنل تا `32cedde`: `45728a1` (بازطراحی فاکتور شبیه رفرنس پنل فروشنده با نام «فروشگاه دیجی بیت شاپ»، QR SVG، مبلغ به حروف و جمع‌ها)، `1cc7e15` (نگاشت `zarinpal` به «زرین‌پال» و حذف تکرار شهر از آدرس مشتری) و `32cedde` (قوانین چاپ فقط گره‌های غیرفاکتور را از جریان خارج می‌کنند تا به‌جای PDF سه‌صفحه‌ای، یک برگهٔ A4 چاپ شود؛ `src/docs/Orders.mdx` هم به‌روزرسانی شد). API production از قبل روی `d0b539c-20261221` است که `ce6df92` (لینک «چاپ فاکتور» در صفحهٔ پرداخت موفق و صفحهٔ فاکتور) را در تاریخچه دارد؛ بنابراین فقط پنل deploy شد و API دست‌نخورده ماند.
