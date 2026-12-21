@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `97d970e-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `5baab9b-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: بارگذاری Nice Select 2 در همهٔ صفحات دارای سلکت استورفرانت (`5baab9b-20261221`، فقط staging).**
+  - کد `main`: کامیت `5baab9b` (`fix(storefront): load nice select on faq, search and tickets`): پرچم `ViewData["NiceSelect"]` به `Pages/Faq.cshtml`، `Pages/Search.cshtml` و `Pages/Profile/Tickets.cshtml` اضافه شد تا فایل‌های Nice Select 2 روی این صفحه‌ها هم لود شوند (پیش‌تر فقط Checkout، Category، Products، Profile/Addresses و Profile/Orders این پرچم را داشتند). در `storefront.css` فلش SVG دستی FAQ هنگام فعال بودن `.nice-select` مخفی شد و ابعاد/پدینگ دراپ‌داون با فیلدهای FAQ یکدست شد؛ `faq-field:not(.hidden-select)` و `ticket-modal-field select:not(.hidden-select)` هم مانع اشغال فضا توسط select مخفی‌شده می‌شوند.
+  - تست‌ها: `dotnet test` هدفمند FAQ و جستجو **۳/۳** سبز؛ publish نسخهٔ Release سبز. job تست GitHub Actions برای این push و pushهای اخیر به‌دلیل خطای Billing/Spending limit حساب اجرا نشد و استقرار staging دستی انجام شد.
+  - آرتیفکت: `digibit-staging-5baab9b-20261221.tar.gz` ۳۴٬۸۳۶٬۳۸۰ بایت، sha256 `bcdece8cd0a4f6491c6693d94451223f4787ee57a3704f59a0b33dfdffa11e88`، `Digibit.Api.dll` sha256 `5273e7691df6bc3151b0ef1908439d0d4559f3586c278f2d6f8f06d860928942` (۵٬۱۰۸٬۷۳۶ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh 5baab9b-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `5baab9b-20261221` (نسخهٔ قبلی `97d970e-20261221` برای rollback موجود است). production دست‌نخورده روی `97d970e-20261221` است.
+  - تأیید staging: `/faq` و `/search?q=موبایل` هر دو ۲۰۰ و شامل `nice-select2.js` و `nice-select2.css`؛ CSS سرو‌شده قواعد `faq-select-wrap:has(.nice-select)` و `faq-field:not(.hidden-select)` را دارد؛ `/health/ready` ۲۰۰ و `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/97d970e-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: افزودن قوانین کامل تأییدشده به صفحه بازطراحی‌شده «شرایط و رویه بازگرداندن کالا» (`97d970e-20261221`، staging و production).**
   - کد `main`: کامیت `97d970e` (`feat(content): include approved return rules in redesigned page`): همهٔ بخش‌های تأییدشدهٔ صفحهٔ قدیمی داخل قالب کارتی `.rp-*` برگشتند: سربرگ با عنوان و زیرعنوان رفرنس + متن ابتدایی؛ کارت «مراحل بازگرداندن کالا» با ۵ گام کامل (شامل شمارهٔ تماس داینامیک)؛ کارت «شرایط بازگرداندن کالا» با سه زیربخش «چه کالاهایی قابل مرجوعی هستند؟» (۵ مورد)، «شرایط کالای مرجوعی» (۷ مورد) و «چه کالاهایی مرجوع نمی‌شوند؟» (۵ مورد)؛ کارت «هزینه ارسال، بازگشت وجه و مهلت‌ها» با هزینه ارسال برگشت، زمان بازگشت وجه، کد تخفیف، مهلت ۲۴ ساعته مغایرت/آسیب و گارانتی بعد از ۷ روز کاری؛ کارت «پرسش‌های متداول» با ۵ پرسش و پاسخ؛ کارت «راه‌های ارتباطی» با تلفن/ایمیل/آدرس داینامیک و چت آنلاین؛ دکمه CTA به `/profile/tickets`. استایل‌های `.rp-lead`، `.rp-subsection`، `.rp-subheading`، `.rp-bullets`، `.rp-text` و `.rp-faq*` به `storefront.css` اضافه شد؛ `TermsPageTests` به‌روز و **۵/۵** سبز.
