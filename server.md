@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `dbac967-20261221` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `ce9733c-20261221` | همان |
-| worker | `dbac967-20261221` | همان |
-| staging | `dbac967-20261221` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `383d6fa-20261221` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `dbac967-20261221` | همان |
+| worker | `383d6fa-20261221` | همان |
+| staging | `383d6fa-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `32cedde-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: بزرگ‌ترشدن کارت‌های تیم و جایگزینی تصویر داستان با لوگوی ریسپانسیو دیجی بیت (`383d6fa-20261221` API در staging و production).**
+  - علت: در صفحهٔ درباره ما عکس‌های تیم در قاب افقی ۳:۲ روی صورت بریده می‌شدند و کارت‌ها کوچک بودند؛ تصویر کنار متن هم عکس عمومی تیم بود و باید با لوگوی برند جایگزین و برای موبایل/سرعت بهینه می‌شد.
+  - کد `main`: کامیت `383d6fa` (`fix(storefront): enlarge team photos and use responsive brand logo on about page`): در `Pages/Shared/_AboutPage.cshtml` تصویر داستان به `about-brand.webp` با `srcset` سه‌اندازه‌ای (`about-brand-400.webp 400w`، `about-brand-760.webp 760w`، `about-brand.webp 1218w`)، `sizes="(max-width: 639px) calc(100vw - 2rem), (max-width: 900px) calc(100vw - 3rem), 547px"`، `width="1218" height="800"`، `alt="لوگوی فروشگاه دیجی بیت"`، `fetchpriority="high"` و `decoding="async"` تغییر کرد؛ تزریق بی‌استفادهٔ `StorefrontInfo`/`ShopAsync` از partial حذف شد. در `storefront.css` نسبت قاب تصویر داستان به `1218 / 800`، قاب عکس تیم به `aspect-ratio: 3 / 4` (نمایش کامل از سر تا سینه بدون برش صورت)، عرض کارت تیم به `flex: 0 1 20rem` (در موبایل `flex-basis: min(20rem, 100%)`) تغییر کرد و قاعدهٔ `object-position: center 8%` حذف شد. فایل قدیمی `about-hero.webp` (۸۶٬۴۵۴ بایت) حذف و سه نسخهٔ WebP لوگو (۶٬۱۳۸ / ۱۲٬۳۱۸ / ۲۰٬۳۷۴ بایت) اضافه شد. تست `AboutPageTests` با assertهای `about-brand`/`srcset`/نبود `about-hero` به‌روز شد. بدون مایگریشن.
+  - تست‌ها: `dotnet test --filter FullyQualifiedName~AboutPageTests` **۱/۱** سبز؛ `dotnet publish -c Release -r linux-x64 --self-contained false` سبز.
+  - آرتیفکت: `digibit-api-383d6fa-20261221.tar.gz` ۳۵٬۱۸۳٬۷۷۵ بایت، sha256 `9b99c98cc31ead53bcbf53faef263d0fe9c612fabe190effcb062e5c8140b391`، `Digibit.Api.dll` sha256 `0fa9aeb78f480abd8a0cdbd19d548c3cd710bd96a3df4030acf1265e7c9c7f24` (۵٬۱۴۵٬۶۰۰ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `digibit-deploy-staging.sh 383d6fa-20261221` ← `staging healthy: 383d6fa-20261221`؛ اکنون `/srv/digibit/staging/current` = `/srv/digibit/staging/releases/383d6fa-20261221` (قبلی `dbac967-20261221`)؛ HTML شامل `about-brand` با `srcset`/`sizes`/`width`/`height`/`alt`، عکس‌های تیم و CSS جدید؛ فایل‌های لوگو ۶٬۱۳۸/۱۲٬۳۱۸/۲۰٬۳۷۴ بایت و `about-hero.webp` حذف شده (`404`)؛ `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی.
+  - استقرار production: بکاپ `prod-20261221-pre-383d6fa-20261221.sql.gz` ۱۹۴٬۶۹۸ بایت، sha256 `6d103252e5d5f21071bb7b539b4b49ee2fab409a51a303b696fedf0924d97687`؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 3s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh 383d6fa-20261221` ← `traffic -> blue (8080)` و `healthy: 383d6fa-20261221`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `383d6fa-20261221` و `current-green` = `dbac967-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - تأیید production: `/health/ready` روی 8080، 8082 و `https://digibitshop.ir/health/ready` کد `200`؛ `https://digibitshop.ir/page/about` کد `200`؛ HTML شامل `srcset`/`sizes`/`alt` جدید و بدون `about-hero.webp`؛ لوگو `200` (`image/webp`، ۲۰٬۳۷۴/۱۲٬۳۱۸/۶٬۱۳۸ بایت) و `about-hero.webp` `404`؛ CSS سرو‌شده شامل `aspect-ratio: 1218 / 800`، `aspect-ratio: 3 / 4`، `flex: 0 1 20rem` و `flex-basis: min(20rem, 100%)`؛ هش `Digibit.Api.dll` در staging، blue و worker برابر `0fa9aeb7...`؛ بررسی Playwright: دسکتاپ DPR1 `about-brand-760.webp` (۱۲KB) و DPR2 `about-brand.webp` (۲۰KB)، موبایل DPR2 `about-brand-760.webp` (۱۲KB) و DPR1 `about-brand-400.webp` (۶KB) بارگذاری کرد؛ کارت‌های تیم ۳۲۰×۴۲۷ با عکس کامل از سر تا سینه در دسکتاپ و موبایل بارگذاری شدند، سرریز افقی موبایل صفر و خطای کنسول صفر بود؛ `journalctl -u digibit-web@blue -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی.
+  - rollback production: `digibit-switch-api.sh green` ← `dbac967-20261221` و `ln -sfn /srv/digibit/api/releases/dbac967-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن).
 
 - **۲۱ دسامبر ۲۰۲۶: محتوای واقعی صفحهٔ درباره ما و عکس‌های تیم بنیان‌گذار (`dbac967-20261221` API در staging و production).**
   - کد `main`: کامیت `dbac967` (`feat(storefront): fill about page story, real store stats and founding team`): در `Pages/Shared/_AboutPage.cshtml` متن داستان دیجی بیت (شیراز، ۱۴۰۵، حسین و رامین حیدرپور) جای دو پاراگراف عمومی قبلی نشست؛ چهار کارت آمار با دادهٔ واقعی `۱۴۰۵` (سال شروع فعالیت)، `۶۶` (محصول متنوع)، `۱۵` (دسته‌بندی) و `۷ روز` (مهلت بازگشت کالا) جای `[داده واقعی]` را گرفت؛ دو کارت تیم با عکس‌های `team-hossein.webp`/`team-ramin.webp`، نام‌ها و سمت‌ها («حسین حیدرپور — مدیر فنی و برنامه‌نویس»، «رامین حیدرپور — بنیان‌گذار») جای placeholderها را گرفت. در `storefront.css` یک قاعدهٔ `object-position: center 8%` برای برش مناسب عکس‌های پرتره در قاب ۳:۲ اضافه شد. تست `AboutPageTests` با assertهای نام‌ها، مسیر عکس‌ها و نبود placeholder به‌روز شد. بدون مایگریشن.
