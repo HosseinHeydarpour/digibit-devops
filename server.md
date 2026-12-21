@@ -65,9 +65,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `c922dea-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `ce6df92-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `1cc7e15-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
@@ -167,6 +167,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: دکمهٔ «چاپ فاکتور» در صفحهٔ پرداخت موفق و چاپ تک‌صفحه‌ای فاکتور پنل ادمین (`ce6df92-20261221` API و `32cedde-20261221` پنل، فقط staging).**
+  - بک‌اند (`main`: `ce6df92` روی `c922dea`): در `Pages/Payment/Callback.cshtml` دکمهٔ `onclick="window.print()"` با متن «چاپ رسید» حذف و با لینک «چاپ فاکتور» به `/orders/{ReceiptOrderId}/invoice` در تب جدید جایگزین شد؛ زیرعنوان موفقیت «فاکتور سفارش شما آماده است.» شد. خلاصهٔ پرداخت (شمارهٔ سفارش، مبلغ، تاریخ، کد پیگیری بانکی، درگاه و وضعیت) سر جایش ماند. تست‌های `Receipt_is_printable_and_carries_the_key_figures` و `Callback_verified_renders_a_receipt_for_an_anonymous_device` به‌روزرسانی شدند.
+  - پنل ادمین (`main`: `32cedde` روی `1cc7e15`): در `src/styles/tailwind.css` قوانین چاپ فاکتور به‌جای `visibility: hidden` (که ارتفاع صفحهٔ پشت را نگه می‌داشت و PDF سه‌صفحه‌ای می‌ساخت) فقط گره‌های غیرفاکتور و غیرحاوی فاکتور را با `display: none` حذف می‌کنند و ماسک/دیالوگ/محتوای PrimeNG را به جریان عادی برمی‌گردانند. مستند `src/docs/Orders.mdx` هم به‌روزرسانی شد.
+  - آرتیفکت‌ها: API `digibit-staging-ce6df92-20261221.tar.gz` ۳۵٬۱۸۱٬۸۶۲ بایت، sha256 `69cd6581acdf784f18fd65aa0559479dfa63b88540d8363c6f61a8b38f8aa6b9`، `Digibit.Api.dll` sha256 `9b76c6f48cd3a95d72b4bc8606f9bb6f26cacd768b1c5018ae30b4c09e64b597` (۵٬۱۳۷٬۹۲۰ بایت)؛ پنل `digibit-admin-staging-32cedde-20261221.tar.gz` ۱٬۵۴۱٬۹۲۰ بایت، sha256 `ceec47510f5c93f7f719bac057ba5ab712d54420741bd511686aed4d841eaa76`.
+  - استقرار staging: API با `deploy-staging.sh ce6df92-20261221` ← `staging healthy`؛ پنل با `deploy-admin-staging.sh 32cedde-20261221` ← `staging panel deployed`. اکنون `/srv/digibit/staging/current` = `ce6df92-20261221` و `/srv/digibit/staging/www/backoffice/current` = `32cedde-20261221`. production دست‌نخورده است (API روی `97d970e-20261221` و پنل روی `e09c7c2-20261221`).
+  - تست‌ها: `StorefrontPaymentTests` کامل **۵۱/۵۱** سبز (شامل ۹ تست هدفمند فاکتور/کلمات/رسید)؛ تست‌های `order-invoice.spec.ts` و `order-detail.spec.ts` **۳۶/۳۶** سبز و `npm run build` سبز.
+  - تأیید staging با Playwright: صفحهٔ callback پرداخت موفق staging با Authority واقعی (`/payment/callback?...&Status=OK`) کد ۲۰۰ داد، «چاپ فاکتور» دارد، «چاپ رسید» ندارد و لینک `/orders/{id}/invoice` با `target="_blank"` است. صفحهٔ فاکتور مشتری پس از ورود OTP رندر شد (فروشگاه دیجی بیت شاپ، QR واقعی، بدون سرریز افقی) و PDF آن **۱ صفحهٔ A4** است. فاکتور دیالوگ پنل ادمین staging با `page.pdf` سابقاً **۳ صفحه** بود و اکنون **۱ صفحه** است؛ تصویر صفحهٔ اول PDF سالم و کامل است. `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback staging: API `ln -sfn /srv/digibit/staging/releases/c922dea-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/1cc7e15-20261221 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۲۱ دسامبر ۲۰۲۶: حذف فاصلهٔ خالی بین لیبل و سلکت‌های Nice Select در آدرس و checkout (`c922dea-20261221`، فقط staging).**
   - علت: `<select>` اصلی که Nice Select 2 مخفی می‌کند (`hidden-select`) همچنان `inline-block` بود و بالای wrapper یک line box خالی هم‌اندازه line-height می‌ساخت؛ فاصلهٔ لیبل «استان/شهر» تا سلکت در آدرس ۳۰px و در checkout ۲۸px می‌شد.
