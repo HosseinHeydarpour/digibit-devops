@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `d51cc7d-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `c922dea-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `1cc7e15-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: حذف فاصلهٔ خالی بین لیبل و سلکت‌های Nice Select در آدرس و checkout (`c922dea-20261221`، فقط staging).**
+  - علت: `<select>` اصلی که Nice Select 2 مخفی می‌کند (`hidden-select`) همچنان `inline-block` بود و بالای wrapper یک line box خالی هم‌اندازه line-height می‌ساخت؛ فاصلهٔ لیبل «استان/شهر» تا سلکت در آدرس ۳۰px و در checkout ۲۸px می‌شد.
+  - کد `main`: کامیت `c922dea` (`fix(storefront): remove hidden select gap above nice select`): قاعده `select.hidden-select { position: absolute; pointer-events: none; }` به `wwwroot/css/storefront.css` اضافه شد تا select مخفی از جریان layout خارج شود و فاصله به ۴px (فقط margin لیبل) برسد؛ قاعدهٔ `.nice-select.nice-select { padding-block: 0; }` از `d51cc7d` هم سر جایش است. production دست‌نخورده است.
+  - آرتیفکت: `digibit-staging-c922dea-20261221.tar.gz` ۳۵٬۱۸۲٬۰۶۳ بایت، sha256 `af3c3a62636d27e822cb502706cc27bb55638e0430ec1679489319f640fd131f`، `Digibit.Api.dll` sha256 `21e5466b9ba58a86b8633d1597cbd21e3f74864a581e0b295044ab7f89b1359e` (۵٬۱۳۵٬۸۷۲ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh c922dea-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `c922dea-20261221` (نسخهٔ قبلی `d51cc7d-20261221` برای rollback موجود است). پنل staging روی `1cc7e15-20261221` می‌ماند. production دست‌نخورده روی `97d970e-20261221` است.
+  - تأیید staging با Playwright: در `/profile/addresses?new=true` فاصلهٔ label-bottom تا select-top از ۳۰px به ۴px و در `/checkout` از ۲۸px به ۴px رسید؛ `position` سلکت مخفی `absolute` و padding بالا/پایین سلکت‌ها `0px` است؛ CSS سرو‌شده قاعدهٔ `select.hidden-select` را دارد؛ `/health/ready` کد `200` و `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/d51cc7d-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: وسط‌چین‌شدن متن سلکت‌های Nice Select در فرم آدرس (`d51cc7d-20261221`، فقط staging).**
   - علت: Nice Select 2 کلاس‌های `<select>` اصلی را روی wrapper کپی می‌کند؛ در صفحه آدرس کلاس `py-2.5` هم روی `.nice-select` می‌آمد و چون در انتهای `storefront.css` (بعد از `.nice-select`) تعریف شده بود `padding-block` را ۱۰px می‌کرد؛ متن داخل سلکت به پایین می‌افتاد و نسبت به فلش وسط نبود.
