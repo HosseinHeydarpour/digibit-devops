@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `03c3ad8-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `6ede919-20261221` | همان |
 | worker | `03c3ad8-20261221` | همان |
-| staging | `03c3ad8-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `656c765-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: بازطراحی صفحه محصول شبیه رفرنس Arino بدون بخش «دیگر فروشندگان» (`656c765-20261221`، فقط staging).**
+  - کد `main`: کامیت‌های `0074dd5` و `656c765`: `Pages/Product.cshtml` با ساختار جدید `.pdp-*` بازنویسی شد (کارت اصلی سه‌ستونه با گالری راست، اطلاعات وسط و جعبه خرید چپ؛ نوار ۵ خدمت تمام‌عرض با «پرداخت امن آنلاین» به‌جای «پرداخت در محل» چون فروشگاه پرداخت در محل ندارد؛ نوار تب‌های خاکستری با تب‌های توضیحات/مشخصات/نظرات/پرسش و پاسخ؛ نشان دایره‌ای تخفیف، لوگوی برند، دکمه‌های علاقه‌مندی/کپی لینک/بزرگ‌نمایی، گالری با thumbnail، انتخاب واریانت، تعداد و افزودن به سبد، فرم نظرات و بخش کالاهای مشابه حفظ شد). استایل‌های scoped در `wwwroot/css/storefront.css` اضافه شد و کانتینر صفحه محصول به `80rem` محدود شد تا تناسب ستون‌ها به رفرنس نزدیک باشد. در `storefront.js` نشان تخفیف، برچسب رنگ، SKU بدون تکرار «کد کالا:» و کلاس وضعیت موجودی هنگام تغییر واریانت به‌روز می‌شوند.
+  - تست‌ها: `node --check` روی `storefront.js` سبز؛ `ProductImageRenderTests` **۱۰/۱۰** (شامل تست جدید `Product_page_uses_arino_reference_layout_without_other_sellers`)، تست‌های `Product_page_render`/`Approved_reviews_are_ssr`/`Product_page_jsonld` **۳/۳** و `U13_RelatedProductsFillThreeFromParentWhenLeafIsSmall` **۱/۱** سبز. در این تغییر هیچ بخش «دیگر فروشندگان» (`otherSeller`) در صفحه نیست.
+  - آرتیفکت: `digibit-staging-656c765-20261221.tar.gz` ۳۴٬۸۳۱٬۴۶۹ بایت، sha256 `e61a418e9f040fb8abcb662119c13384497f6edbe536b0a85e65d64ce7439948`، `Digibit.Api.dll` sha256 `4b6b7a58034c7c184bd142294c084c40711290a9c494a8074c4a3350a5659223` (۵٬۰۸۴٬۶۷۲ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh 656c765-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `656c765-20261221` (نسخهٔ قبلی `03c3ad8-20261221` برای rollback موجود است). production دست‌نخورده روی `03c3ad8-20261221` (green) است.
+  - تأیید staging با Playwright روی `https://staging.digibitshop.ir/product/baseus-cajy000101-lightning-cable` و `.../product/mhsvl-sfarshy-ba-yk-varyant`: در دسکتاپ ۱۴۴۰ کانتینر `1280px`، کارت `1256px`، گالری `365px`، جعبه خرید `456px`، هر ۵ خدمت و بدون «دیگر فروشندگان»؛ در موبایل ۳۹۰ سرریز افقی صفر و ستون‌ها تک‌ستونه‌اند؛ کلیک «تصویر بعدی» تصویر را عوض کرد؛ کلیک روی واریانت «قرمز» برچسب رنگ/قیمت را به‌روز و نشان تخفیف و قیمت قبلی را مخفی کرد؛ تب «مشخصات کالا» پنل درست را باز کرد؛ `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/03c3ad8-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: اصلاح اسلایدر صفحه محصول برای تصاویر دارای `srcset` (`03c3ad8-20261221`، staging و production).**
   - علت: تصویر اصلی محصولات WebP با `srcset` رندر می‌شود و `storefront.js` هنگام کلیک روی بندانگشتی یا فلش‌ها فقط `img.src` را عوض می‌کرد؛ مرورگر کاندیدای `srcset` را بر `src` ترجیح می‌دهد و تصویر قبلی روی صفحه می‌ماند (مثل محصول `baseus-cajy000101-lightning-cable` با دو تصویر).
