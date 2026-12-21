@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `c367751-20261221` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `ce6df92-20261221` | همان |
-| worker | `c367751-20261221` | همان |
-| staging | `c367751-20261221` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `aa3bd11-20261221` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `c367751-20261221` | همان |
+| worker | `aa3bd11-20261221` | همان |
+| staging | `aa3bd11-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: رفع مسدود شدن دکمهٔ «انتخاب و خرید» توسط ویجت چت در موبایل (`aa3bd11-20261221` API در staging و production).**
+  - علت: در موبایل `.chat-widget` با `inset-inline: 12px` تمام عرض پایین صفحه را می‌گرفت و با اینکه فقط لانچر دیده می‌شد، کلیک‌های نوار ثابت محصول (`.pdp-mobile-bar`) را می‌گرفت؛ همچنین لانچر ۵۲px روی قیمت نوار خرید می‌افتاد.
+  - کد `main`: کامیت `aa3bd11` (`fix(chat): keep mobile widget clear of product buy bar`): در `wwwroot/css/chat-widget.css` به `.chat-widget` مقدار `pointer-events: none` و به `.chat-panel`/`.chat-prompt`/`.chat-launcher` مقدار `pointer-events: auto` داده شد؛ برای عرض‌های `<=1023px` روی صفحات دارای `.pdp-mobile-bar`، ویجت با `body:has(.pdp-mobile-bar) .chat-widget { inset-block-end: calc(69px + 12px + env(safe-area-inset-bottom, 0px)); }` بالای نوار خرید منتقل شد. بدون مایگریشن.
+  - آرتیفکت: `digibit-api-aa3bd11-20261221.tar.gz` ۳۵٬۱۸۶٬۲۲۳ بایت، sha256 `818a825c2c3d0a5abd7ad8af90d5526a5f6e93a18b2ca2c7a40f25b775bd8bb5`، `Digibit.Api.dll` sha256 `825b5b6b9275b111bf2d307088bb7b16608ad316d988ca2e47ef3e9aa11cd74a` (۵٬۱۴۴٬۰۶۴ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh aa3bd11-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `aa3bd11-20261221` (قبلی `c367751-20261221`).
+  - استقرار production: بکاپ `prod-20261221-pre-aa3bd11-20261221.sql.gz` ۱۸۸٬۷۰۴ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh aa3bd11-20261221` ← `traffic -> blue (8080)` و `healthy: aa3bd11-20261221`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `aa3bd11-20261221` و `current-green` = `c367751-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - تأیید production با Playwright در ویوپورت موبایل ۳۹۰×۸۴۴ روی صفحهٔ محصول: مرکز دکمهٔ «انتخاب و خرید» به `A.pdp-mobile-cta` می‌رسد و کلیک روی آن `#seller-choice` را باز و صفحه را اسکرول می‌کند؛ قیمت نوار خرید هم قابل لمس است؛ لانچر از `y=780` به `y=711` (بالای نوار با `top=775`) منتقل و بدون هم‌پوشانی با قیمت شد؛ کلیک لانچر پنل چت را باز می‌کند؛ CSS سرو‌شده قواعد جدید را دارد؛ `/health/ready` کد `200` و `journalctl -u digibit-web@blue -u digibit-worker -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh green` ← `c367751-20261221` و `ln -sfn /srv/digibit/api/releases/c367751-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`.
 
 - **۲۱ دسامبر ۲۰۲۶: پیامک ثبت سفارش پس از پرداخت موفق و ثبت قالب SMS.ir (`c367751-20261221` API در staging و production).**
   - قالب SMS.ir در `app.sms.ir` (برنامه‌نویسان ← قالب‌های ارسال سریع) با عنوان «ثبت سفارش و پرداخت موفق»، دستهٔ «وضعیت سفارش» و شناسهٔ `535763` ثبت و تایید شد. ارسال اول با متغیر `#LINK#` رد شد («متغیر لینک مورد تایید نمی‌باشد...») و با دامنهٔ ثابت `https://digibitshop.ir/orders/track/#ORDERID#` ویرایش و دوباره ارسال شد. متن نهایی قالب: `#NAME# عزیز، سفارش #ORDER_NUMBER# با موفقیت ثبت شد. از خرید شما سپاسگزاریم. مشاهده سفارش: https://digibitshop.ir/orders/track/#ORDERID#` (قالب ۳ پیامکی؛ متغیرها: `NAME`، `ORDER_NUMBER`، `ORDERID`).
