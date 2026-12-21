@@ -65,9 +65,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `b9d93ce-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `8ad4b5b-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
-| پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
+| پنل staging | `1cc7e15-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: بازطراحی فاکتور فروش شبیه رفرنس پنل فروشنده در فروشگاه و پنل ادمین (`8ad4b5b-20261221` API و `1cc7e15-20261221` پنل، فقط staging).**
+  - بک‌اند (`main`: `674537e` و `8ad4b5b`): صفحه مستقل `/orders/{id:guid}/invoice` با مدل `InvoiceModel` و `Invoice.cshtml` اضافه شد؛ فاکتور با سربرگ «فروشگاه دیجی بیت شاپ»، شماره/تاریخ/زمان فاکتور، بلوک فروشنده و مشتری، جدول اقلام با تصویر و کد، جمع کل/تخفیف/هزینه ارسال/مبلغ قابل پرداخت، QR واقعی پیگیری سفارش (بسته `QRCoder 1.10.0`، PNG data URI به `/orders/track/{id}`)، مبلغ به حروف با `PersianNumberWords` و `Fa.Time`، و دکمه‌های «چاپ فاکتور»/«دانلود PDF» با استایل چاپ A4 رندر می‌شود. دکمه‌های «دریافت فاکتور» در `OrderDetail` و «چاپ فاکتور» در `Track` حالا به همین صفحه در تب جدید لینک‌اند. تست جدید `Invoice_page_renders_the_designed_sheet_with_qr_words_and_print_actions` و `PersianNumberWordsTests` سبز شدند (۷/۷ در اجرای هدفمند). رسید پرداخت در `Payment/Callback` دست‌نخورده ماند چون رسید است نه فاکتور.
+  - پنل ادمین (`main`: `45728a1` و `1cc7e15`): کامپوننت `OrderInvoice` با همان طراحی بازنویسی شد (سربرگ فروشگاه، مشخصات فاکتور، فروشنده/مشتری، جدول اقلام، جمع‌ها، QR با بسته `qrcode 1.5.4` و `@types/qrcode`، مبلغ به حروف، مهر لغو/مرجوع). نام فروشگاه «فروشگاه دیجی بیت شاپ»، نگاشت `zarinpal` به «زرین‌پال» و حذف تکرار شهر در آدرس اضافه شد. `npm run build` سبز و تست‌های `order-invoice.spec.ts` **۱۲/۱۲** با پوشش شاخه‌ها ۷۴٪ سبز شدند.
+  - آرتیفکت‌ها: API `digibit-staging-8ad4b5b-20261221.tar.gz` ۳۵٬۱۸۱٬۶۷۹ بایت، sha256 `b313371796cd0292b1fc716a47e9bc1e82d63158b4d193429e4e43260d17f957`، `Digibit.Api.dll` sha256 `0cbeed277158ae483cc2db4f469d42a48bae32278ac296d66accae2e59b0d45` (۵٬۱۳۷٬۹۲۰ بایت)؛ پنل `digibit-admin-staging-1cc7e15-20261221.tar.gz` ۱٬۵۴۱٬۸۲۲ بایت، sha256 `f1af77437fedba4cfb684e373dbab55e17fab8517df2fb53dc18db1b7bcbf7bf` (`main-JURTUIB3.js` ۱۸۶٬۳۴۰ بایت).
+  - استقرار staging: API با `deploy-staging.sh 8ad4b5b-20261221` ← `staging healthy`؛ پنل staging با `deploy-admin-staging.sh 1cc7e15-20261221` ← `staging panel deployed`؛ اکنون `/srv/digibit/staging/current` = `8ad4b5b-20261221` و `/srv/digibit/staging/www/backoffice/current` = `1cc7e15-20261221`. production دست‌نخورده است (API روی `97d970e-20261221`).
+  - تأیید staging: صفحه فاکتور مشتری روی `https://staging.digibitshop.ir/orders/c517b094-1dbf-401c-927e-7fd168b0eb2d/invoice` (پس از ورود با شماره مالک) با شیت سفید ۹۲۸px، QR واقعی ۴۵۰×۴۵۰، مبلغ به حروف «چهارصد و هشتاد هزار تومان»، دکمه‌های چاپ/PDF و بدون سرریز افقی رندر شد؛ فاکتور پنل staging با Playwright روی همان سفارش بررسی شد: نام «فروشگاه دیجی بیت شاپ»، «زرین‌پال»، آدرس بدون تکرار شهر، QR SVG و مبلغ به حروف درست، بدون خطای کنسول؛ `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback staging: API `ln -sfn /srv/digibit/staging/releases/b9d93ce-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ پنل `ln -sfn /srv/digibit/staging/www/backoffice/releases/e09c7c2-20261221 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 
 - **۲۱ دسامبر ۲۰۲۶: برداشتن ریت‌لیمیت ورود و کول‌داون OTP روی staging (`b9d93ce-20261221`، فقط staging).**
   - کد `main`: کامیت `b9d93ce` (`fix(auth): skip auth rate limit and otp cooldown on staging`): در `Program.cs` سیاست ریت‌لیمیت `auth` وقتی محیط `Staging` است `RateLimitPartition.GetNoLimiter` برمی‌گرداند (در production و سایر محیط‌ها همان سقف `RateLimit:AuthPermitLimit` هر دقیقه سر جایش است)؛ در `OtpService.SendAsync` شرط کول‌داون ۱۲۰ثانیه‌ای ارسال مجدد کد برای محیط `Staging` کنار گذاشته شد تا تستر بلافاصله کد تازه بگیرد. تست جدید `Staging_allows_repeated_otp_sends_without_the_auth_rate_limit_or_cooldown` اضافه شد و تست‌های هدفمند مرتبط **۵/۵** سبز شدند.
