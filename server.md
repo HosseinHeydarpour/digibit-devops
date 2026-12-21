@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `ce6df92-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `97d970e-20261221` | همان |
-| worker | `ce6df92-20261221` | همان |
-| staging | `ce6df92-20261221` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `c367751-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `ce6df92-20261221` | همان |
+| worker | `c367751-20261221` | همان |
+| staging | `c367751-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: پیامک ثبت سفارش پس از پرداخت موفق و ثبت قالب SMS.ir (`c367751-20261221` API در staging و production).**
+  - قالب SMS.ir در `app.sms.ir` (برنامه‌نویسان ← قالب‌های ارسال سریع) با عنوان «ثبت سفارش و پرداخت موفق»، دستهٔ «وضعیت سفارش» و شناسهٔ `535763` ثبت و تایید شد. ارسال اول با متغیر `#LINK#` رد شد («متغیر لینک مورد تایید نمی‌باشد...») و با دامنهٔ ثابت `https://digibitshop.ir/orders/track/#ORDERID#` ویرایش و دوباره ارسال شد. متن نهایی قالب: `#NAME# عزیز، سفارش #ORDER_NUMBER# با موفقیت ثبت شد. از خرید شما سپاسگزاریم. مشاهده سفارش: https://digibitshop.ir/orders/track/#ORDERID#` (قالب ۳ پیامکی؛ متغیرها: `NAME`، `ORDER_NUMBER`، `ORDERID`).
+  - کد `main`: کامیت `c367751` (`feat(orders): send registration sms after payment is verified`): `OrderSmsNotifier` یک ردیف `OutboxMessages` از نوع `order-sms` را در همان تراکنش Paid شدن سفارش اضافه می‌کند (مسیرهای `PaymentService.VerifyAsync`، `PaymentReconciliationService` هنگام تایید استعلام و endpoint پرداخت دستی ادمین)؛ فقط گذار `PendingPayment` به `Paid` پیام می‌سازد تا callback تکراری پیامک دوم نسازد. `CompositeOutboxSender` این نوع را به `ISmsSender.SendOrderPlacedAsync` می‌دهد و `SmsGateway` برای SMS.ir با `templateId=535763` (از `Sms:OrderTemplateId` در `/srv/digibit/api/.env`) پارامترهای `NAME`/`ORDER_NUMBER`/`ORDERID` را به `/v1/send/verify` می‌فرستد؛ برای کاوه‌نگار یا نبود شناسهٔ قالب، متن رندرشده را از مسیر عادی می‌فرستد. بدون مایگریشن.
+  - تست‌ها: تست‌های هدفمند پرداخت/سفارش/SMS در Release **۵/۵** سبز (`Callback_MarksOrderPaid_AndQueuesOneOrderSms`، `InquiryPaid_VerifiesAndPaysOrder`، `InquiryVerified_MarksPaid_WithoutSecondVerify`، `ManualPayment_MarksOrderPaid_AndKeepsItRefundable`، `SmsGateway_SendsOrderSmsWithSmsIrTemplateAndKavenegarFallback`)؛ تست‌های قدیمی SMS در اجرای Debug **۹/۹** سبز بودند.
+  - آرتیفکت: `digibit-api-c367751-20261221.tar.gz` ۳۵٬۱۸۵٬۳۱۰ بایت، sha256 `ca1ea1c8b8e0b4ed957d078f9842c10aeb208fbf64d8d82578d4c8f1152a14f1`، `Digibit.Api.dll` sha256 `17077707d8399b08aac0cac05ba714a6a562b0306e8c63934c8169a002574b16` (۵٬۱۴۴٬۰۶۴ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh c367751-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `c367751-20261221` (قبلی `ce6df92-20261221`)؛ `/health/ready` کد `200` و لاگ خطای staging سه دقیقهٔ اخیر خالی بود.
+  - استقرار production: بکاپ `prod-20261221-pre-c367751-20261221.sql.gz` ۱۸۷٬۵۶۹ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 3s tables=49 users=5`؛ کپی محلی در `DevOps/backups/db/`؛ کلید `Sms__OrderTemplateId=535763` به `/srv/digibit/api/.env` اضافه شد (worker هم از همان فایل می‌خواند)؛ `digibit-deploy-api.sh c367751-20261221` ← `traffic -> green (8082)` و `healthy: c367751-20261221`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `c367751-20261221` و `current-blue` = `ce6df92-20261221` (rollback). پنل‌ها دست‌نخورده‌اند (production `e09c7c2-20261221`، staging `32cedde-20261221`).
+  - تأیید production: `/health/ready` کد `200`؛ `digibit-web@green`، `digibit-web@blue` و `digibit-worker` فعال؛ `journalctl -u digibit-web@green -u digibit-worker -p err` سه دقیقهٔ اخیر خالی. ارسال واقعی پیامک با یک سفارش پرداخت‌شدهٔ واقعی هنوز آزمایش نشده و در اولین خرید قابل مشاهده است.
+  - rollback production: `digibit-switch-api.sh blue` ← `ce6df92-20261221` و `ln -sfn /srv/digibit/api/releases/ce6df92-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (کلید `Sms__OrderTemplateId` در `.env` برای کد قبلی بی‌اثر است؛ در صورت نیاز حذف شود).
 
 - **۲۱ دسامبر ۲۰۲۶: استقرار production همهٔ تغییرات استورفرانت از جمله Nice Select، فاکتور و پرداخت (`ce6df92-20261221`، فقط API production).**
   - کد `main` تا `ce6df92`: شامل `5baab9b` (بارگذاری Nice Select 2 در FAQ/جستجو/تیکت‌ها)، `674537e` و `8ad4b5b` (صفحهٔ فاکتور و حذف تکرار شهر)، `b9d93ce` (برداشتن ریت‌لیمیت/کول‌داون فقط در Staging؛ در production بی‌اثر است چون شرط `IsStaging` است)، `d51cc7d` (وسط‌چین‌شدن متن سلکت‌ها)، `c922dea` (حذف فاصلهٔ خالی لیبل تا سلکت) و `ce6df92` (لینک «چاپ فاکتور» در صفحهٔ پرداخت موفق). بدون مایگریشن جدید.
