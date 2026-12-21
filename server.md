@@ -62,9 +62,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `6ede919-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `19974e9-20261221` | همان |
-| worker | `6ede919-20261221` | همان |
+| api (green، فعال) | `03c3ad8-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `6ede919-20261221` | همان |
+| worker | `03c3ad8-20261221` | همان |
 | staging | `03c3ad8-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -168,13 +168,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
-- **۲۱ دسامبر ۲۰۲۶: اصلاح اسلایدر صفحه محصول برای تصاویر دارای `srcset` (`03c3ad8-20261221`، فقط staging).**
+- **۲۱ دسامبر ۲۰۲۶: اصلاح اسلایدر صفحه محصول برای تصاویر دارای `srcset` (`03c3ad8-20261221`، staging و production).**
   - علت: تصویر اصلی محصولات WebP با `srcset` رندر می‌شود و `storefront.js` هنگام کلیک روی بندانگشتی یا فلش‌ها فقط `img.src` را عوض می‌کرد؛ مرورگر کاندیدای `srcset` را بر `src` ترجیح می‌دهد و تصویر قبلی روی صفحه می‌ماند (مثل محصول `baseus-cajy000101-lightning-cable` با دو تصویر).
   - کد `main`: کامیت `03c3ad8` (`fix(storefront): clear srcset when swapping product gallery image`): هِلپر `setGalleryImage` در `wwwroot/js/storefront.js` پیش از تغییر `src` ویژگی‌های `srcset` و `sizes` را حذف می‌کند و هر دو مسیر کلیک بندانگشتی و تغییر واریانت از آن استفاده می‌کنند؛ تست `Product_gallery_script_clears_srcset_before_swapping_the_main_image` به `ProductImageRenderTests` اضافه شد. `node --check` و `ProductImageRenderTests` **۹/۹** سبز.
   - آرتیفکت: `digibit-staging-03c3ad8-20261221.tar.gz` ۳۴٬۸۲۲٬۱۹۰ بایت، sha256 `d4a3e68a70c03003ea68e3e671f9ad6c649018ff18328fe52085e759e1437ad9`، `Digibit.Api.dll` sha256 `a3b24b0320a5c379d278f503beef8f5e273ac823d6df70e3e5cc16bfdcec6a26` (۵٬۰۹۱٬۳۲۸ بایت)، بدون `jwt-keys.json`.
-  - استقرار staging: `deploy-staging.sh 03c3ad8-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `03c3ad8-20261221` (نسخهٔ قبلی `6ede919-20261221` برای rollback موجود است). production دست‌نخورده روی `6ede919-20261221` (blue) است.
+  - استقرار staging: `deploy-staging.sh 03c3ad8-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `03c3ad8-20261221` (نسخهٔ قبلی `6ede919-20261221` برای rollback موجود است).
+  - استقرار production (پس از تأیید مالک): بکاپ `prod-20261221-pre-03c3ad8-20261221.sql.gz` (۱۸۴٬۲۰۱ بایت؛ کپی محلی در `DevOps/backups/db/`) با `gzip -t` سالم و `restore-test.sh` ← `restore ok: 2s tables=49 users=5`؛ همان آرتیفکت با sha256 تأییدشده آپلود و `deploy-api.sh 03c3ad8-20261221` ← `traffic -> green (8082)` و `healthy`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `03c3ad8-20261221` و `current-blue` = `6ede919-20261221` (rollback).
   - تأیید staging با Playwright روی `https://staging.digibitshop.ir/product/baseus-cajy000101-lightning-cable`: قبل از کلیک `currentSrc` تصویر اول `...e662...-400.webp` با `srcset` بود؛ کلیک روی «تصویر بعدی» `currentSrc` را به تصویر دوم `...c74d...webp` تغییر داد و `srcset` حذف شد؛ «تصویر قبلی» به تصویر اول برگشت و کلیک روی بندانگشتی دوم هم تصویر دوم را نشان داد؛ `storefront.js` با هش تازه سرو می‌شود و `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
-  - rollback staging: `ln -sfn /srv/digibit/staging/releases/6ede919-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - تأیید production: `/health/ready` سبز؛ `https://digibitshop.ir/js/storefront.js?v=9Yp5nNRve8jyng6lVlVR1seH9-uYOfmj5_vCMc40A74` دقیقاً همان اسکریپت اصلاح‌شده را دارد (بررسی محتوای پاسخ: `removeAttribute('srcset')` و `setGalleryImage(thumb.dataset.src)`)؛ دادهٔ production در حال حاضر محصول فعالی با دو تصویر گالریِ unbound ندارد (محصول Baseus فقط در staging فعال است و کیبورد XP یک تصویر گالری و یک تصویر واریانت دارد)، بنابراین کلیک‌راه روی staging انجام شد و production با هش و محتوای اسکریپت تأیید شد؛ `journalctl -u digibit-web@green -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh blue` ← `6ede919-20261221` و `ln -sfn /srv/digibit/api/releases/6ede919-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/6ede919-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: خواندن شماره تماس از تنظیمات پنل و تغییر شماره به ۰۹۳۹۹۲۰۱۶۸۴ (`6ede919-20261221`، staging و production).**
   - کد `main`: کامیت `6ede919` (`feat(content): read contact phone from store settings`): `ContentModel.StorePhone` از `StoreSettings.StorePhone` (از طریق `StorefrontInfo.ShopAsync`) پر می‌شود؛ `_ContentContact.cshtml` شمارهٔ نمایشی و لینک `tel:` را از همین مقدار می‌سازد و در صورت خالی بودن، آیتم تلفن را نشان نمی‌دهد؛ `_ReturnProcedurePage.cshtml` شمارهٔ مرحلهٔ ۱ را از همین مقدار می‌خواند. بقیهٔ نقاط فروشگاه (هدر، فوتر، `/contact`، callback پرداخت و JSON-LD) از قبل `shop.Phone` را از همان تنظیمات می‌خواندند. تست `ContentPages_TakeContactPhoneFromAdminSettings` اضافه شد و تست‌های `TermsPageTests` **۵/۵** سبزند.
