@@ -168,6 +168,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۲۲ دسامبر ۲۰۲۶: حذف ۴ دستهٔ تست وبلاگ از production (پاک‌سازی داده؛ بدون deploy).**
+  - علت/اقدام: چهار ردیف تست در `BlogCategories` با نام «دستهٔ تست …» و اسلاگ `dsth-tst-…` (ساختهٔ ۱۲ دسامبر) در production مانده بودند؛ هیچ مقاله‌ای به آن‌ها ارجاع نداشت (۰ از ۱ مقاله). در یک تراکنش SQL با شرط `"Slug" LIKE 'dsth-tst-%' AND "Name" LIKE 'دستهٔ تست%'` حذف شدند (`DELETE 4`)؛ دسته‌های واقعی «بررسی موبایل» و «معرفی برند ها」 باقی ماندند.
+  - بکاپ قبل از حذف: `prod-20261222-pre-delete-test-blog-categories.sql.gz` ۱۹۶٬۲۵۹ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`.
+  - تأیید: `BlogCategories` الان ۲ ردیف دارد؛ `GET https://digibitshop.ir/api/v1/blog/categories` فقط دو دستهٔ واقعی برمی‌گرداند؛ صفحهٔ `/blog` بدون «دستهٔ تست»/`dsth-tst` است؛ `/blog/category/dsth-tst-1797021010922` کد `404` و `/blog/category/mobile-phone-review` کد `200` می‌دهد.
+  - rollback: بازیابی ردیف‌های حذف‌شده از همان بکاپ (`BlogCategories`) در صورت نیاز.
+
 - **۲۲ دسامبر ۲۰۲۶: هم‌اندازه‌کردن بنر زیر برندها با قالب و افزودن افکت هاور (`1c8ce66-20261222` API در staging و production).**
   - علت: بنر پایین بخش برندها در `_SectionBottomBanner.cshtml` با `width="1600" height="400"`، کلاس `object-cover` و قاعدهٔ `.bottom-banner-image { aspect-ratio: 16 / 4 }` نسبت ۴:۱ را تحمیل می‌کرد و تصویر ۲۱۵۱×۴۴۸ (نسبت ۴٫۸) را برش می‌داد؛ افکت هاور `hover:-translate-y-2` هم نداشت. در قالب مرجع (`web temp/.../index.html`) تصویر بنر ۲۵۶۰×۵۳۳ با نسبت طبیعی و کلاس‌های `rounded-lg transition block duration-300 hover:-translate-y-2` رندر می‌شود.
   - کد `main`: کامیت `1c8ce66` (`fix(storefront): match template size and hover effect on bottom banner`): در `_SectionBottomBanner.cshtml` ابعاد `width/height` از `Model.Width/Height` (fallback 2560×533)، حذف `object-cover` و افزودن `rounded-lg transition block w-full duration-300 hover:-translate-y-2`؛ قاعدهٔ `aspect-ratio: 16 / 4` از `storefront.css` حذف شد. تست `Home_renders_the_bottom_banner_after_brands_and_not_in_promos` با assertهای کلاس هاور/ابعاد/نبود `object-cover` و نبود قاعدهٔ نسبت تکمیل شد. بدون مایگریشن.
