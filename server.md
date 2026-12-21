@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `8ad4b5b-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `d51cc7d-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `1cc7e15-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: وسط‌چین‌شدن متن سلکت‌های Nice Select در فرم آدرس (`d51cc7d-20261221`، فقط staging).**
+  - علت: Nice Select 2 کلاس‌های `<select>` اصلی را روی wrapper کپی می‌کند؛ در صفحه آدرس کلاس `py-2.5` هم روی `.nice-select` می‌آمد و چون در انتهای `storefront.css` (بعد از `.nice-select`) تعریف شده بود `padding-block` را ۱۰px می‌کرد؛ متن داخل سلکت به پایین می‌افتاد و نسبت به فلش وسط نبود.
+  - کد `main`: کامیت `d51cc7d` (`fix(storefront): center nice select text in address selects`): قاعده `.nice-select.nice-select { padding-block: 0; }` به `wwwroot/css/storefront.css` اضافه شد تا با specificity بیشتر جلوی utility کپی‌شده را بگیرد. production دست‌نخورده است.
+  - آرتیفکت: `digibit-staging-d51cc7d-20261221.tar.gz` ۳۵٬۱۸۱٬۹۶۹ بایت، sha256 `51008b95b7f9334a9dcf95cc97f6dd08f7e92242f55028295d7fae73efa8a6e4`، `Digibit.Api.dll` sha256 `a4623cb212e953955f4bb00d22f4b4eca008f0cddbe41cfdfb8a3a06b6eff65a` (۵٬۱۳۵٬۸۷۲ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh d51cc7d-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `d51cc7d-20261221` (نسخهٔ قبلی `8ad4b5b-20261221` برای rollback موجود است). پنل staging روی `1cc7e15-20261221` می‌ماند. production دست‌نخورده روی `97d970e-20261221` است.
+  - تأیید staging با Playwright روی `/profile/addresses?new=true` پس از انتخاب فارس/شیراز: `paddingTop`/`paddingBottom` برابر `0px`، مرکز متن `305.5px` و مرکز باکس `306px` (پیش‌تر متن ۱۰px پایین‌تر بود)؛ CSS سرو‌شده قاعدهٔ `nice-select.nice-select` را دارد؛ `/health/ready` کد `200` و `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/8ad4b5b-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: بازطراحی فاکتور فروش شبیه رفرنس پنل فروشنده در فروشگاه و پنل ادمین (`8ad4b5b-20261221` API و `1cc7e15-20261221` پنل، فقط staging).**
   - بک‌اند (`main`: `674537e` و `8ad4b5b`): صفحه مستقل `/orders/{id:guid}/invoice` با مدل `InvoiceModel` و `Invoice.cshtml` اضافه شد؛ فاکتور با سربرگ «فروشگاه دیجی بیت شاپ»، شماره/تاریخ/زمان فاکتور، بلوک فروشنده و مشتری، جدول اقلام با تصویر و کد، جمع کل/تخفیف/هزینه ارسال/مبلغ قابل پرداخت، QR واقعی پیگیری سفارش (بسته `QRCoder 1.10.0`، PNG data URI به `/orders/track/{id}`)، مبلغ به حروف با `PersianNumberWords` و `Fa.Time`، و دکمه‌های «چاپ فاکتور»/«دانلود PDF» با استایل چاپ A4 رندر می‌شود. دکمه‌های «دریافت فاکتور» در `OrderDetail` و «چاپ فاکتور» در `Track` حالا به همین صفحه در تب جدید لینک‌اند. تست جدید `Invoice_page_renders_the_designed_sheet_with_qr_words_and_print_actions` و `PersianNumberWordsTests` سبز شدند (۷/۷ در اجرای هدفمند). رسید پرداخت در `Payment/Callback` دست‌نخورده ماند چون رسید است نه فاکتور.
