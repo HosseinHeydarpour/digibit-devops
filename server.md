@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `a9c2e0a-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `d0b539c-20261221` | همان |
-| worker | `a9c2e0a-20261221` | همان |
-| staging | `a9c2e0a-20261221` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `dbac967-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `ce9733c-20261221` | همان |
+| worker | `dbac967-20261221` | همان |
+| staging | `dbac967-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `32cedde-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: محتوای واقعی صفحهٔ درباره ما و عکس‌های تیم بنیان‌گذار (`dbac967-20261221` API در staging و production).**
+  - کد `main`: کامیت `dbac967` (`feat(storefront): fill about page story, real store stats and founding team`): در `Pages/Shared/_AboutPage.cshtml` متن داستان دیجی بیت (شیراز، ۱۴۰۵، حسین و رامین حیدرپور) جای دو پاراگراف عمومی قبلی نشست؛ چهار کارت آمار با دادهٔ واقعی `۱۴۰۵` (سال شروع فعالیت)، `۶۶` (محصول متنوع)، `۱۵` (دسته‌بندی) و `۷ روز` (مهلت بازگشت کالا) جای `[داده واقعی]` را گرفت؛ دو کارت تیم با عکس‌های `team-hossein.webp`/`team-ramin.webp`، نام‌ها و سمت‌ها («حسین حیدرپور — مدیر فنی و برنامه‌نویس»، «رامین حیدرپور — بنیان‌گذار») جای placeholderها را گرفت. در `storefront.css` یک قاعدهٔ `object-position: center 8%` برای برش مناسب عکس‌های پرتره در قاب ۳:۲ اضافه شد. تست `AboutPageTests` با assertهای نام‌ها، مسیر عکس‌ها و نبود placeholder به‌روز شد. بدون مایگریشن.
+  - تست‌ها: `dotnet test --filter FullyQualifiedName~AboutPageTests` **۱/۱** سبز؛ `dotnet publish -c Release -r linux-x64 --self-contained false` سبز.
+  - آرتیفکت: `digibit-api-dbac967-20261221.tar.gz` ۳۵٬۲۳۱٬۷۹۰ بایت، sha256 `9546c6d64048cefe13dafcac2473c7ee3a0650c5f3d671dda4f330d8b22486fc`، `Digibit.Api.dll` sha256 `429c6ba132492dd7a91c432f5b2976c7e897d978db882b80027ec72092e2422e` (۵٬۱۴۵٬۶۰۰ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `digibit-deploy-staging.sh dbac967-20261221` ← `staging healthy: dbac967-20261221`؛ اکنون `/srv/digibit/staging/current` = `/srv/digibit/staging/releases/dbac967-20261221` (قبلی `ce9733c-20261221`)؛ HTML صفحهٔ `/page/about` شامل متن داستان، مقادیر آمار، نام/سمت دو نفر و مسیر دو عکس است، هر دو عکس `200` (۱۸٬۵۷۸ و ۱۹٬۶۶۲ بایت)، CSS شامل `object-position: center 8%`، و `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی.
+  - استقرار production (پس از استقرار هم‌زمان `ce9733c` روی blue): بکاپ `prod-20261221-pre-dbac967-20261221.sql.gz` ۱۹۴٬۲۴۷ بایت، sha256 `b89861066dd8b4b2d16df623734706c5fa3caeaadff1645fe8d2e6bbd75f55e9`؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 3s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh dbac967-20261221` ← `traffic -> green (8082)` و `healthy: dbac967-20261221`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `dbac967-20261221` و `current-blue` = `ce9733c-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - تأیید production: `/health/ready` روی ۸۰۸۰، ۸۰۸۲ و `https://digibitshop.ir/health/ready` کد `200`؛ `https://digibitshop.ir/page/about` کد `200` و شامل متن داستان، «حسین حیدرپور / مدیر فنی و برنامه‌نویس»، «رامین حیدرپور / بنیان‌گذار»، چهار مقدار آمار و مسیر عکس‌ها و بدون هیچ placeholder؛ عکس‌ها `200` با `image/webp` (`team-hossein.webp` ۱۸٬۵۷۸ بایت و `team-ramin.webp` ۱۹٬۶۶۲ بایت)؛ CSS سرو‌شده شامل `object-position: center 8%`؛ بررسی Playwright در ۱۴۴۰px و ۳۹۰px: هر دو عکس بارگذاری‌شده (`naturalWidth` ۴۹۲ و ۵۰۰)، بدون سرریز افقی (overflow=0) و بدون خطای کنسول؛ هش `Digibit.Api.dll` در staging، green و worker برابر `429c6ba1...`؛ `journalctl -u digibit-web@green -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی.
+  - rollback production: `digibit-switch-api.sh blue` ← `ce9733c-20261221` و `ln -sfn /srv/digibit/api/releases/ce9733c-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون مایگریشن).
 
 - **۲۱ دسامبر ۲۰۲۶: رفع ریسپانسیو پنل مشتری در استورفرانت (`ce9733c-20261221` API در staging و production).**
   - علت: در عرض‌های موبایل/تبلت چند صفحهٔ پنل از قاب بیرون می‌زدند و در RTL سمت چپ بریده می‌شدند: در `/profile` گرید نمودار ۷ روزه ستون `auto` داشت و برچسب‌های تاریخ کامل و کارت‌های محصول `w-75` (۳۰۰px) باعث می‌شدند گرید به ۵۱۳px و کارت‌ها به ۳۰۰px برسند؛ در `/profile/orders` و `/profile/transactions` گرید `.orders-page` بدون `minmax(0,1fr)` ستون را با جدول‌ها به ۶۸۰/۷۸۶px باز می‌کرد؛ مودال تیکت جدید در ۳۲۰px با `input.sr-only` (width:100% از `.ticket-modal-field input`) اسکرول افقی داخلی می‌ساخت؛ جدول اقلام جزئیات سفارش هم در ۳۲۰px/۱۰۲۴px/۱۲۸۰px اسکرول افقی داشت.
