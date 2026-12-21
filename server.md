@@ -65,7 +65,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
 | api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
 | worker | `97d970e-20261221` | همان |
-| staging | `5baab9b-20261221` | `/srv/digibit/staging/releases/` |
+| staging | `b9d93ce-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,13 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: برداشتن ریت‌لیمیت ورود و کول‌داون OTP روی staging (`b9d93ce-20261221`، فقط staging).**
+  - کد `main`: کامیت `b9d93ce` (`fix(auth): skip auth rate limit and otp cooldown on staging`): در `Program.cs` سیاست ریت‌لیمیت `auth` وقتی محیط `Staging` است `RateLimitPartition.GetNoLimiter` برمی‌گرداند (در production و سایر محیط‌ها همان سقف `RateLimit:AuthPermitLimit` هر دقیقه سر جایش است)؛ در `OtpService.SendAsync` شرط کول‌داون ۱۲۰ثانیه‌ای ارسال مجدد کد برای محیط `Staging` کنار گذاشته شد تا تستر بلافاصله کد تازه بگیرد. تست جدید `Staging_allows_repeated_otp_sends_without_the_auth_rate_limit_or_cooldown` اضافه شد و تست‌های هدفمند مرتبط **۵/۵** سبز شدند.
+  - آرتیفکت: `digibit-staging-b9d93ce-20261221.tar.gz` ۳۵٬۱۸۱٬۸۹۸ بایت، sha256 `82498290f7c3bb1ba4d98d77ddc2c941cc80d6df8348a7a6718d6d70b6b10345`، `Digibit.Api.dll` sha256 `088126bd67c1a476ed569797696feb69fe983aa96ec634297019fce02d72e82b` (۵٬۱۳۶٬۳۸۴ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh b9d93ce-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `b9d93ce-20261221` (نسخهٔ قبلی `5baab9b-20261221` برای rollback موجود است). این استقرار از `main` ساخته شد و کامیت `674537e` (صفحهٔ فاکتور چاپی سفارش) را هم شامل می‌شود. production دست‌نخورده روی `97d970e-20261221` است.
+  - تأیید staging: دو درخواست متوالی `POST /api/v1/auth/otp/send` با یک شماره هر دو `200` برگرداندند (پیش‌تر درخواست دوم `429` با «درخواست کد زودتر از موعد مجاز نیست» می‌داد)؛ `/health/ready` کد `200` و `journalctl -u digibit-api-staging -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback staging: `ln -sfn /srv/digibit/staging/releases/5baab9b-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: بارگذاری Nice Select 2 در همهٔ صفحات دارای سلکت استورفرانت (`5baab9b-20261221`، فقط staging).**
   - کد `main`: کامیت `5baab9b` (`fix(storefront): load nice select on faq, search and tickets`): پرچم `ViewData["NiceSelect"]` به `Pages/Faq.cshtml`، `Pages/Search.cshtml` و `Pages/Profile/Tickets.cshtml` اضافه شد تا فایل‌های Nice Select 2 روی این صفحه‌ها هم لود شوند (پیش‌تر فقط Checkout، Category، Products، Profile/Addresses و Profile/Orders این پرچم را داشتند). در `storefront.css` فلش SVG دستی FAQ هنگام فعال بودن `.nice-select` مخفی شد و ابعاد/پدینگ دراپ‌داون با فیلدهای FAQ یکدست شد؛ `faq-field:not(.hidden-select)` و `ticket-modal-field select:not(.hidden-select)` هم مانع اشغال فضا توسط select مخفی‌شده می‌شوند.
