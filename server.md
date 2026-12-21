@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `aa3bd11-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `c367751-20261221` | همان |
-| worker | `aa3bd11-20261221` | همان |
-| staging | `aa3bd11-20261221` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `d0b539c-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `aa3bd11-20261221` | همان |
+| worker | `d0b539c-20261221` | همان |
+| staging | `d0b539c-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `32cedde-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: دارک‌مود صفحات ورود و ثبت‌نام و یکدست‌شدن فیلد تاریخ تولد (`d0b539c-20261221` API در staging و production).**
+  - علت: صفحات مستقل `/login` و `/register` (بدون `_Layout`، با `Layout = null`) هیچ قاعدهٔ `.dark` برای اجزای `.auth-*` نداشتند؛ در نتیجه پس‌زمینه و کارت و فیلدها روشن می‌ماندند، در حالی که `persian-datepicker-element` قاعدهٔ `.dark persian-datepicker-element` داشت و در فرم ثبت‌نام تیره دیده می‌شد.
+  - کد `main`: کامیت `d0b539c` (`fix(auth): add dark mode styles to login and register pages`): در `wwwroot/css/storefront.css` بلوک `.dark .auth-*` اضافه شد (پس‌زمینهٔ صفحه `#18181b`، کارت `#1f2937`، اینپوت‌ها `#374151` با حاشیهٔ `#4b5563` و متن `#f9fafb`، تب‌ها، لیبل‌ها، هشدارها، hint/debug/note/social و invalid) هماهنگ با پالت دارک سایت؛ در `<head>` صفحات `Login.cshtml` و `Register.cshtml` اسکریپت کوچک inline اضافه شد که در صورت `localStorage.theme === 'dark'` کلاس `dark` را قبل از رندر می‌گذارد (بدون فلش روشن). بدون مایگریشن.
+  - آرتیفکت: `digibit-api-d0b539c-20261221.tar.gz` ۳۵٬۱۸۸٬۴۶۵ بایت، sha256 `ddc6832e7a5c2b9c1f662ca1cca558f4517cd9d7cb2f02331f4effbc1861b4d3`، `Digibit.Api.dll` sha256 `f1e41c7bbaa11817f308451fe0fadb20bdaac6d60833f9d4e3ecf2a2b526f57b` (۵٬۱۴۴٬۵۷۶ بایت)، بدون `jwt-keys.json`.
+  - استقرار staging: `deploy-staging.sh d0b539c-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `d0b539c-20261221` (قبلی `aa3bd11-20261221`).
+  - استقرار production: بکاپ `prod-20261221-pre-d0b539c-20261221.sql.gz` ۱۹۱٬۰۹۱ بایت؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 2s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`؛ `digibit-deploy-api.sh d0b539c-20261221` ← `traffic -> green (8082)` و `healthy: d0b539c-20261221`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `d0b539c-20261221` و `current-blue` = `aa3bd11-20261221` (rollback). پنل‌ها دست‌نخورده‌اند.
+  - تأیید staging و production با Playwright در حالت `localStorage.theme=dark`: در `/login` و `/register?mode=full` کلاس `dark` روی html هست و پس‌زمینهٔ body `rgb(24,24,27)`، کارت `rgb(31,41,55)`، اینپوت `rgb(55,65,81)` با متن `rgb(249,250,251)` و لیبل `rgb(209,213,219)` است؛ در staging روی `/register?step=details` (پس از ورود) متغیرهای datepicker برابر `--jdp-background=#374151`، `--jdp-input-border-color=#4b5563` و `--jdp-foreground=#f9fafb` و هم‌رنگ با بقیهٔ فیلدهاست؛ `/health/ready` کد `200` و `journalctl -u digibit-web@green -u digibit-worker -p err` سه دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh blue` ← `aa3bd11-20261221` و `ln -sfn /srv/digibit/api/releases/aa3bd11-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`.
 
 - **۲۱ دسامبر ۲۰۲۶: رفع مسدود شدن دکمهٔ «انتخاب و خرید» توسط ویجت چت در موبایل (`aa3bd11-20261221` API در staging و production).**
   - علت: در موبایل `.chat-widget` با `inset-inline: 12px` تمام عرض پایین صفحه را می‌گرفت و با اینکه فقط لانچر دیده می‌شد، کلیک‌های نوار ثابت محصول (`.pdp-mobile-bar`) را می‌گرفت؛ همچنین لانچر ۵۲px روی قیمت نوار خرید می‌افتاد.
