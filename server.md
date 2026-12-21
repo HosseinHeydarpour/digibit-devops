@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `19974e9-20261221` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `e0030f8-20261221` | همان |
-| worker | `19974e9-20261221` | همان |
-| staging | `19974e9-20261221` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `6ede919-20261221` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `19974e9-20261221` | همان |
+| worker | `6ede919-20261221` | همان |
+| staging | `6ede919-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۱ دسامبر ۲۰۲۶: خواندن شماره تماس از تنظیمات پنل و تغییر شماره به ۰۹۳۹۹۲۰۱۶۸۴ (`6ede919-20261221`، staging و production).**
+  - کد `main`: کامیت `6ede919` (`feat(content): read contact phone from store settings`): `ContentModel.StorePhone` از `StoreSettings.StorePhone` (از طریق `StorefrontInfo.ShopAsync`) پر می‌شود؛ `_ContentContact.cshtml` شمارهٔ نمایشی و لینک `tel:` را از همین مقدار می‌سازد و در صورت خالی بودن، آیتم تلفن را نشان نمی‌دهد؛ `_ReturnProcedurePage.cshtml` شمارهٔ مرحلهٔ ۱ را از همین مقدار می‌خواند. بقیهٔ نقاط فروشگاه (هدر، فوتر، `/contact`، callback پرداخت و JSON-LD) از قبل `shop.Phone` را از همان تنظیمات می‌خواندند. تست `ContentPages_TakeContactPhoneFromAdminSettings` اضافه شد و تست‌های `TermsPageTests` **۵/۵** سبزند.
+  - اسکریپت جدید و idempotent `DevOps/scripts/set-store-phone.sh <db> <phone> [--apply]` با اعتبارسنجی قالب `09xxxxxxxxx` و پیش‌فرض dry-run اضافه شد.
+  - آرتیفکت: `digibit-staging-6ede919-20261221.tar.gz` ۳۴٬۸۲۱٬۳۶۴ بایت، sha256 `9488b44ce2335adf6d51d4b095bddf185cc6c5c06ff22cab700b6103266a5d49`، `Digibit.Api.dll` sha256 `e7d0b32e1012906383143f9f53323e98a7dc68a4a0e1fe2929203fd519cab3fe` (۵٬۰۹۱٬۳۲۸ بایت)، بدون `jwt-keys.json`.
+  - staging: `deploy-staging.sh 6ede919-20261221` ← `staging healthy`؛ `set-store-phone.sh digibit_staging 09399201684 --apply` ← `09121234567 -> 09399201684`؛ پس از انقضای کش ۶۰ثانیه‌ای، `/page/return-procedure`، `/page/terms`، `/contact` و `/` همگی `tel:09399201684` و `۰۹۳۹۹۲۰۱۶۸۴` را نشان دادند، JSON-LD صفحهٔ اصلی و تماس `telephone:09399201684` داشت و شمارهٔ قدیمی یا seed دیده نشد.
+  - production: بکاپ `prod-20261221-pre-phone-6ede919-20261221.sql.gz` (۱۸۳٬۹۱۲ بایت؛ کپی محلی در `DevOps/backups/db/`) با `gzip -t` سالم و `restore-test.sh` ← `restore ok: 2s tables=49 users=5`؛ همان آرتیفکت با sha256 تأییدشده آپلود و `deploy-api.sh 6ede919-20261221` ← `traffic -> blue (8080)` و `healthy`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `6ede919-20261221` و `current-green` = `19974e9-20261221` (rollback)؛ `set-store-phone.sh digibit 09399201684 --apply` ← `09373357204 -> 09399201684`؛ تأیید: `/health/ready` سبز، چهار صفحهٔ `/page/return-procedure`، `/page/terms`، `/contact` و `/` لینک و متن شمارهٔ جدید و JSON-LD جدید دارند و شمارهٔ قدیمی صفر؛ `journalctl -u digibit-web@blue -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback کد production: `digibit-switch-api.sh green` ← `19974e9-20261221` و `ln -sfn /srv/digibit/api/releases/19974e9-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ rollback شماره: `set-store-phone.sh digibit 09373357204 --apply` (staging در صورت نیاز `09121234567`). بدون مایگریشن.
 
 - **۲۱ دسامبر ۲۰۲۶: صفحهٔ «رویه بازگرداندن کالا» با قالب صفحهٔ قوانین و اصلاح مهلت ۷ روز کاری (`19974e9-20261221`، staging و production).**
   - کد `main`: کامیت `19974e9` (`feat(content): add designed return-procedure page and align terms window`): پارشال `_ReturnProcedurePage.cshtml` با همان کلاس‌ها/قالب `terms-page` صفحهٔ قوانین (سربرگ، فهرست مطالب، کارت‌های بخش، کارت تماس مشترک در `_ContentContact.cshtml` و دکمه‌های تیکت/تماس)؛ `Content.cshtml` اسلاگ `return-procedure` را به همین پارشال می‌دهد؛ `ContentModel` برای این صفحه توضیح متای مستقل می‌سازد؛ در `_TermsPage.cshtml` بند ۷ و خط پایانی به «۷ روز کاری» تغییر کرد و تاریخ به ۳۰ آذر ۱۴۰۵ رسید؛ متن FAQ و seed هم با «۷ روز کاری» هماهنگ شد. طبق تصمیم مالک، بازگشت وجه «در اولین فرصت کاری» است و گزینهٔ «تعویض» در متن نیامده؛ بند هندزفری/هدفون داخل‌گوشی و بند «استفاده متعارف مانع بررسی نیست» حفظ شد.
