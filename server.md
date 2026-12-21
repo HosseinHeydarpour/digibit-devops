@@ -62,9 +62,9 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `656c765-20261221` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `03c3ad8-20261221` | همان |
-| worker | `656c765-20261221` | همان |
+| api (green، فعال) | `97d970e-20261221` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `656c765-20261221` | همان |
+| worker | `97d970e-20261221` | همان |
 | staging | `97d970e-20261221` | `/srv/digibit/staging/releases/` |
 | پنل | `e09c7c2-20261221` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `e09c7c2-20261221` | `/srv/digibit/staging/www/backoffice/releases/` |
@@ -168,12 +168,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
-- **۲۱ دسامبر ۲۰۲۶: افزودن قوانین کامل تأییدشده به صفحه بازطراحی‌شده «شرایط و رویه بازگرداندن کالا» (`97d970e-20261221`، فقط staging).**
+- **۲۱ دسامبر ۲۰۲۶: افزودن قوانین کامل تأییدشده به صفحه بازطراحی‌شده «شرایط و رویه بازگرداندن کالا» (`97d970e-20261221`، staging و production).**
   - کد `main`: کامیت `97d970e` (`feat(content): include approved return rules in redesigned page`): همهٔ بخش‌های تأییدشدهٔ صفحهٔ قدیمی داخل قالب کارتی `.rp-*` برگشتند: سربرگ با عنوان و زیرعنوان رفرنس + متن ابتدایی؛ کارت «مراحل بازگرداندن کالا» با ۵ گام کامل (شامل شمارهٔ تماس داینامیک)؛ کارت «شرایط بازگرداندن کالا» با سه زیربخش «چه کالاهایی قابل مرجوعی هستند؟» (۵ مورد)، «شرایط کالای مرجوعی» (۷ مورد) و «چه کالاهایی مرجوع نمی‌شوند؟» (۵ مورد)؛ کارت «هزینه ارسال، بازگشت وجه و مهلت‌ها» با هزینه ارسال برگشت، زمان بازگشت وجه، کد تخفیف، مهلت ۲۴ ساعته مغایرت/آسیب و گارانتی بعد از ۷ روز کاری؛ کارت «پرسش‌های متداول» با ۵ پرسش و پاسخ؛ کارت «راه‌های ارتباطی» با تلفن/ایمیل/آدرس داینامیک و چت آنلاین؛ دکمه CTA به `/profile/tickets`. استایل‌های `.rp-lead`، `.rp-subsection`، `.rp-subheading`، `.rp-bullets`، `.rp-text` و `.rp-faq*` به `storefront.css` اضافه شد؛ `TermsPageTests` به‌روز و **۵/۵** سبز.
   - آرتیفکت: `digibit-staging-97d970e-20261221.tar.gz` ۳۴٬۸۳۶٬۲۴۲ بایت، sha256 `02c3b95273c262e31121eece988de9d6b19d1067fc76af1b3ec2620d46c94739`، `Digibit.Api.dll` sha256 `ac6817972eb4401c9137b99f71e1f4a0e632a8efc9ad2c3dc06c22b122b14d83` (۵٬۱۱۰٬۲۷۲ بایت)، بدون `jwt-keys.json`.
-  - استقرار staging: `deploy-staging.sh 97d970e-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `97d970e-20261221` (نسخهٔ قبلی `1b2a00b-20261221` برای rollback موجود است). production دست‌نخورده روی `656c765-20261221` (blue) است.
+  - استقرار staging: `deploy-staging.sh 97d970e-20261221` ← `staging healthy`؛ اکنون `/srv/digibit/staging/current` = `97d970e-20261221` (نسخهٔ قبلی `1b2a00b-20261221` برای rollback موجود است).
+  - استقرار production (پس از تأیید مالک): بکاپ `prod-20261221-pre-97d970e-20261221.sql.gz` (۱۸۴٬۹۹۵ بایت؛ کپی محلی در `DevOps/backups/db/`) با `gzip -t` سالم و `restore-test.sh` ← `restore ok: 2s tables=49 users=5`؛ همان آرتیفکت با sha256 تأییدشده آپلود و `deploy-api.sh 97d970e-20261221` ← `traffic -> green (8082)` و `healthy`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `97d970e-20261221` و `current-blue` = `656c765-20261221` (rollback).
   - تأیید staging با Playwright دسکتاپ ۱۴۴۰ و موبایل ۳۹۰ روی `https://staging.digibitshop.ir/page/return-procedure`: ۵ کارت، ۵ گام، ۹ مورد چک‌لیست، ۱۰ مورد بولت، ۵ پرسش متداول؛ همهٔ بخش‌های قوانین (قابل مرجوعی، شرایط، مرجوع نمی‌شوند، هزینه ارسال، بازگشت وجه، مهلت ۲۴ ساعته، گارانتی بعد از ۷ روز، کد تخفیف) در متن حاضرند؛ تلفن `۰۹۳۹۹۲۰۱۶۸۴`، ایمیل `digibitshop.ir@gmail.com` و آدرس شیراز دیده می‌شوند؛ CTA «شروع فرآیند بازگرداندن کالا» با لینک `/profile/tickets`؛ سرریز افقی صفر در دسکتاپ و موبایل؛ `journalctl -u digibit-api-staging -p err` پنج دقیقهٔ اخیر خالی بود.
-  - rollback staging: `ln -sfn /srv/digibit/staging/releases/1b2a00b-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
+  - تأیید production: `/health/ready` سبز؛ `https://digibitshop.ir/page/return-procedure` با ۵ کارت، ۵ گام، ۹ چک‌لیست، ۱۰ بولت و ۵ پرسش متداول رندر شد؛ همهٔ بخش‌های قوانین حاضرند؛ تلفن `۰۹۳۹۹۲۰۱۶۸۴` (`tel:09399201684`)، ایمیل `digibitshop.ir@gmail.com`، آدرس شیراز و CTA «شروع فرآیند بازگرداندن کالا» به `/profile/tickets`؛ بدون سرریز افقی؛ `journalctl -u digibit-web@green -u digibit-worker -p err` پنج دقیقهٔ اخیر خالی بود.
+  - rollback production: `digibit-switch-api.sh blue` ← `656c765-20261221` و `ln -sfn /srv/digibit/api/releases/656c765-20261221 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/1b2a00b-20261221 /srv/digibit/staging/current && systemctl restart digibit-api-staging`.
 
 - **۲۱ دسامبر ۲۰۲۶: بازطراحی صفحه «شرایط و رویه بازگرداندن کالا» شبیه رفرنس Arino (`1b2a00b-20261221`، فقط staging).**
   - کد `main`: کامیت `1b2a00b` (`feat(content): restyle return procedure page after Arino reference`): `_ReturnProcedurePage.cshtml` با ساختار سه‌کارتی بازنویسی شد (کارت «مراحل بازگرداندن کالا» با ۴ گام شماره‌دار، کارت «شرایط بازگرداندن کالا» با ۶ مورد چک‌لیست، کارت «راه‌های ارتباطی» با گرید ۲×۲ تلفن/ایمیل/آدرس/چت آنلاین و دکمه نارنجی «شروع فرآیند بازگرداندن کالا» به `/profile/tickets`)؛ عنوان صفحه «شرایط و رویه بازگرداندن کالا» و زیرعنوان مربوط به رفرنس است. تلفن، ایمیل و آدرس از `StoreSettings` (از طریق `ShopAsync`) خوانده می‌شوند و لینک `tel:`/`mailto:`/`/?chat=open` دارند. استایل‌های `.rp-*` با کانتینر `80rem`، حالت تاریک و چیدمان تک‌ستونه موبایل به `wwwroot/css/storefront.css` اضافه شد؛ `TermsPageTests` به‌روز و **۵/۵** سبز شد.
