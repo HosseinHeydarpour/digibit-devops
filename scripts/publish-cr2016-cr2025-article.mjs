@@ -26,6 +26,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTICLE_HTML = path.join(here, 'cr2016-vs-cr2025-article.html');
 const COVER_JPG = path.join(here, 'cr2016-cr2025-cover.jpg');
 const INLINE_JPG = path.join(here, 'cr2016-cr2025-inline.jpg');
+const PRODUCT_JPG = path.join(here, 'verity-cr2016-cr2025-packs.jpg');
 
 const CATEGORY = { name: 'راهنمای خرید', slug: 'buying-guide', displayOrder: 3, isActive: true };
 const POST = {
@@ -167,10 +168,12 @@ if (!rawArticle.includes(INLINE_HEADING)) {
   process.exit(1);
 }
 
-function buildContent(inlineUrl) {
+function buildContent(inlineUrl, productUrl) {
   const img = `<img src="${inlineUrl}" alt="${INLINE_ALT}" width="1344" height="756">`;
   const caption = `<p><em>${INLINE_CAPTION}</em></p>`;
-  return rawArticle.replace(INLINE_HEADING, `${INLINE_HEADING}\n${img}\n${caption}`);
+  return rawArticle
+    .replace(INLINE_HEADING, `${INLINE_HEADING}\n${img}\n${caption}`)
+    .replace('{{PRODUCT_IMAGE_URL}}', productUrl);
 }
 
 console.log(`target=${target} mode=${rollback ? 'ROLLBACK' : apply ? 'APPLY' : 'DRY-RUN'}`);
@@ -200,12 +203,15 @@ if (!category) {
   console.log(`same    category ${CATEGORY.slug}`);
 }
 
-// 2. Cover + inline image (reused by file name so a re-run never uploads duplicates)
+// 2. Cover + inline + real product image (reused by file name so a re-run never uploads duplicates)
 const coverResult = await ensureMedia('cr2016-cr2025-cover.jpg', COVER_JPG);
 const inlineResult = await ensureMedia('cr2016-cr2025-inline.jpg', INLINE_JPG);
+const productResult = await ensureMedia('verity-cr2016-cr2025-packs.jpg', PRODUCT_JPG);
 const coverId = coverResult.asset?.id ?? null;
 const inlineAsset = inlineResult.asset;
 const inlineUrl = inlineAsset ? inlineAsset.absoluteUrl || `${base}${inlineAsset.url}` : null;
+const productAsset = productResult.asset;
+const productUrl = productAsset ? productAsset.absoluteUrl || `${base}${productAsset.url}` : null;
 
 // 3. Post
 const list = await api('GET', '/api/v1/admin/blog/posts?page=1&pageSize=100');
@@ -238,7 +244,7 @@ if (rollback) {
   process.exit(0);
 }
 
-if (!apply && (!categoryId || !coverId || !inlineUrl)) {
+if (!apply && (!categoryId || !coverId || !inlineUrl || !productUrl)) {
   console.log('planned post create is waiting for category and image uploads');
   process.exit(0);
 }
@@ -247,7 +253,7 @@ const desired = {
   title: POST.title,
   slug: POST.slug,
   summary: POST.summary,
-  contentHtml: buildContent(inlineUrl),
+  contentHtml: buildContent(inlineUrl, productUrl),
   categoryId,
   coverMediaAssetId: coverId,
   coverImageAlt: POST.coverImageAlt,
@@ -303,8 +309,9 @@ if (apply) {
   }
   const detail = await api('GET', `/api/v1/admin/blog/posts/${row.id}`);
   const hasInline = Boolean(inlineAsset && detail.contentHtml?.includes(inlineAsset.url));
+  const hasProduct = Boolean(productAsset && detail.contentHtml?.includes(productAsset.url));
   console.log(
-    `verified post id=${row.id} slug=${row.slug} status=${row.status} category=${row.category?.slug} cover=${row.coverImageUrl ?? 'none'} inline=${hasInline} author=${row.authorName}`,
+    `verified post id=${row.id} slug=${row.slug} status=${row.status} category=${row.category?.slug} cover=${row.coverImageUrl ?? 'none'} inline=${hasInline} product=${hasProduct} author=${row.authorName}`,
   );
   if (!changed) console.log('nothing changed');
 }
