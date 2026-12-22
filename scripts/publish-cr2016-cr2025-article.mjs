@@ -26,7 +26,6 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const ARTICLE_HTML = path.join(here, 'cr2016-vs-cr2025-article.html');
 const COVER_JPG = path.join(here, 'cr2016-cr2025-cover.jpg');
 const INLINE_JPG = path.join(here, 'cr2016-cr2025-inline.jpg');
-const PRODUCT_JPG = path.join(here, 'verity-cr2016-cr2025-packs.jpg');
 
 const CATEGORY = { name: 'راهنمای خرید', slug: 'buying-guide', displayOrder: 3, isActive: true };
 const POST = {
@@ -39,6 +38,51 @@ const POST = {
   seoDescription:
     'تفاوت CR2016 و CR2025 در ضخامت و ظرفیت است؛ هر دو ۲۰ میلی‌متر و ۳ ولت‌اند. راهنمای انتخاب مدل درست برای ریموت، ساعت و ترازو.',
   status: 'published',
+  authorName: 'حسین حیدرپور',
+  authorBio:
+    'بنیان‌گذار دیجی‌بیت و نویسندهٔ راهنماهای خرید؛ بررسی مشخصات فنی و انتخاب محصولات متناسب با نیاز.',
+  takeaways: [
+    'CR2016 نازک‌تر است (۱٫۶ میلی‌متر) و CR2025 ضخیم‌تر (۲٫۵ میلی‌متر).',
+    'هر دو قطر ۲۰ میلی‌متر و ولتاژ نامی ۳ ولت دارند؛ تفاوت اصلی در ضخامت و ظرفیت است.',
+    'برای خرید، کد روی محفظه یا دفترچهٔ دستگاه را ملاک بگیرید؛ قطر یکسان دلیل جایگزینی نیست.',
+  ],
+  faqs: [
+    {
+      question: 'تفاوت اصلی CR2016 و CR2025 چیست؟',
+      answer:
+        'قطر هر دو ۲۰ میلی‌متر و ولتاژ نامی هر دو ۳ ولت است. CR2016 ضخامت ۱٫۶ میلی‌متر و CR2025 ضخامت ۲٫۵ میلی‌متر دارد و معمولاً ظرفیت CR2025 بیشتر است.',
+    },
+    {
+      question: 'آیا می‌توان از CR2025 به جای CR2016 استفاده کرد؟',
+      answer:
+        'در حالت کلی خیر، مگر سازندهٔ دستگاه صراحتاً هر دو مدل را مجاز کرده باشد. باتری ضخیم‌تر ممکن است درپوش را نبندد یا به نگهدارنده فشار بیاورد.',
+    },
+    {
+      question: 'آیا CR2016 و CR2025 شارژی هستند؟',
+      answer:
+        'خیر. هر دو باتری اولیهٔ لیتیومی غیرقابل شارژ هستند و نباید در شارژر گذاشته شوند.',
+    },
+    {
+      question: 'آیا دو باتری CR2016 جای یک CR2032 را می‌گیرند؟',
+      answer:
+        'خیر. در اتصال سری ولتاژ نامی حدود ۶ ولت می‌شود و معادل CR2032 سه ولتی نیست.',
+    },
+    {
+      question: 'اگر کد باتری پاک شده باشد چه کنیم؟',
+      answer:
+        'نوشتهٔ داخل محفظه و دفترچهٔ دستگاه را بررسی کنید. اگر نبود، نام و مدل دستگاه را از سازنده یا پشتیبانی بپرسید. اندازه‌گیری قطر به‌تنهایی کافی نیست، چون CR2016 و CR2025 هر دو ۲۰ میلی‌متر هستند.',
+    },
+    {
+      question: 'آیا باتری CR2032 جایگزین CR2025 می‌شود؟',
+      answer:
+        'در حالت کلی خیر. CR2032 ضخامت ۳٫۲ میلی‌متر دارد و از CR2025 با ضخامت ۲٫۵ میلی‌متر ضخیم‌تر است؛ فقط اگر سازندهٔ دستگاه هر دو مدل را مجاز کرده باشد می‌توانید از آن استفاده کنید.',
+    },
+    {
+      question: 'باتری سکه‌ای را چطور نگهداری کنیم؟',
+      answer:
+        'باتری‌های سکه‌ای را در جای خشک و خنک، دور از نور مستقیم و منابع گرما و دور از دسترس کودکان نگه دارید. باتری‌های سری CR قابل شارژ نیستند و نباید در شارژر گذاشته شوند.',
+    },
+  ],
 };
 const INLINE_ALT =
   'ریموت کنترل، ترازوی دیجیتال، ساعت مچی، ماشین‌حساب و دو باتری سکه‌ای روی میز';
@@ -168,12 +212,10 @@ if (!rawArticle.includes(INLINE_HEADING)) {
   process.exit(1);
 }
 
-function buildContent(inlineUrl, productUrl) {
-  const img = `<img src="${inlineUrl}" alt="${INLINE_ALT}" width="1344" height="756">`;
-  const caption = `<p><em>${INLINE_CAPTION}</em></p>`;
-  return rawArticle
-    .replace(INLINE_HEADING, `${INLINE_HEADING}\n${img}\n${caption}`)
-    .replace('{{PRODUCT_IMAGE_URL}}', productUrl);
+function buildContent(inlineUrl) {
+  const img = `<p><img src="${inlineUrl}" alt="${INLINE_ALT}" width="1344" height="756"></p>`;
+  const caption = `<p>[caption]${INLINE_CAPTION}[/caption]</p>`;
+  return rawArticle.replace(INLINE_HEADING, `${INLINE_HEADING}\n${img}\n${caption}`);
 }
 
 console.log(`target=${target} mode=${rollback ? 'ROLLBACK' : apply ? 'APPLY' : 'DRY-RUN'}`);
@@ -203,15 +245,12 @@ if (!category) {
   console.log(`same    category ${CATEGORY.slug}`);
 }
 
-// 2. Cover + inline + real product image (reused by file name so a re-run never uploads duplicates)
+// 2. Cover + inline image (reused by file name so a re-run never uploads duplicates)
 const coverResult = await ensureMedia('cr2016-cr2025-cover.jpg', COVER_JPG);
 const inlineResult = await ensureMedia('cr2016-cr2025-inline.jpg', INLINE_JPG);
-const productResult = await ensureMedia('verity-cr2016-cr2025-packs.jpg', PRODUCT_JPG);
 const coverId = coverResult.asset?.id ?? null;
 const inlineAsset = inlineResult.asset;
 const inlineUrl = inlineAsset ? inlineAsset.absoluteUrl || `${base}${inlineAsset.url}` : null;
-const productAsset = productResult.asset;
-const productUrl = productAsset ? productAsset.absoluteUrl || `${base}${productAsset.url}` : null;
 
 // 3. Post
 const list = await api('GET', '/api/v1/admin/blog/posts?page=1&pageSize=100');
@@ -244,7 +283,7 @@ if (rollback) {
   process.exit(0);
 }
 
-if (!apply && (!categoryId || !coverId || !inlineUrl || !productUrl)) {
+if (!apply && (!categoryId || !coverId || !inlineUrl)) {
   console.log('planned post create is waiting for category and image uploads');
   process.exit(0);
 }
@@ -253,7 +292,7 @@ const desired = {
   title: POST.title,
   slug: POST.slug,
   summary: POST.summary,
-  contentHtml: buildContent(inlineUrl, productUrl),
+  contentHtml: buildContent(inlineUrl),
   categoryId,
   coverMediaAssetId: coverId,
   coverImageAlt: POST.coverImageAlt,
@@ -262,6 +301,10 @@ const desired = {
   status: POST.status,
   publishedAtUtc: existing?.publishedAtUtc ?? null,
   relatedPostIds: [],
+  authorName: POST.authorName,
+  authorBio: POST.authorBio,
+  faqs: POST.faqs,
+  takeaways: POST.takeaways,
 };
 
 let changed = false;
@@ -277,8 +320,21 @@ if (!existing) {
   }
 } else {
   const diffs = [];
-  for (const key of ['title', 'slug', 'summary', 'coverImageAlt', 'seoTitle', 'seoDescription', 'status']) {
+  for (const key of [
+    'title',
+    'slug',
+    'summary',
+    'coverImageAlt',
+    'seoTitle',
+    'seoDescription',
+    'status',
+    'authorName',
+    'authorBio',
+  ]) {
     if (String(existing[key] ?? '') !== String(desired[key] ?? '')) diffs.push(key);
+  }
+  for (const key of ['faqs', 'takeaways']) {
+    if (JSON.stringify(existing[key] ?? []) !== JSON.stringify(desired[key])) diffs.push(key);
   }
   if (existing.categoryId !== desired.categoryId) diffs.push('categoryId');
   if ((existing.coverMediaAssetId ?? null) !== desired.coverMediaAssetId) diffs.push('coverMediaAssetId');
@@ -309,9 +365,16 @@ if (apply) {
   }
   const detail = await api('GET', `/api/v1/admin/blog/posts/${row.id}`);
   const hasInline = Boolean(inlineAsset && detail.contentHtml?.includes(inlineAsset.url));
-  const hasProduct = Boolean(productAsset && detail.contentHtml?.includes(productAsset.url));
+  const hasCards =
+    detail.contentHtml?.includes('[product:verity-cr2016-coin-battery]') &&
+    detail.contentHtml?.includes('[product:verity-cr2025-coin-battery]');
+  const hasCaption = detail.contentHtml?.includes('[caption]');
   console.log(
-    `verified post id=${row.id} slug=${row.slug} status=${row.status} category=${row.category?.slug} cover=${row.coverImageUrl ?? 'none'} inline=${hasInline} product=${hasProduct} author=${row.authorName}`,
+    `verified post id=${row.id} slug=${row.slug} status=${row.status} category=${row.category?.slug} cover=${row.coverImageUrl ?? 'none'} inline=${hasInline} cards=${Boolean(hasCards)} caption=${Boolean(hasCaption)} faqs=${detail.faqs?.length ?? 0} takeaways=${detail.takeaways?.length ?? 0} author=${detail.authorName}`,
   );
+  if (!hasInline || !hasCards || !hasCaption || (detail.faqs?.length ?? 0) !== POST.faqs.length) {
+    console.error('verification failed: structured blocks are missing after apply');
+    process.exit(1);
+  }
   if (!changed) console.log('nothing changed');
 }
