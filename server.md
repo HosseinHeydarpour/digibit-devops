@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `2b91d1f-20261222` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `e4590ef-20261222` | همان |
-| worker | `2b91d1f-20261222` | همان |
-| staging | `2b91d1f-20261222` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `d382e7f-20261222` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `801f181-20261222` | همان |
+| worker | `d382e7f-20261222` | همان |
+| staging | `d382e7f-20261222` | `/srv/digibit/staging/releases/` |
 | پنل | `85f57f4-20261222` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `85f57f4-20261222` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,15 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۲ دسامبر ۲۰۲۶: الزام تصویر برای انتشار محصول و صفحه‌بندی cursor در Product API v3 (`d382e7f-20261222` API در staging و production).**
+  - کد `main` (`d382e7f`): گارد انتشار محصول حالا علاوه بر برند و ۸۰ کاراکتر توضیح، **حداقل یک تصویر** هم می‌خواهد (`fields.images` با پیام «محصول برای انتشار حداقل به یک تصویر نیاز دارد.»)؛ روی هر سه مسیر انتشار (ساخت محصول، PUT که وضعیت را published می‌کند و PATCH وضعیت) اعمال می‌شود و ویرایش/بازانتشار محصولِ از قبل منتشرشده مثل قبل بدون گیت است. در endpoint ترب، حالت cursor پیاده شد: `{"sort":"product_id_desc"}` (اولین درخواست بدون cursor) و درخواست‌های بعدی با `cursor` = `next_cursor` قبلی؛ هر صفحه ۱۰۰ محصول به ترتیب نزولی `product_id` (uuid)، `next_cursor` تا آخرین صفحه و `null` در پایان؛ `page` با این حالت ترکیب نمی‌شود. مستند OpenAPI endpoint به‌روز شد و بدهی `BE-036` بسته شد. فیکسچرهای تست که محصول منتشرشده می‌ساختند تصویر گرفتند.
+  - تست‌ها: `TorobProductApiTests` **۸/۸** (شامل صفحه‌بندی cursor با ۱۰۱ محصول و ترتیب نزولی)؛ کلاس‌های متأثر از گارد تصویر (`ProductPublishGuardTests`، `CatalogTests`، `ProductSeoHealthTests`، `SeoSmokeTests`، `SeoUniqueMetaTests`، `StructuredDataTests`، `ProductCategorySeoTests`، `ProductImageRenderTests`) **۷۴/۷۴** سبز؛ اجرای کامل مجموعه پس از دیپلوی در پس‌زمینه آغاز شد.
+  - آرتیفکت: `digibit-api-d382e7f-20261222.tar.gz` ۳۷٬۸۶۲٬۱۹۱ بایت، sha256 `d9c15dbdf67e7c3e27476449b2a779e984ae4481c881f3677fc7367e50efe79e`، `Digibit.Api.dll` sha256 `540568da01d5d527bb9fc6fb19eee0c2e5d614ad74a405fcca012cd748e5989f` (۵٬۲۷۲٬۰۶۴ بایت)، بدون `jwt-keys.json`؛ دیپلوی دستی طبق fallback به‌خاطر خطای صورتحساب GitHub Actions.
+  - بکاپ و بازیابی: `staging-20261222-pre-d382e7f-20261222.sql.gz` (۲۲۷٬۸۱۲ بایت) و `prod-20261222-pre-d382e7f-20261222.sql.gz` (۲۴۵٬۰۹۳ بایت)؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 3s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`. بدون مایگریشن جدید.
+  - استقرار staging: `digibit-deploy-staging.sh d382e7f-20261222` ← `staging healthy: d382e7f-20261222`؛ اکنون `/srv/digibit/staging/current` = `d382e7f-20261222`؛ `POST` بدون توکن روی `https://staging.digibitshop.ir/torob_api/v3/products` پاسخ `401 {"error":"unauthorized"}`، `/health/ready` و صفحهٔ اصلی ۲۰۰، هش DLL برابر آرتیفکت و لاگ خطای سه دقیقه اخیر خالی.
+  - استقرار production: `digibit-deploy-api.sh d382e7f-20261222` ← `traffic -> blue (8080)` و `healthy: d382e7f-20261222`؛ اکنون `current-blue`/`current-worker`/`last-known-good` = `d382e7f-20261222` و `current-green` = `801f181-20261222` (rollback). تأیید تولید: `/health/ready` روی 8080، 8082 و `https://digibitshop.ir/health/ready` کد ۲۰۰؛ صفحهٔ اصلی ۲۰۰؛ `POST https://digibitshop.ir/torob_api/v3/products` با بدنه‌های `{"page":1,"sort":"date_added_desc"}` و `{"sort":"product_id_desc"}` بدون توکن پاسخ `401 {"error":"unauthorized"}`؛ هش `Digibit.Api.dll` در blue و worker برابر آرتیفکت (`540568da...`)؛ `journalctl -u digibit-web@blue -u digibit-worker -p err` سه دقیقهٔ اخیر خالی.
+  - rollback production: API `digibit-switch-api.sh green` ← `801f181-20261222` و `ln -sfn /srv/digibit/api/releases/801f181-20261222 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ staging: `ln -sfn /srv/digibit/staging/releases/2b91d1f-20261222 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (بدون مایگریشن).
 
 - **۲۲ دسامبر ۲۰۲۶: اصلاح اسلاگ‌های خراب سه محصول فعال production.**
   - سه محصول تازه‌اضافه‌شده اسلاگ ترنسلیتریت فارسی داشتند: `charger-dyvary-fst-tk-pvrt-w-samsung-mdl-ep-ta-sfyd` ← `samsung-ep-ta200-15w-charger-white`، `cable-aux-sda-verity-vryty-mdl-cb-3119-mtrazh-1-mtr` ← `verity-cb3119-aux-cable-1m` و `cable-aux-sda-verity-vryty-mdl-cb-3145-mtrazh-1-mtr` ← `verity-cb3145-aux-cable-1m`. فقط فیلد `slug` تغییر کرد؛ نام، توضیح، قیمت، موجودی و تصاویر دست‌نخورده ماندند.
