@@ -62,10 +62,10 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (blue، فعال) | `e4590ef-20261222` | `/srv/digibit/api/releases/` |
-| api (green، نسخهٔ rollback) | `14bc97c-20261222` | همان |
-| worker | `e4590ef-20261222` | همان |
-| staging | `e4590ef-20261222` | `/srv/digibit/staging/releases/` |
+| api (green، فعال) | `2b91d1f-20261222` | `/srv/digibit/api/releases/` |
+| api (blue، نسخهٔ rollback) | `e4590ef-20261222` | همان |
+| worker | `2b91d1f-20261222` | همان |
+| staging | `2b91d1f-20261222` | `/srv/digibit/staging/releases/` |
 | پنل | `85f57f4-20261222` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `85f57f4-20261222` | `/srv/digibit/staging/www/backoffice/releases/` |
 
@@ -167,6 +167,16 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۲ دسامبر ۲۰۲۶: همگام‌سازی محصولات با ترب از طریق Product API v3 (`2b91d1f-20261222` API در staging و production).**
+  - علت/ویژگی: برای اتصال API فروشگاه به ترب طبق مستند رسمی `github.com/torob/Torob-Sync`، endpoint `POST /torob_api/v3/products` اضافه شد تا ترب فهرست محصولات را با قیمت (تومان)، موجودی، تصاویر مطلق و مشخصات از خودمان بخواند. درخواست‌های ترب با JWT امضاشدهٔ EdDSA ترب در هدر `X-Torob-Token` (کلید عمومی رسمی ترب، اعتبارسنجی امضا و `exp`/`nbf`/`aud`) احراز هویت می‌شوند. سه شکل درخواست `page_urls`، `page_uniques` و `page + sort` (`date_added_desc`، `date_updated_desc`) پاسخ داده می‌شوند؛ صفحه‌بندی ۱۰۰تایی است؛ فقط محصولات published/فعال/غیرحذف‌شدهٔ دارای تصویر با `current_price` ۰ برای ناموجود ارسال می‌شوند. صفحه‌بندی cursor و `product_id_desc` پیاده نشد (بدهی BE-036). کد کامیت‌های `432d4f9` و اصلاح `2b91d1f` (رفع سرریز int برای `page` بزرگ‌تر از ۲۱٬۴۷۴٬۸۳۷) روی main.
+  - تست‌ها: `TorobProductApiTests` **۷/۷** سبز (امضا/انقضای توکن، نگاشت محصول، صفحه‌بندی، جستجو با URL/unique، بدنه‌های نامعتبر، فیلتر پیش‌نویس/بدون‌تصویر، صفحهٔ بسیار بزرگ)؛ اجرای کامل مجموعه پیش از این روی `432d4f9` **۸۹۹/۸۹۹** سبز بود؛ `dotnet publish -c Release -r linux-x64 --self-contained false` سبز.
+  - آرتیفکت: `digibit-api-2b91d1f-20261222.tar.gz` ۳۷٬۸۶۱٬۵۹۸ بایت، sha256 `0eea97739ac3b69b2cf486504a229c460dbec73db9d8cc89d9d2e2d666cfeea1`، `Digibit.Api.dll` sha256 `6d0c6bcfaffe3215fd355aaa144b2bc045c81b3954a3773f1c31cb5ac5d16437` (۵٬۲۶۷٬۴۵۶ بایت)، بدون `jwt-keys.json`.
+  - علت دیپلوی دستی: GitHub Actions به علت خطای صورتحساب («recent account payments have failed or your spending limit needs to be increased») از چند اجرای قبل هیچ jobی را شروع نمی‌کند و pipelineها در چند ثانیه شکست می‌خورند؛ بنابراین طبق مسیر fallback در `DEPLOYMENT-MAP.md` با `upload.py`/`remote.py` و اسکریپت‌های سرور منتشر شد.
+  - بکاپ و بازیابی: `staging-20261222-pre-2b91d1f-20261222.sql.gz` (۲۲۵٬۴۹۲ بایت) و `prod-20261222-pre-2b91d1f-20261222.sql.gz` (۲۴۳٬۵۳۴ بایت)؛ `gzip -t` سالم و `/usr/local/sbin/digibit-restore-test.sh` ← `restore ok: 3s tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`. بدون مایگریشن جدید (مایگریشن `AddBlogContentBlocks` قبلاً در `e4590ef-20261222` اعمال شده بود).
+  - استقرار staging: `digibit-deploy-staging.sh 2b91d1f-20261222` ← `staging healthy: 2b91d1f-20261222`؛ اکنون `/srv/digibit/staging/current` = `2b91d1f-20261222`؛ `POST` بدون توکن روی ۸۰۸۱ و `https://staging.digibitshop.ir/torob_api/v3/products` پاسخ `401 {"error":"unauthorized"}`، `/health/ready` ۲۰۰، هش DLL برابر آرتیفکت و لاگ خطای سه دقیقه اخیر خالی.
+  - استقرار production: `digibit-deploy-api.sh 2b91d1f-20261222` ← `traffic -> green (8082)` و `healthy: 2b91d1f-20261222`؛ اکنون `current-green`/`current-worker`/`last-known-good` = `2b91d1f-20261222` و `current-blue` = `e4590ef-20261222` (rollback). تأیید تولید: `/health/ready` روی ۸۰۸۰، ۸۰۸۲ و `https://digibitshop.ir/health/ready` کد ۲۰۰؛ صفحهٔ اصلی ۲۰۰؛ `POST https://digibitshop.ir/torob_api/v3/products` بدون توکن و با توکن نامعتبر پاسخ `401 {"error":"unauthorized"}` (یعنی مسیر روی دامنه فعال است)؛ هش `Digibit.Api.dll` در green و worker برابر آرتیفکت (`6d0c6bcf...`)؛ `journalctl -u digibit-web@green -u digibit-worker -p err` سه دقیقهٔ اخیر خالی.
+  - rollback production: API `digibit-switch-api.sh blue` ← `e4590ef-20261222` و `ln -sfn /srv/digibit/api/releases/e4590ef-20261222 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ staging: `ln -sfn /srv/digibit/staging/releases/e4590ef-20261222 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (بدون مایگریشن).
 
 - **۲۲ دسامبر ۲۰۲۶: بلوک‌های ساختاریافتهٔ مقاله و ابزارهای نویسندگی بلاگ (`e4590ef-20261222` API و `85f57f4-20261222` پنل؛ مایگریشن `AddBlogContentBlocks`).**
   - کد بک‌اند: کامیت‌های `9a15d32` و `3705a2a` روی main (ادغام‌شده با اصلاح فهرست در `e4590ef`): فهرست مطالب خودکار از H2ها، FAQ ساختاریافته (حداکثر ۸ ردیف) همراه با `FAQPage`، نکات کلیدی، کارت محصول زنده با `[product:slug]`، بلوک‌های `[note]`/`[cta]`، زیرنویس `[caption]`، سرستون `<th scope="col">`، نام و بایوی نویسنده، بردکرامب مرئی و تاریخ آخرین به‌روزرسانی؛ مایگریشن افزودنی `20261222174433_AddBlogContentBlocks` سه ستون `AuthorBio`، `FaqJson` و `TakeawaysJson` با مقدار پیش‌فرض خالی به `BlogPosts` اضافه می‌کند. مستندات OpenAPI در `EndpointDocumentation.cs` به‌روز شد.
