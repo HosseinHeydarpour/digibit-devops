@@ -168,6 +168,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۲۲ دسامبر ۲۰۲۶: اصلاح عنوان و توضیح متای سئوی سه محصول اصلاح‌شده.**
+  - `seoTitle` و `seoDescription` سه محصول `samsung-ep-ta200-15w-charger-white`، `verity-cb3119-aux-cable-1m` و `verity-cb3145-aux-cable-1m` (که قبلاً برابر نام محصول یا توضیح ناقص بودند) با مقادیر یکتا و مبتنی بر مشخصات موجود در توضیح محصول به‌روزرسانی شد؛ طول عنوان‌ها ۴۴ تا ۴۷ و طول توضیح متاها ۱۳۶ تا ۱۵۵ کاراکتر است.
+  - اسکریپت idempotent `scripts/fix-product-meta-2026-12-22.mjs` (dry-run پیش‌فرض)؛ ابتدا روی staging با سه محصول موقت آزمایش و سپس حذف شدند. بکاپ پیش از تغییر production: `prod-20261222-pre-product-meta-20261222.sql.gz` (۲۴۵٬۳۵۵ بایت، `gzip -t` سالم؛ کپی محلی در `DevOps/backups/db/`).
+  - اجرا روی production: `planned=3 applied=3`؛ عنوان و توضیح متا در API و HTML صفحهٔ هر سه محصول تأیید شد و اجرای دوباره `unchanged=3` داد. ریدایرکت‌های ۳۰۱ آدرس‌های قدیمی و صفحهٔ ۲۰۰ آدرس‌های جدید همچنان سالم‌اند. گزارش: `SEO/product-slugs-fix-2026-12-22.md`.
+  - rollback: بازیابی از بکاپ بالا یا `PUT /api/v1/products/{id}` با مقادیر قبلی؛ بدون تغییر کد یا مایگریشن.
+
 - **۲۲ دسامبر ۲۰۲۶: الزام تصویر برای انتشار محصول و صفحه‌بندی cursor در Product API v3 (`d382e7f-20261222` API در staging و production).**
   - کد `main` (`d382e7f`): گارد انتشار محصول حالا علاوه بر برند و ۸۰ کاراکتر توضیح، **حداقل یک تصویر** هم می‌خواهد (`fields.images` با پیام «محصول برای انتشار حداقل به یک تصویر نیاز دارد.»)؛ روی هر سه مسیر انتشار (ساخت محصول، PUT که وضعیت را published می‌کند و PATCH وضعیت) اعمال می‌شود و ویرایش/بازانتشار محصولِ از قبل منتشرشده مثل قبل بدون گیت است. در endpoint ترب، حالت cursor پیاده شد: `{"sort":"product_id_desc"}` (اولین درخواست بدون cursor) و درخواست‌های بعدی با `cursor` = `next_cursor` قبلی؛ هر صفحه ۱۰۰ محصول به ترتیب نزولی `product_id` (uuid)، `next_cursor` تا آخرین صفحه و `null` در پایان؛ `page` با این حالت ترکیب نمی‌شود. مستند OpenAPI endpoint به‌روز شد و بدهی `BE-036` بسته شد. فیکسچرهای تست که محصول منتشرشده می‌ساختند تصویر گرفتند.
   - تست‌ها: `TorobProductApiTests` **۸/۸** (شامل صفحه‌بندی cursor با ۱۰۱ محصول و ترتیب نزولی)؛ کلاس‌های متأثر از گارد تصویر (`ProductPublishGuardTests`، `CatalogTests`، `ProductSeoHealthTests`، `SeoSmokeTests`، `SeoUniqueMetaTests`، `StructuredDataTests`، `ProductCategorySeoTests`، `ProductImageRenderTests`) **۷۴/۷۴** سبز؛ اجرای کامل مجموعه پس از دیپلوی در پس‌زمینه آغاز شد.
