@@ -168,6 +168,20 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۲۲ دسامبر ۲۰۲۶: اصلاح بازه قیمت فهرست محصولات — بدون پرش صفحه، اسلایدر دوطرفه و جداکننده هزارگان (`T02-1` / `cf9d22d-20261222`).**
+  - بازخورد مالک: «وسط تایپ قیمت صفحه پرش می‌کند؛ اگر اسلایدر باشد بهتر است؛ جداکننده قیمت هم ندارد.»
+  - کد بک‌اند (`main`): کامیت `cf9d22d` (`fix(listing): apply price range without reload and add dual slider with formatted values`) روی `6405960` و `f07a010` (تست گالری).
+    - اعمال قیمت دیگر فرم را submit و صفحه را reload نمی‌کند: بعد از ۳۵۰ms توقف تایپ، همان Partial گرید با `handler=Grid` و `fetch` گرفته و جایگزین می‌شود (`AbortController` برای اینکه آخرین ورودی برنده باشد، `history.replaceState` برای URL تمیز بدون پارامترهای خالی، بدون اسکرول و بدون بستن پنل موبایل؛ فوکوس در همین ورودی می‌ماند). هدر `X-Result-Count` تعداد «کالا» را هم به‌روز می‌کند. صفحه‌بندی مثل قبل با `pushState` و اسکرول نرم کار می‌کند.
+    - اسلایدر دوطرفهٔ RTL با دو `input[type=range]` (ارزان‌تر سمت راست، گران‌تر سمت چپ) همگام با ورودی‌های `minPrice`/`maxPrice`؛ کشیدن لمسی و کلیدهای جهت‌دار کار می‌کنند. ورودی‌های عددی حالا `step="1"` هستند تا قیمت دقیق قابل تایپ باشد.
+    - مقدارهای بازه با جداکنندهٔ هزارگان فارسی (`٬`) زیر اسلایدر نمایش داده می‌شوند: «از ۱۴٬۰۰۰ تومان» و «تا ۵٬۱۵۶٬۰۰۰ تومان» (سمت سرور `Fa.Number` با تبدیل ویرگول به `٬` و سمت کلاینت `Intl.NumberFormat('fa-IR')`).
+    - `/api/v1/products/facets` حالا بازهٔ قیمت را بر اساس قیمت نهایی (با تخفیف) و **قبل از** اعمال فیلتر `minPrice`/`maxPrice` برمی‌گرداند تا با فعال‌بودن فیلتر قیمت، محدودهٔ اسلایدر کوچک نشود (`data-price-bounds` شامل `data-min/max` گرد و `data-floor/ceiling` واقعی).
+  - تست‌ها: `Listing_filters_collapse_on_mobile_and_price_uses_debounce`، `Brand_filter_is_or_and_price_filter_uses_min_variant_price`، `Listing_paging_keeps_working_after_swap_and_shows_loading_and_retry` و `Filtered_listing_is_noindex_with_clean_canonical` **۴/۴** سبز؛ `node --check storefront.js`؛ build/publish Release سبز.
+  - آرتیفکت: `digibit-api-cf9d22d-20261222.tar.gz` ۳۸٬۰۱۲٬۳۹۵ بایت، sha256 `672544b6…`؛ `Digibit.Api.dll` `290b30c1…`، `storefront.js` `2c4e8213…`، `storefront.css` `90ce372e…`؛ بدون `jwt-keys.json` و بدون مایگریشن.
+  - بکاپ: `prod-20261222-pre-5a8470b-20261222.sql.gz` (۲۴۵٬۶۷۸ بایت، ۴۹ جدول، ۶ کاربر) پیش از استقرار این اصلاح (کد اپلیکیشن `cf9d22d` با `5a8470b` یکسان است و فقط یک کامیت تست `f07a010` اضافه شده).
+  - استقرار: staging و production با `cf9d22d-20261222`؛ خروجی production: `traffic -> blue (8080)`، `healthy: cf9d22d-20261222`؛ اکنون `current-blue`/`current-worker`/`staging/current`/`last-known-good` = `cf9d22d-20261222` و `current-green` = `6405960-20261222` (rollback)؛ `/health/ready` هر دو محیط ۲۰۰ و `journalctl -p err` سرویس‌ها خالی.
+  - تأیید زنده Playwright روی staging و production: تایپ «50» با مکث و ادامهٔ «00000» صفر navigation سند داشت و فقط گرید با fetch عوض شد؛ فوکوس روی `maxPrice`، پنل باز و `scrollY=0` ماند؛ URL تمیز `/products?maxPrice=5000000` و تعداد ۶۷ کالا؛ کشیدن لمسی و کلید جهت‌دار اسلایدر ورودی‌ها و برچسب‌های `۲۰٬۰۰۰` تا `۲٬۳۱۰٬۰۰۰` را به‌روز کرد و URL `minPrice`/`maxPrice` را بدون reload تغییر داد؛ URL فیلترشده پس از reload همان `data-floor/ceiling` کامل (۱۴٬۰۰۰ تا ۵٬۱۵۶٬۰۰۰) را نگه داشت؛ عرض ۳۲۰px سرریز افقی ندارد؛ دسکتاپ سالم؛ صفر خطای صفحه.
+  - rollback تولید: `digibit-switch-api.sh green` ← `6405960-20261222` و worker `ln -sfn /srv/digibit/api/releases/6405960-20261222 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ بدون مایگریشن.
+
 - **۲۲ دسامبر ۲۰۲۶: تکمیل مرتب‌سازی و فیلترهای فهرست محصولات (`T02-1` / `6405960-20261222`).**
   - کد بک‌اند (`main`): کامیت `6405960` (`feat(listing): collapsible mobile filters, debounced price and unified brand filter`).
     - فیلترهای موبایل: پنل فیلترها در عرض کمتر از ۱۰۲۴px به‌صورت پیش‌فرض جمع‌وجور است و با دکمهٔ «فیلترها» (`data-filter-toggle`، `aria-expanded`/`aria-controls`) باز و بسته می‌شود؛ Escape هم آن را می‌بندد و فوکوس را به دکمه برمی‌گرداند. با JS خاموش پنل از طریق `<noscript>` باز می‌ماند و فرم همچنان با دکمهٔ «اعمال فیلترها» کار می‌کند. تعداد فیلترهای فعال روی دکمه به‌صورت نشان نمایش داده می‌شود.
