@@ -168,6 +168,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 ## رخدادها
 
+- **۲۲ دسامبر ۲۰۲۶: انتشار اولین مقالهٔ بلاگ «تفاوت باتری CR2016 و CR2025» با دستهٔ «راهنمای خرید» و دو تصویر (تغییر محتوا؛ بدون deploy).**
+  - اقدام: از طریق API پنل ادمین، دستهٔ بلاگ `buying-guide` («راهنمای خرید»، ترتیب ۳، فعال) ساخته شد و مقالهٔ `cr2016-vs-cr2025-battery-difference` با وضعیت `published` منتشر شد. عنوان سئو، توضیح متا، خلاصه، alt کاور، لینک‌های داخلی به `/category/battery` و دو محصول وریتی و بخش پرسش‌های متداول تنظیم شد. نویسنده از حساب ادمین «مدیر دیجی‌بیت» ثبت شد.
+  - تصاویر: کاور و تصویر میانی با Gemini (Nano Banana) از طریق browse ساخته شدند؛ فایل‌ها `scripts/cr2016-cr2025-cover.jpg` (برچسب‌های CR2016 / 1.6 mm و CR2025 / 2.5 mm با PIL اضافه شد) و `scripts/cr2016-cr2025-inline.jpg`؛ در متن مقاله منبع تصاویر هوش مصنوعی ذکر شد. تصویر میانی زیر عنوان «کدام مدل برای چه دستگاهی مناسب است؟» با alt و caption قرار گرفت.
+  - اسکریپت: `scripts/publish-cr2016-cr2025-article.mjs` (dry-run پیش‌فرض، idempotent، با `--apply` و `--rollback`). روی staging تست شد: ساخت دسته و هر دو مدیا، انتشار مقاله، اجرای دوباره بدون تغییر، rollback (حذف مقاله و دستهٔ خالی) و انتشار دوباره.
+  - بکاپ قبل از تغییر production: `prod-20261222-pre-blog-cr2016-cr2025.sql.gz` ۲۳۴٬۳۳۷ بایت؛ `gzip -t` سالم و بازیابی آزمایشی با `backup-db-verify.sh` ← `tables=49 users=6`؛ کپی محلی در `DevOps/backups/db/`.
+  - تأیید production: `https://digibitshop.ir/blog/cr2016-vs-cr2025-battery-difference` کد `200`، `robots=index, follow`، canonical و `og:image` درست، یک H1، عنوان و توضیح متا مطابق، جدول مقایسه، پرسش‌های متداول، لینک‌های داخلی و دو تصویر WebP کد `200`؛ JSON-LD شامل `Article` و `BreadcrumbList` معتبر؛ `/blog` و `/blog/category/buying-guide` مقاله را نشان می‌دهند. `sitemap.xml` تا یک ساعت کش می‌شود و مقاله و دستهٔ جدید پس از انقضای کش (حداکثر یک ساعت) اضافه می‌شوند.
+  - rollback: `node scripts/publish-cr2016-cr2025-article.mjs prod --rollback --apply` (مقاله را soft-delete و دستهٔ خالی را حذف می‌کند؛ مدیای آپلودشده در کتابخانه می‌ماند؛ مکانیزم روی staging تست شد).
+
 - **۲۲ دسامبر ۲۰۲۶: تغییر ایندکس سه دستهٔ پروداکشن از طریق API پنل ادمین (تغییر داده؛ بدون deploy).**
   - علت/اقدام: طبق بازبینی `SEO/categories-audit-and-daily-plan-2026-12-22.md`، دسته‌های `laptop` و `network` (صفر محصول) و `brchsb-keyboard` (یک محصول، بدون متن یکتا) از `index` به `noindex` رفتند. `charge-cable`، `flash` و `otg` عمداً دست نخوردند چون هنوز `description`، سه FAQ و `seoTitle`/`seoDescription` ندارند؛ اسکریپت آن‌ها را `blocked` گزارش می‌کند و بعد از نوشتن محتوا با همان اسکریپت ایندکس می‌شوند.
   - اسکریپت: `scripts/apply-category-index-2026-12-22.mjs` (dry-run پیش‌فرض، idempotent، با `--apply`، `--rollback` و `--only`). روی staging برای `laptop` و `network` تست شد: apply، اجرای دوباره بدون تغییر، rollback و apply دوباره؛ `brchsb-keyboard` در staging وجود ندارد.
