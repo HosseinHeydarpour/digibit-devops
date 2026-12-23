@@ -46,8 +46,8 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | سرویس | وضعیت | مسیر |
 |---|---|---|
-| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (آماده rollback) |
-| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (فعال) |
+| `digibit-web@blue` | فعال | اسلات ۸۰۸۰ · `/srv/digibit/api/current-blue` (فعال) |
+| `digibit-web@green` | فعال | اسلات ۸۰۸۲ · `/srv/digibit/api/current-green` (آماده rollback) |
 | `digibit-worker` | فعال | workerها روی ۸۰۸۳ |
 | `digibit-api-staging` | فعال | ۸۰۸۱ · `staging.digibitshop.ir` |
 | پنل staging | فعال | `admin-staging.digibitshop.ir` (عمومی، بدون Basic Auth) |
@@ -62,19 +62,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 
 | جزء | تگ | مسیر |
 |---|---|---|
-| api (green، فعال) | `c9a4ad5-20261223` | `/srv/digibit/api/releases/` |
-| api (blue، نسخهٔ rollback) | `2280356-20261223` | همان |
-| worker | `c9a4ad5-20261223` | همان |
-| staging | `c9a4ad5-20261223` | `/srv/digibit/staging/releases/` |
+| api (blue، فعال) | `44f142f-20261223` | `/srv/digibit/api/releases/` |
+| api (green، نسخهٔ rollback) | `c9a4ad5-20261223` | همان |
+| worker | `44f142f-20261223` | همان |
+| staging | `44f142f-20261223` | `/srv/digibit/staging/releases/` |
 | پنل production | `82052fb-20261223` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `82052fb-20261223` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
-> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261223091319_AddContactTrackingCode` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency`، `AddAdminEventIndexes`، `AddChatPromptText`، `AddBlogContentBlocks` و `AddContactTrackingCode`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `c9a4ad5-20261223`.
-> rollback API تولید: `digibit-switch-api.sh blue` ← `2280356-20261223` و worker: `ln -sfn /srv/digibit/api/releases/2280356-20261223 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون تغییر دیتابیس یا مایگریشن؛ بکاپ `prod-20261223-pre-c9a4ad5-20261223.sql.gz`).
+> مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261223091319_AddContactTrackingCode` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency`، `AddAdminEventIndexes`، `AddChatPromptText`، `AddBlogContentBlocks` و `AddContactTrackingCode`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `44f142f-20261223`.
+> rollback API تولید: `digibit-switch-api.sh green` ← `c9a4ad5-20261223` و worker: `ln -sfn /srv/digibit/api/releases/c9a4ad5-20261223 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون تغییر دیتابیس یا مایگریشن؛ بکاپ `prod-20261223-pre-44f142f-20261223.sql.gz`).
 > rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/312dc2d-20261222 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
-> rollback staging: API `ln -sfn /srv/digibit/staging/releases/2280356-20261223 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (۲۰ مقالهٔ نمونهٔ staging در دیتابیس می‌مانند؛ برای حذف داده‌های نمونه بکاپ `staging-20261223-pre-2280356-20261223.sql.gz` قبل از seed است)؛ پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/312dc2d-20261222 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
+> rollback staging: API `ln -sfn /srv/digibit/staging/releases/c9a4ad5-20261223 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (۲۰ مقالهٔ نمونهٔ staging در دیتابیس می‌مانند؛ برای حذف داده‌های نمونه بکاپ `staging-20261223-pre-2280356-20261223.sql.gz` قبل از seed است)؛ پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/312dc2d-20261222 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > ورود خودکار SuperAdmin از production به staging: `Auth__StagingHandoff__Secret` مشترک در `/srv/digibit/api/.env` و `/srv/digibit/staging/api.env` (مقدار در `access.env` با کلید `STAGING_HANDOFF_SECRET`)؛ در production فقط `Auth__StagingHandoff__IssueEnabled=true` و `AcceptEnabled=false`، در staging فقط `IssueEnabled=false` و `AcceptEnabled=true`؛ توکن HMAC ۱۲۰ ثانیه‌ای و یک‌بارمصرف با کش توزیع‌شده؛ بکاپ envها `/root/api.env.bak-handoff-20261219-135512` و `/root/staging-api.env.bak-handoff-20261219-135512`.
 > اپ اندروید (نسخه ۱٫۳٫۱، main اپ `0720e22`): APK امضاشده production در `DevOps/backups/android/digibit-android-1.3.1-20261219.apk` (SHA-256 `BDE4AC71AD1224A11F87CF0FF5A6E187EEB4CB18A3CCBD169D678E9C80A2F060`، ۲٬۴۴۶٬۶۷۶ بایت) و staging در `digibit-android-staging-1.3.1-20261219.apk` (SHA-256 `0AB31CE4C8CD318773F176FE10CC29597904F42594BA66C51786460D752F88B1`، ۲٬۴۴۶٬۶۷۶ بایت) (خارج از گیت)؛ APKهای نسخه‌های ۱٫۰٫۰ تا ۱٫۳٫۰ برای rollback باقی مانده‌اند؛ توزیع مستقیم APK؛ اثر انگشت گواهی `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97`؛ راهنما `docs/runbooks/android-release.md`. APK فعلی هر دو محیط (نسخه ۱٫۳٫۱، versionCode ۸) روی مسیر `/downloads/android/digibit-android-latest.apk` هر پنل (prod و staging) منتشر شده و از صفحه ورود و نوار بالای پنل قابل دانلود است؛ به‌روزرسانی بعدی با `scripts/publish-android-apk.py` بدون بیلد دوباره پنل انجام می‌شود. از نسخه ۱٫۲٫۳ آپدیت داخل خود اپ دانلود، با حجم و SHA-256 بررسی و سپس نصب‌کننده سیستم اندروید با `ACTION_INSTALL_PACKAGE` مستقیماً باز می‌شود. نسخه ۱٫۳٫۱ حالت انتخاب با لانگ‌تاچ را دارد و حذف گفتگو با بک‌اند `9409ecf-20261219` و پنل `5d174ae-20261219` فعال است؛ اعلان سفارش هم فقط پس از پرداخت تأییدشده می‌آید.
 > چت production: `Chat__AttachmentStorageRoot=/srv/digibit/data/chat-uploads` و `Chat__RedisChannelPrefix=digibit-prod` در `/srv/digibit/api/.env`؛ staging با پیشوند `digibit-staging`. طبق درخواست مالک، پیوست‌ها فقط روی دیسک همین سرور می‌مانند (`Storage__Provider=local` در هر دو محیط) و از S3 استفاده نمی‌شود. بکاپ روزانهٔ پیوست‌ها در `/srv/digibit/backups/chat/YYYY-MM-DD.tar.gz` (کران ۰۳:۴۰، نگهداری ۷ روز، اسکریپت `/usr/local/sbin/digibit-backup-chat.sh`) و `scripts/pull-backups.py` آن را در `DevOps/backups/chat` این ماشین آینه می‌کند. watchdog نسخهٔ جدید حجم/تازگی بکاپ چت و خطای `Chat realtime broadcast failed` را هم بررسی می‌کند.
@@ -167,6 +167,19 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۳ دسامبر ۲۰۲۶: تایمر ۱۲۰ ثانیه‌ای ارسال مجدد کد پیامکی، حالت «در حال ارسال…» و جلوگیری از کلیک تکراری (`T08-1` / API `44f142f-20261223`).**
+  - درخواست مالک پس از بازتولید مشکل در staging: در `login?handler=Send` چند POST پشت‌سرهم ثبت و لغو می‌شد؛ تسک بعدی برد («اصلاح تایمر ارسال مجدد و نشانگر انتظار کد پیامکی») انجام شود.
+  - تغییرات (`Login.cshtml`، `Login.cshtml.cs`، `storefront.js`، `storefront.css`):
+    - `LoginModel.OtpResendSeconds = 120`؛ دکمهٔ ارسال مجدد در HTML از ابتدا `disabled` است و متن «ارسال مجدد کد (۱۲۰)» را نشان می‌دهد؛ JS با `data-resend-seconds="120"` شمارش معکوس ۱۲۰ ثانیه‌ای را از لحظهٔ نمایش صفحه اجرا می‌کند و فقط در پایان دکمه را فعال می‌کند (هماهنگ با cooldown سرور که همان ۱۲۰ ثانیه است؛ staging عمداً cooldown ندارد).
+    - دکمهٔ «دریافت کد تایید» (`data-send-code` با `data-send-label`) و دکمهٔ «ارسال مجدد کد» (`data-resend` با `data-resend-label`) هنگام submit غیرفعال می‌شوند، `aria-busy="true"` می‌گیرند و متنشان «در حال ارسال…» می‌شود؛ handler مشترک روی فرم‌های auth از ارسال دوباره با کلیک/Enter سریع جلوگیری می‌کند و در صورت لغو اعتبارسنجی اولیه دخالت نمی‌کند.
+    - CSS: `.auth-btn:disabled` و `.auth-resend[aria-busy="true"]:disabled` با `cursor: progress` و شفافیت متناسب؛ حداقل ارتفاع لمسی ۴۴px حفظ شد.
+  - تست‌ها: تست جدید `Login_sms_send_and_resend_expose_waiting_state_and_120s_countdown` (مارک‌آپ `data-send-code`/`data-resend-seconds="120"`، دکمهٔ غیرفعال و متن ۱۲۰، وجود «در حال ارسال…» و کلاس‌های CSS)؛ `AuthTests + Otp_* + StorefrontTests.Login_* + Mobile_touch_targets_cover_primary_controls` **۲۹/۲۹** سبز؛ `node --check storefront.js` سبز؛ publish Release سبز.
+  - آرتیفکت: `digibit-api-44f142f-20261223.tar.gz` ۳۸٬۰۷۵٬۲۸۷ بایت، sha256 `1ae8bf55f2c61434cb255e74a38387c7c783b83894df3cd280f0e27f7b121f18`؛ `Digibit.Api.dll` `75a40e2a12498f75c3913981e663a590c9c0f5d5264e624db353694d14c82eac`؛ `storefront.js` `9fac09de30175a0d5f0442d55100080cf4cdeb6480b13357438b8fa8c0921592`؛ `storefront.css` `b76c59e0191e2a7106200929095f912d8ce251ebb4a47cdfb152e1062c43e7ed`؛ بدون `jwt-keys.json`؛ کامیت `44f142f` روی `c9a4ad5` (`fix(auth): guard SMS send state and 120s resend countdown`).
+  - بکاپ‌ها (هر دو با بازیابی سالم): `prod-20261223-pre-44f142f-20261223.sql.gz` (۲۵۶٬۱۷۸ بایت، ۴۹ جدول، ۶ کاربر، sha256 `6c1c1901afc222dbf2f5d291de9c359d94ef746c29822236856253d0c8f5d970`) و `staging-20261223-pre-44f142f-20261223.sql.gz` (۲۶۹٬۲۱۴ بایت، ۴۹ جدول، ۲۸ کاربر، sha256 `83bbdc82092a5e750d067d3b8f6187400dde3b26bddb805a778cd77c13815254`)؛ کپی محلی در `DevOps/backups/db/`.
+  - استقرار staging: `digibit-deploy-staging.sh 44f142f-20261223` ← `staging healthy`؛ production: `digibit-deploy-api.sh 44f142f-20261223` ← `traffic -> blue (8080)` و `healthy: 44f142f-20261223`. اکنون `current-blue`/`current-worker`/`staging/current`/`last-known-good` = `44f142f-20261223` و `current-green` = `c9a4ad5-20261223` (rollback API)؛ پنل‌ها دست‌نخورده روی `82052fb-20261223`؛ بدون مایگریشن (آخرین مایگریشن هر دو `20261223091319_AddContactTrackingCode`)؛ هش DLL/JS/CSS روی سرور و JS/CSS سروشدهٔ production با آرتیفکت یکی؛ `/health/ready` هر دو دامنه ۲۰۰ و `journalctl -p err` خالی.
+  - تست زنده staging با Playwright (شمارهٔ تست `09129990103`، بدون پیامک واقعی چون staging کد را در صفحه نشان می‌دهد): با کندکردن موقت درخواست `handler=Send`، کلیک اول دکمهٔ «دریافت کد تایید» را غیرفعال، `aria-busy=true` و با متن «در حال ارسال…» کرد (ارتفاع ۴۹px) و کلیک/ارسال دوباره با `defaultPrevented=true` جلوی رفت‌وهشت اضافه را گرفت؛ ارسال واقعی فرم همچنان کامل انجام شد و صفحهٔ کد باز شد. در صفحهٔ کد دکمهٔ «ارسال مجدد کد (۱۲۰)» غیرفعال با `data-resend-seconds="120"` و ارتفاع ۴۴px بود، پس از ~۱٫۲ ثانیه به «ارسال مجدد کد (۱۱۹)» رسید و سرریز افقی موبایل صفر بود؛ با سریع‌کردن تایمر در تست، پس از ۱۲۰ شمارش دکمه فعال و متن «ارسال مجدد کد» شد و کلیک روی آن دکمه را غیرفعال/`aria-busy`/«در حال ارسال…» کرد و ارسال تکراری را بست؛ بدون خطای کنسول/صفحه؛ اسکرین‌شات‌های ۳۹۰ حالت‌های busy و verify بررسی شدند. production فقط مارک‌آپ `data-send-code`/`data-send-label` و هش JS/CSS یکی با آرتیفکت بررسی شد (برای جلوگیری از پیامک واقعی، فرم production ارسال نشد).
+  - rollback production: `digibit-switch-api.sh green` ← `c9a4ad5-20261223` و worker `ln -sfn /srv/digibit/api/releases/c9a4ad5-20261223 /srv/digibit/api/current-worker && systemctl restart digibit-worker`؛ rollback staging: `ln -sfn /srv/digibit/staging/releases/c9a4ad5-20261223 /srv/digibit/staging/current && systemctl restart digibit-api-staging`؛ بدون تغییر دیتابیس/پنل.
 
 - **۲۳ دسامبر ۲۰۲۶: لینک مقالهٔ قبلی/بعدی، سقف ۳ کارت مقالات مرتبط و به‌روزرسانی فوری نقشهٔ سایت (`T14-1` / API `c9a4ad5-20261223`).**
   - درخواست مالک: تسک بعدی برد («تکمیل فهرست مطالب، لینک مقاله‌های قبلی و بعدی و مقاله‌های مرتبط») انجام شود و ۲۰ مقالهٔ نمونه روی staging منتشر شود تا ظاهر آن بررسی شود.
