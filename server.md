@@ -58,7 +58,7 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | کران | فعال | بکاپ ۰۳:۳۰ · تست بازیابی ماهانه · watchdog هر ۵ دقیقه |
 
 
-نسخه‌های مستقر (۲۴ دسامبر ۲۰۲۶):
+نسخه‌های مستقر (۲۵ دسامبر ۲۰۲۶):
 
 | جزء | تگ | مسیر |
 |---|---|---|
@@ -66,14 +66,14 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 | api (green، نسخهٔ rollback) | `7584e82-20261224` | همان |
 | worker | `8305c99-20261224` | همان |
 | staging | `8305c99-20261224` | `/srv/digibit/staging/releases/` |
-| پنل production | `f78c4ef-20261224` | `/srv/digibit/www/releases/backoffice/` |
+| پنل production | `bbf4591-20261225` | `/srv/digibit/www/releases/backoffice/` |
 | پنل staging | `82052fb-20261223` | `/srv/digibit/staging/www/backoffice/releases/` |
 
 > درگاه زرین‌پال production روی مرچنت واقعی `StoreSettings` با دامنهٔ ثبت‌شدهٔ `digibitshop.ir` است و staging روی سندباکس زرین‌پال (`StoreSettings.PaymentSandbox=true` در `digibit_staging`، چون درگاه واقعی روی زیردامنهٔ `staging.digibitshop.ir` خطای عدم تطابق دامنه می‌دهد).
 > `Payments__PublicBaseUrl` در `.env` تولید و `staging/api.env` تنظیم است و شبیه‌ساز خاموش.
 > مایگریشن‌های `20261213210020_Phase1Hardening` تا `20261223091319_AddContactTrackingCode` (از جمله `AddHomeSectionSubtitle`، `AddFooterLayout`، `AddLiveChat`، `AddHeaderMenu`، `AddChatIdempotency`، `AddAdminEventIndexes`، `AddChatPromptText`، `AddBlogContentBlocks` و `AddContactTrackingCode`) روی هر دو دیتابیس production و staging اعمال شده‌اند. `last-known-good` تولید = `8305c99-20261224`.
 > rollback API تولید: `digibit-switch-api.sh green` ← `7584e82-20261224` و worker: `ln -sfn /srv/digibit/api/releases/7584e82-20261224 /srv/digibit/api/current-worker && systemctl restart digibit-worker` (بدون تغییر دیتابیس یا مایگریشن).
-> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/v72790c4-20261224 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
+> rollback پنل تولید: `ln -sfn /srv/digibit/www/releases/backoffice/vf78c4ef-20261224 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 > rollback staging: API `ln -sfn /srv/digibit/staging/releases/7584e82-20261224 /srv/digibit/staging/current && systemctl restart digibit-api-staging` (۲۰ مقالهٔ نمونهٔ staging در دیتابیس می‌مانند؛ برای حذف داده‌های نمونه بکاپ `staging-20261223-pre-2280356-20261223.sql.gz` قبل از seed است)؛ پنل staging: `ln -sfn /srv/digibit/staging/www/backoffice/releases/312dc2d-20261222 /srv/digibit/staging/www/backoffice/current && systemctl reload nginx`.
 > ورود خودکار SuperAdmin از production به staging: `Auth__StagingHandoff__Secret` مشترک در `/srv/digibit/api/.env` و `/srv/digibit/staging/api.env` (مقدار در `access.env` با کلید `STAGING_HANDOFF_SECRET`)؛ در production فقط `Auth__StagingHandoff__IssueEnabled=true` و `AcceptEnabled=false`، در staging فقط `IssueEnabled=false` و `AcceptEnabled=true`؛ توکن HMAC ۱۲۰ ثانیه‌ای و یک‌بارمصرف با کش توزیع‌شده؛ بکاپ envها `/root/api.env.bak-handoff-20261219-135512` و `/root/staging-api.env.bak-handoff-20261219-135512`.
 > اپ اندروید (نسخه ۱٫۳٫۱، main اپ `0720e22`): APK امضاشده production در `DevOps/backups/android/digibit-android-1.3.1-20261219.apk` (SHA-256 `BDE4AC71AD1224A11F87CF0FF5A6E187EEB4CB18A3CCBD169D678E9C80A2F060`، ۲٬۴۴۶٬۶۷۶ بایت) و staging در `digibit-android-staging-1.3.1-20261219.apk` (SHA-256 `0AB31CE4C8CD318773F176FE10CC29597904F42594BA66C51786460D752F88B1`، ۲٬۴۴۶٬۶۷۶ بایت) (خارج از گیت)؛ APKهای نسخه‌های ۱٫۰٫۰ تا ۱٫۳٫۰ برای rollback باقی مانده‌اند؛ توزیع مستقیم APK؛ اثر انگشت گواهی `85:5B:0E:7B:10:83:8F:AD:AF:87:13:A1:9E:17:1A:0D:53:D1:11:8F:56:63:A1:4C:7A:18:04:91:DF:8E:5F:97`؛ راهنما `docs/runbooks/android-release.md`. APK فعلی هر دو محیط (نسخه ۱٫۳٫۱، versionCode ۸) روی مسیر `/downloads/android/digibit-android-latest.apk` هر پنل (prod و staging) منتشر شده و از صفحه ورود و نوار بالای پنل قابل دانلود است؛ به‌روزرسانی بعدی با `scripts/publish-android-apk.py` بدون بیلد دوباره پنل انجام می‌شود. از نسخه ۱٫۲٫۳ آپدیت داخل خود اپ دانلود، با حجم و SHA-256 بررسی و سپس نصب‌کننده سیستم اندروید با `ACTION_INSTALL_PACKAGE` مستقیماً باز می‌شود. نسخه ۱٫۳٫۱ حالت انتخاب با لانگ‌تاچ را دارد و حذف گفتگو با بک‌اند `9409ecf-20261219` و پنل `5d174ae-20261219` فعال است؛ اعلان سفارش هم فقط پس از پرداخت تأییدشده می‌آید.
@@ -167,6 +167,12 @@ ssh -i DevOps\keys\digibit_ed25519 root@5.160.246.41
 `access.env` ذخیره شد. ورود وب همچنان با لینک ایمیل است؛ رمز برای ورود مستقیم و ریکاوری.
 
 ## رخدادها
+
+- **۲۵ دسامبر ۲۰۲۶: نام کامل محصول با عرض بیشتر و تولتیپ PrimeNG در جدول محصولات پنل (`bbf4591-20261225` پنل production).**
+  - کد پنل (`bbf4591` روی `f78c4ef`): سقف `max-w-40` (۱۶۰ پیکسل) از سلول نام محصول حذف شد و سلول از عرض ستون استفاده می‌کند (`max-w-64` تا `30rem` در نمایشگرهای بزرگ)؛ `title` بومی مرورگر با تولتیپ PrimeNG (`[pTooltip]="item.name"`، `tooltipPosition="top"`، `showOnEllipsis`) جایگزین شد تا نام کامل روی هاور نمایش داده شود.
+  - تست‌ها: ۷۳ تست هدفمند `features/products/product-list` سبز؛ lint/format/build سبز.
+  - استقرار production پنل: تگ `vbbf4591-20261225` از GitHub Actions (`Panel pipeline`) با موفقیت؛ `main-7DIGF472.js` سرو‌شده sha256 `280cb4df358711edd34c658ab6a64bb42b34fe9b3b2d1eb6eea2dd94fbca9e3a` و `index.html` sha256 `e3a7294fb3fe4d593baebeaa3cccca5c8eb58166f187c3902a8195426a641071` برابر بیلد محلی؛ چانک `chunk-KUEYLMKZ.js` شامل نشانه‌های `max-w-64` و `showOnEllipsis`؛ `https://admin.digibitshop.ir` کد ۲۰۰. پنل staging و API بدون تغییر است.
+  - rollback پنل production: `ln -sfn /srv/digibit/www/releases/backoffice/vf78c4ef-20261224 /srv/digibit/www/backoffice/current && systemctl reload nginx`.
 
 - **۲۴ دسامبر ۲۰۲۶: اصلاح بازه قیمت در جستجو برای نتیجهٔ تک‌قیمتی و حذف محصولات منتشرنشده از فیلدهای قیمت (`8305c99-20261224` API در staging و production).**
   - مشکل: وقتی همهٔ نتایج جستجو یک قیمت داشتند (مثلاً یک محصول)، `priceCeiling == priceFloor` بود و اسلایدر قیمت اصلاً رندر نمی‌شد؛ فقط دو برچسب مساوی و دو ورودی خالی دیده می‌شد. همچنین endpoint فاست‌ها محصولات `draft`/غیرمنتشرشده را هم حساب می‌کرد و بازه قیمت جستجو را مثلاً برای «شارژر» تا ۴٬۰۰۸٬۰۰۰ تومان نشان می‌داد در حالی که سقف نتایج منتشرشده ۶۵۰٬۰۰۰ تومان بود.
